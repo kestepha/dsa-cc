@@ -1,0 +1,6405 @@
+{
+ "culture": {
+  "adoru": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:giftresistenz",
+    "vorteil:hitzeresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:kaelteempfindlich",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor",
+    "nachteil:farbenblind",
+    "nachteil:hitzeempfindlich",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei"
+   ]
+  },
+  "andergaster": {
+   "recommended": [
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "aranier": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:entfernungssinn",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:zerbrechlich"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:blutrausch"
+   ]
+  },
+  "bornlaender": {
+   "recommended": [
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:hitzeempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz"
+   ]
+  },
+  "ferkinas": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:haesslich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:schwer-zu-verzaubern",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "fjarninger": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:hitzeempfindlich",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:unscheinbar",
+    "nachteil:angst-vor",
+    "nachteil:fettleibig",
+    "nachteil:kaelteempfindlich",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "gjalsker": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "horasier": {
+   "recommended": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "nachteil:angst-vor"
+   ]
+  },
+  "koboldweltler": {
+   "recommended": [
+    "vorteil:begabung",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "maraskaner": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:hitzeresistenz",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor",
+    "nachteil:farbenblind",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "mhanadistani": {
+   "recommended": [
+    "vorteil:glueck",
+    "vorteil:hitzeresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor"
+   ]
+  },
+  "mittelreicher": {
+   "recommended": [
+    "vorteil:glueck",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "vorteil:kaelteresistenz"
+   ]
+  },
+  "nivesen": {
+   "recommended": [
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:fettleibig",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "norbarden": {
+   "recommended": [
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue"
+   ]
+  },
+  "nordaventurier": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "nostrier": {
+   "recommended": [
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "novadis": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:hitzeresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:schwer-zu-verzaubern",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz"
+   ]
+  },
+  "nuanaae_lie": {
+   "recommended": [
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:fettleibig",
+    "nachteil:kaelteempfindlich",
+    "nachteil:lichtempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "svellttaler": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:hitzeresistenz",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "suedaventurier": {
+   "recommended": [
+    "vorteil:hitzeresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:kaelteempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor"
+   ]
+  },
+  "thorwaler": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:glueck",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor"
+   ]
+  },
+  "trollzacker": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:haesslich",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:unfaehig",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "utulus": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:glueck",
+    "vorteil:gutaussehend",
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:richtungssinn",
+    "vorteil:schlangenmensch",
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "waldmenschen": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:giftresistenz",
+    "vorteil:glueck",
+    "vorteil:gutaussehend",
+    "vorteil:hitzeresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:schlangenmensch",
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "zahori": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:flink",
+    "vorteil:fuchssinn",
+    "vorteil:richtungssinn",
+    "vorteil:schlangenmensch",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "nachteil:prinzipientreue"
+   ]
+  },
+  "zyklopaeer": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:entfernungssinn",
+    "vorteil:gutaussehend",
+    "vorteil:richtungssinn",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor"
+   ]
+  },
+  "auelfen": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:magische-einstimmung",
+    "vorteil:waffenbegabung",
+    "nachteil:artefaktgebunden",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "firnelfen": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:kaelteresistenz",
+    "vorteil:magische-einstimmung",
+    "vorteil:richtungssinn",
+    "vorteil:waffenbegabung",
+    "nachteil:artefaktgebunden",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "steppenelfen": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:magische-einstimmung",
+    "nachteil:angst-vor",
+    "nachteil:artefaktgebunden",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "waldelfen": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:magische-einstimmung",
+    "vorteil:waffenbegabung",
+    "nachteil:angst-vor",
+    "nachteil:artefaktgebunden",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "wuestenelfen": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hitzeresistenz",
+    "vorteil:magische-einstimmung",
+    "vorteil:richtungssinn",
+    "vorteil:waffenbegabung",
+    "nachteil:artefaktgebunden",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:hitzeempfindlich",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "ambosszwerge": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche"
+   ]
+  },
+  "brillantzwerge": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:nachtblind"
+   ]
+  },
+  "erzzwerge": {
+   "recommended": [
+    "vorteil:begabung",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:nachtblind",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "huegelzwerge": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:nachtblind"
+   ]
+  },
+  "wildzwerge": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:hitzeresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:haesslich",
+    "nachteil:lichtempfindlich",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor"
+   ]
+  },
+  "orkland": {
+   "recommended": [
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "achaz_rha": {
+   "recommended": [
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:feenfreund",
+    "vorteil:koboldfreund",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor"
+   ]
+  },
+  "ctki_ssrr": {
+   "recommended": [
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:feenfreund",
+    "vorteil:koboldfreund",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor"
+   ]
+  },
+  "stammesachaz": {
+   "recommended": [
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:feenfreund",
+    "vorteil:koboldfreund",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor"
+   ]
+  },
+  "stammesgoblins": {
+   "recommended": [],
+   "unsuitable": []
+  },
+  "nai_ashyrr": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:kaelteresistenz",
+    "vorteil:magische-einstimmung",
+    "vorteil:richtungssinn",
+    "vorteil:waffenbegabung",
+    "nachteil:hitzeempfindlich",
+    "nachteil:lichtempfindlich",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "vorteil:allerweltsname",
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:laecherlicher-name",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:schurkenname",
+    "nachteil:unfaehig",
+    "nachteil:unpassender-name"
+   ]
+  },
+  "holberk": {
+   "recommended": [
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "raeuberbande": {
+   "recommended": [
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:krankheitsanfaellig"
+   ]
+  }
+ },
+ "profession": {
+  "kristallomant": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:bindung-des-schuppenbeutels"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch"
+   ]
+  },
+  "zibilja": {
+   "recommended": [
+    "vorteil:tierfreund",
+    "vorteil:vertrauenerweckend",
+    "vorteil:wohlklang",
+    "nachteil:artefaktgebunden",
+    "magisch:bindung-der-chronik"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:stumm"
+   ]
+  },
+  "achazschamane": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig"
+   ]
+  },
+  "angroschpriester": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "karmal:hueter-der-esse"
+   ],
+   "unsuitable": [
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "ardarit": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:belastungsgewoehnung"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "avesgeweihte": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:glueck",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:richtungssinn",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:kartographie"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:pechmagnet",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei"
+   ]
+  },
+  "badilakanerin": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "bannstrahler": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "borongeweihter": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:zeitgefuehl",
+    "nachteil:lichtempfindlich",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:vertrauenerweckend",
+    "nachteil:angst-vor",
+    "nachteil:giftanfaellig",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "brenoch-d-n-gjalskerschamane": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "bruder-des-feuers": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:herausragende-fertigkeit",
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:stigma",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "nachteil:angst-vor",
+    "nachteil:hitzeempfindlich",
+    "nachteil:unfaehig",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "buendlerin-des-wahren-glaubens": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": []
+  },
+  "chr-ssir-ssr-priester": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:geborener-redner",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:unfrei"
+   ]
+  },
+  "efferdgeweihter": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:geborener-redner",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:analytiker",
+    "allgemein:gelaendekunde"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:unfrei"
+   ]
+  },
+  "efferdgeweihter-der-siebenwindkueste": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:geborener-redner",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:gelaendekunde"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfrei"
+   ]
+  },
+  "etilianer": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:vertrauenerweckend",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": []
+  },
+  "ferkinaschamane": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "firungeweihter": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:kaelteresistenz",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:gelaendekunde",
+    "allgemein:jaeger",
+    "allgemein:wettervorhersage"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:kaelteempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "graveshpriester": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "hesindegeweihte": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch"
+   ]
+  },
+  "h-szint-priester": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:vertrauenerweckend",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch"
+   ]
+  },
+  "ifirngeweihte": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:kaelteresistenz",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:richtungssinn",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:gelaendekunde",
+    "allgemein:jaeger",
+    "karmal:jaegerinnen-der-weissen-maid"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:kaelteempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "ingerimmgeweihte": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:herausragende-fertigkeit",
+    "vorteil:hitzeresistenz",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "nachteil:angst-vor",
+    "nachteil:hitzeempfindlich",
+    "nachteil:unfaehig",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "nivesenschamane": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "karmal:geisterfuehrer"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "korgeweihter": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:zauberer",
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "levthanpriester": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:herausragender-sinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "mada-basari-ordensmitglied": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:entfernungssinn",
+    "vorteil:fuchssinn",
+    "vorteil:glueck",
+    "vorteil:unscheinbar",
+    "vorteil:zwergennase",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:nachtblind",
+    "nachteil:pech"
+   ]
+  },
+  "marbopriester": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:vertrauenerweckend",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": []
+  },
+  "mitglied-des-dreischwesternordens": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": []
+  },
+  "namenloser-geweihter": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:giftresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:haesslich",
+    "nachteil:pech",
+    "nachteil:pechmagnet",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:stigma",
+    "nachteil:verstuemmelt",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "nandusgeweihte": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche"
+   ]
+  },
+  "noionit": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:vertrauenerweckend",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": []
+  },
+  "numinorupriester": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:fuchssinn",
+    "vorteil:kaelteresistenz",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:richtungssinn",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "ordenskrieger-der-tarisharim": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "ordenskriegerin-der-al-drakorhim": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "ordenskriegerin-der-beni-uchak-ni": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "ordensmitglied-der-beni-fessiri": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "kampf:finte",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:behaebig",
+    "nachteil:unfaehig"
+   ]
+  },
+  "perainegeweihter": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:reich",
+    "nachteil:blutrausch",
+    "nachteil:giftanfaellig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "phexgeweihter": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:entfernungssinn",
+    "vorteil:flink",
+    "vorteil:glueck",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:unscheinbar",
+    "vorteil:zwergennase",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:nachtblind",
+    "nachteil:pech"
+   ]
+  },
+  "praiosgeweihte": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:schwer-zu-verzaubern",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:zauberer",
+    "nachteil:blutrausch"
+   ]
+  },
+  "priesterin-der-vier-ojomyaa": {
+   "recommended": [
+    "vorteil:krankheitsresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zauberer",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei",
+    "nachteil:blutrausch"
+   ]
+  },
+  "rabengardistin": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "rahjageweihte": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:gutaussehend",
+    "vorteil:herausragender-sinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:wohlklang",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:zerbrechlich",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:farbenblind",
+    "nachteil:haesslich",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:sprachfehler",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "rahjakavalier": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:finte"
+   ],
+   "unsuitable": [
+    "nachteil:haesslich",
+    "nachteil:unfaehig"
+   ]
+  },
+  "rhodensteinerin": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "rikaipriester": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:giftanfaellig",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "rondrageweihter": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "rur-und-gror-priesterin": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": []
+  },
+  "skuldrun-fjarningerschamanin": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "sonnenlegionaerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "swafnirgeweihte": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:richtungssinn",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:gelaendekunde"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:unfrei"
+   ]
+  },
+  "saebeltaenzerin": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:gutaussehend",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:finte",
+    "allgemein:weg-des-taenzers"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:haesslich"
+   ]
+  },
+  "tahayaschamanin": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "tairachschamane": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "therb-nit": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:giftresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:herausragende-fertigkeit",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "allgemein:meister-der-improvisation"
+   ],
+   "unsuitable": [
+    "vorteil:reich",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:giftanfaellig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "traviageweihter": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:vertrauenerweckend",
+    "nachteil:arm",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:blutrausch",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "trollzackerschamanin": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "tsageweihte": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:glueck",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:meister-der-improvisation"
+   ],
+   "unsuitable": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "ucuriatin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "yppolitanerin": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "zsahh-priesterin": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:glueck",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:mystiker",
+    "vorteil:pragmatiker",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "adersin-schwertgeselle": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:adersin-stil",
+    "kampf:aufmerksamkeit",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "adoru-schwertkaempfer-shindai": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:giftresistenz",
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:richtungssinn",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:schnellziehen",
+    "kampf:vorstoss",
+    "kampf:adoru-stil"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:niedrige-zaehigkeit",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei",
+    "nachteil:verstuemmelt",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "aranischer-sippenkrieger": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:behaebig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "baburiner-kriegerin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:begabung",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "kampf:aufmerksamkeit",
+    "kampf:baburin-stil",
+    "kampf:finte",
+    "kampf:kampfreflexe",
+    "kampf:praeziser-schuss-wurf"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "balihoer-krieger": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:begabung",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:baliho-stil",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:verteidigungshaltung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "dajin-buskur": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:giftresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:belastungsgewoehnung",
+    "kampf:dajin-stil",
+    "kampf:finte",
+    "kampf:kampfreflexe",
+    "kampf:schnellziehen",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:niedrige-zaehigkeit",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "distelritter": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:berittener-kampf",
+    "kampf:finte",
+    "kampf:lanzenangriff",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "drachenjaeger": {
+   "recommended": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "echsenreiter": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "elenviner-kriegerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:elenvina-stil",
+    "kampf:finte",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "fedorino-schwertgeselle": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:beidhaendiger-kampf",
+    "kampf:finte",
+    "kampf:klingenfaenger",
+    "kampf:kreuzblock",
+    "kampf:vorstoss"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "feenritter": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:berittener-kampf",
+    "kampf:finte",
+    "kampf:lanzenangriff",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "ferdoker-lanzerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "gardist": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:stumm"
+   ]
+  },
+  "garether-kriegerin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:begabung",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "gladiatorin": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "nachteil:fettleibig",
+    "nachteil:niedrige-zaehigkeit",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "havener-kriegerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "heckenreiterin": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:berittener-kampf",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "hylailer-kriegerin": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:finte",
+    "kampf:hylailos-stil",
+    "kampf:wuchtschlag",
+    "kampf:zu-fall-bringen"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "ishannah-al-kira-balayan": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:beidhaendiger-kampf",
+    "kampf:finte",
+    "kampf:ishannah-al-kira-stil"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "jaeger-der-verfluchten": {
+   "recommended": [
+    "vorteil:zaeher-hund",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:jaeger-der-verfluchten-stil"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:jagdwildgeruch",
+    "nachteil:nachtblind"
+   ]
+  },
+  "klippag-schwertgeselle": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:kampfreflexe",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "kriegerin": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:zauberer",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "landwehrsoldat": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:arm",
+    "nachteil:unfrei"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "lanisto": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:taub",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "marwan-sahib-balayan": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:fuchssinn",
+    "vorteil:giftresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:richtungssinn",
+    "vorteil:schlangenmensch",
+    "vorteil:schwer-zu-verzaubern",
+    "vorteil:waffenbegabung",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:beidhaendiger-kampf",
+    "kampf:finte",
+    "kampf:marwan-sahib-stil",
+    "kampf:praeziser-schuss-wurf"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "mengbiller-krieger": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:mengbilla-stil",
+    "kampf:schildspalter",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:vertrauenerweckend",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "metessa-galora-schwertgesellin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:einhaendiger-kampf",
+    "kampf:metessa-galora-stil",
+    "kampf:praeziser-stich"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "neersander-krieger": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "neethaner-kriegerin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "oloranthe-della-cerrano-schwertgeselle": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:kampfreflexe",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "ottajasko-rekkerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:aufmerksamkeit",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "premer-kriegerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:prem-stil",
+    "kampf:schildspalter",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:behaebig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "ritter": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "ritter-der-streitenden-koenigreiche": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "rommilyser-kriegerin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "raeuberin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:arm",
+    "nachteil:unfrei",
+    "allgemein:weg-der-raeuberin"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "sappeurin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:sappeur-stil",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "sarvinio-della-monte-schwertgesellin": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:beidhaendiger-kampf",
+    "kampf:sarvinio-della-monte-stil"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "scanlail-ui-uinin-schwertgeselle": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:kampfreflexe",
+    "kampf:scanlail-ni-uinin-stil",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "schaukaempferin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:arm",
+    "kampf:haltegriff",
+    "kampf:schwitzkasten",
+    "kampf:wuchtschlag",
+    "allgemein:weg-der-schaukaempferin"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "schwertgesellin-nach-scanlail-ni-uinin": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:kampfreflexe",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "seekriegerin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:finte",
+    "kampf:kampf-im-wasser",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "seesoldat": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "soldatin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:arm",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "stammeskriegerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "stutzer": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "kampf:finte"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "soeldner": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:belastungsgewoehnung",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "tannhaus-schwertgeselle": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:aufmerksamkeit",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:tannhaus-stil",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "thorwaler-krieger": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:beidhaendiger-kampf",
+    "kampf:belastungsgewoehnung",
+    "kampf:thorwal-stil",
+    "kampf:vorstoss"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "vinsalter-krieger": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:praeziser-schuss-wurf",
+    "kampf:vinsalt-stil"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "windhager-sippenkrieger": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:behaebig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "winhaller-kriegerin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:vorstoss",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "xorloscher-drachenkaempfer": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "zwergenkrieger-nach-hardas": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:wuchtschlag"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfrei"
+   ]
+  },
+  "amazone": {
+   "recommended": [
+    "vorteil:flink",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "kampf:belastungsgewoehnung",
+    "kampf:finte",
+    "kampf:vorstoss"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "draconiterin": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch"
+   ]
+  },
+  "golgaritin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:reich",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:pech",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:taub",
+    "nachteil:stumm",
+    "kampf:belastungsgewoehnung"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "rahjasutra-meister": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:gutaussehend",
+    "vorteil:herausragender-sinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:rahjasutra-kenntnisse"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:farbenblind",
+    "nachteil:haesslich",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:sprachfehler",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "rosenritter": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:angenehmer-geruch",
+    "vorteil:begabung",
+    "vorteil:flink",
+    "vorteil:geborener-redner",
+    "vorteil:glueck",
+    "vorteil:gutaussehend",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:reich",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:vertrauenerweckend",
+    "vorteil:waffenbegabung",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:aufmerksamkeit",
+    "kampf:finte",
+    "kampf:vorstoss"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:behaebig",
+    "nachteil:haesslich",
+    "nachteil:pech",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "saebeltaenzerin-2": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:gutaussehend",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:finte",
+    "allgemein:weg-des-taenzers"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:haesslich"
+   ]
+  },
+  "adlige": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-adligen"
+   ],
+   "unsuitable": [
+    "vorteil:fuchssinn",
+    "vorteil:schlangenmensch",
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:stigma"
+   ]
+  },
+  "albernischer-seefahrer": {
+   "recommended": [
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-seefahrerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "apothekarius": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:krankheitsresistenz",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-apothekers"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:angenehmer-geruch",
+    "vorteil:waffenbegabung",
+    "nachteil:angst-vor",
+    "nachteil:arm",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:farbenblind",
+    "nachteil:giftanfaellig",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "auftragsmoerderin": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich"
+   ]
+  },
+  "baderin": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:giftresistenz",
+    "vorteil:gutaussehend",
+    "vorteil:herausragender-sinn",
+    "vorteil:krankheitsresistenz",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-baderin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn"
+   ]
+  },
+  "bardin": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:weg-der-bardin"
+   ],
+   "unsuitable": [
+    "nachteil:haesslich"
+   ]
+  },
+  "bogner": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:herausragender-sinn",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-bognerin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:blind",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:unfaehig",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "bote": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:flink",
+    "vorteil:herausragender-sinn",
+    "vorteil:richtungssinn",
+    "vorteil:unscheinbar",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-boten"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:lichtempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:stumm"
+   ]
+  },
+  "baeuerin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:glueck",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:ackerbau",
+    "allgemein:gelaendekunde"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch"
+   ]
+  },
+  "chababischer-rechtswahrer": {
+   "recommended": [
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:waffenbegabung",
+    "vorteil:zaeher-hund",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:wuchtschlag",
+    "allgemein:weg-des-rechtswahrers"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:lichtempfindlich",
+    "nachteil:schlechte-regeneration-lebensenergie"
+   ]
+  },
+  "deichbauer": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zeitgefuehl",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-deichbauers"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:kaelteempfindlich",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:niedrige-zaehigkeit"
+   ]
+  },
+  "dienerin": {
+   "recommended": [
+    "vorteil:begabung",
+    "nachteil:arm",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:diener"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch"
+   ]
+  },
+  "entdecker": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:giftresistenz",
+    "vorteil:hitzeresistenz",
+    "vorteil:kaelteresistenz",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zeitgefuehl",
+    "vorteil:zwergennase",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "erotikkuenstler": {
+   "recommended": [
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "nachteil:blind"
+   ]
+  },
+  "fallensteller": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:herausragender-sinn",
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "vorteil:zeitgefuehl",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-fallenstellers"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:kaelteempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:taub",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "fleischer": {
+   "recommended": [
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:verbesserte-regeneration-lebensenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-fleischers"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:angenehmer-geruch",
+    "nachteil:niedrige-lebenskraft",
+    "nachteil:niedrige-zaehigkeit",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "gauklerin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:entfernungssinn",
+    "vorteil:gutaussehend",
+    "vorteil:schlangenmensch",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-gauklerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:nachtblind",
+    "nachteil:unfaehig"
+   ]
+  },
+  "gelehrte": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig",
+    "allgemein:weg-der-gelehrten"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "nachteil:blutrausch",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "haremswaechter": {
+   "recommended": [
+    "nachteil:fettleibig",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:finte"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:blind",
+    "nachteil:taub"
+   ]
+  },
+  "harodische-pflanzenkundlerin": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:gelaendekunde",
+    "allgemein:weg-der-pflanzenkundlerin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:waffenbegabung",
+    "nachteil:arm",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:farbenblind",
+    "nachteil:giftanfaellig"
+   ]
+  },
+  "heilerin": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-heilerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:giftanfaellig",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "herrscher": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:unfrei"
+   ]
+  },
+  "hirte": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:glueck",
+    "vorteil:richtungssinn",
+    "vorteil:zeitgefuehl",
+    "nachteil:arm",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:geborener-redner",
+    "vorteil:reich"
+   ]
+  },
+  "holzfaeller": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hohe-zaehigkeit",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:niedrige-zaehigkeit"
+   ]
+  },
+  "horasischer-kartograph": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:giftresistenz",
+    "vorteil:hitzeresistenz",
+    "vorteil:kaelteresistenz",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zeitgefuehl",
+    "vorteil:zwergennase",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:kartographie"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "haendler": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-haendlers"
+   ],
+   "unsuitable": [
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:haesslich",
+    "nachteil:persoenlichkeitsschwaeche"
+   ]
+  },
+  "hoefling": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:giftresistenz",
+    "vorteil:gutaussehend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-hoeflings"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "nachteil:blutrausch",
+    "nachteil:unfaehig"
+   ]
+  },
+  "jaeger": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:herausragender-sinn",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:nachtblind"
+   ]
+  },
+  "karawanenfuehrerin": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:flink",
+    "vorteil:herausragender-sinn",
+    "vorteil:richtungssinn",
+    "vorteil:unscheinbar",
+    "vorteil:zeitgefuehl",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-karawanenfuehrerin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blind",
+    "nachteil:farbenblind",
+    "nachteil:hitzeempfindlich",
+    "nachteil:kaelteempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlafwandler"
+   ]
+  },
+  "kontoristin": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:reich",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-kontoristin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:arm",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:stumm",
+    "nachteil:taub"
+   ]
+  },
+  "koscher-almgreve": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:geborener-redner",
+    "vorteil:wohlklang",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-greven"
+   ],
+   "unsuitable": [
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:sprachfehler",
+    "nachteil:stigma",
+    "nachteil:unfaehig"
+   ]
+  },
+  "kuensterlin": {
+   "recommended": [
+    "vorteil:begabung",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:weg-der-kuenstlerin"
+   ],
+   "unsuitable": [
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:farbenblind",
+    "nachteil:taub"
+   ]
+  },
+  "kuestenschmugglerin": {
+   "recommended": [
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-schmugglerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "kuestenschmugglerin-aus-havena": {
+   "recommended": [
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-schmugglerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "lyceum-kurtisane": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:begabung",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:haesslich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "mawdli": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:unfrei"
+   ]
+  },
+  "mechanikus": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:herausragender-sinn",
+    "vorteil:hitzeresistenz",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-mechanikus"
+   ],
+   "unsuitable": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:farbenblind",
+    "nachteil:hitzeempfindlich",
+    "nachteil:unfaehig"
+   ]
+  },
+  "patrizierin": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:reich",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-patrizierin"
+   ],
+   "unsuitable": [
+    "nachteil:arm",
+    "nachteil:blutrausch",
+    "nachteil:unfrei"
+   ]
+  },
+  "prospektor": {
+   "recommended": [
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-prospektors"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:angenehmer-geruch",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:kaelteempfindlich"
+   ]
+  },
+  "prostituierte": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:begabung",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-prostituierten"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:haesslich"
+   ]
+  },
+  "rechtsgelehrter": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:geborener-redner",
+    "vorteil:wohlklang",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-gelehrten"
+   ],
+   "unsuitable": [
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:sprachfehler",
+    "nachteil:stigma",
+    "nachteil:unfaehig"
+   ]
+  },
+  "schankmagd": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:gutaussehend",
+    "vorteil:wohlklang",
+    "nachteil:arm",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:zerbrechlich",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-schankmagd"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:taub"
+   ]
+  },
+  "schatzsucher-der-siebenwindkueste": {
+   "recommended": [
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-schatzsuchers"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "schauspielerin": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:unfrei"
+   ]
+  },
+  "schmied": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:zaeher-hund",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "kampf:wuchtschlag",
+    "allgemein:weg-der-schmiedin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:angst-vor",
+    "nachteil:blind",
+    "nachteil:farbenblind",
+    "nachteil:hitzeempfindlich",
+    "nachteil:niedrige-zaehigkeit",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "schmugglerin": {
+   "recommended": [
+    "vorteil:flink",
+    "vorteil:fuchssinn",
+    "vorteil:glueck",
+    "vorteil:richtungssinn",
+    "vorteil:unscheinbar",
+    "vorteil:zwergennase",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "nachteil:verstuemmelt",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:behaebig",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:nachtblind",
+    "nachteil:schlafwandler"
+   ]
+  },
+  "schreiberin": {
+   "recommended": [
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:weg-der-schreiberin"
+   ],
+   "unsuitable": [
+    "nachteil:blind"
+   ]
+  },
+  "schriftsteller": {
+   "recommended": [
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:weg-des-schriftstellers"
+   ],
+   "unsuitable": [
+    "nachteil:blind"
+   ]
+  },
+  "seefahrerin": {
+   "recommended": [
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-seefahrerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "skaldin": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-skaldin"
+   ],
+   "unsuitable": [
+    "nachteil:haesslich"
+   ]
+  },
+  "sklavin": {
+   "recommended": [
+    "vorteil:glueck",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:zeitgefuehl",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:pechmagnet",
+    "nachteil:stumm",
+    "nachteil:verstuemmelt",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:diener"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:waffenbegabung"
+   ]
+  },
+  "spitzelin": {
+   "recommended": [
+    "vorteil:herausragender-sinn",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:zeitgefuehl",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-spitzelin"
+   ],
+   "unsuitable": [
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "streuner": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-streuners"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch"
+   ]
+  },
+  "tageloehner": {
+   "recommended": [
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:unscheinbar",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:arm",
+    "nachteil:pech",
+    "nachteil:pechmagnet",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig",
+    "nachteil:unfrei",
+    "nachteil:verstuemmelt",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:verstuemmelt",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "taschendieb": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:flink",
+    "vorteil:fuchssinn",
+    "vorteil:glueck",
+    "vorteil:richtungssinn",
+    "vorteil:schlangenmensch",
+    "vorteil:unscheinbar",
+    "vorteil:zwergennase",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "nachteil:verstuemmelt",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-taschendiebes"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:behaebig",
+    "nachteil:blind",
+    "nachteil:blutrausch",
+    "nachteil:nachtblind",
+    "nachteil:schlafwandler"
+   ]
+  },
+  "thorwalsche-godi": {
+   "recommended": [
+    "nachteil:arm",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-godi"
+   ],
+   "unsuitable": [
+    "vorteil:reich",
+    "vorteil:unscheinbar",
+    "nachteil:unfrei"
+   ]
+  },
+  "taetowiererin": {
+   "recommended": [
+    "vorteil:zaeher-hund",
+    "nachteil:persoenlichkeitsschwaeche",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-taetowiererin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:angst-vor",
+    "nachteil:blind",
+    "nachteil:farbenblind",
+    "nachteil:taub",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "viehtreiber": {
+   "recommended": [
+    "vorteil:kaelteresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:zaeher-hund",
+    "nachteil:arm",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:angenehmer-geruch",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:kaelteempfindlich"
+   ]
+  },
+  "viehtreiber-2": {
+   "recommended": [
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:fischer",
+    "allgemein:weg-der-seefahrerin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "wandergesellin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hitzeresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:richtungssinn",
+    "vorteil:vertrauenerweckend",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-wandergesellin"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:blind",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:lichtempfindlich",
+    "nachteil:stigma",
+    "nachteil:unfaehig"
+   ]
+  },
+  "wildniskundiger": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:giftresistenz",
+    "vorteil:herausragender-sinn",
+    "vorteil:hitzeresistenz",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:richtungssinn",
+    "nachteil:unfaehig",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:gelaendekunde"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:kaelteresistenz",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:blind",
+    "nachteil:giftanfaellig",
+    "nachteil:hitzeempfindlich",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:nachtblind",
+    "nachteil:unfaehig"
+   ]
+  },
+  "wirtin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:vertrauenerweckend",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:angst-vor",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:unfaehig"
+   ]
+  },
+  "zimmermann": {
+   "recommended": [
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-des-zimmermanns"
+   ],
+   "unsuitable": [
+    "vorteil:adel"
+   ]
+  },
+  "zofe": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:flink",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:unscheinbar",
+    "vorteil:vertrauenerweckend",
+    "vorteil:wohlklang",
+    "vorteil:zeitgefuehl",
+    "vorteil:zwergennase",
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei",
+    "nachteil:verpflichtungen",
+    "nachteil:zerbrechlich",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-zofe"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:reich",
+    "nachteil:blind",
+    "nachteil:behaebig",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:farbenblind",
+    "nachteil:stumm",
+    "nachteil:taub"
+   ]
+  },
+  "zuckerbaecker": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:begabung",
+    "vorteil:herausragender-sinn",
+    "vorteil:hitzeresistenz",
+    "vorteil:vertrauenerweckend",
+    "vorteil:zeitgefuehl",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:konditor"
+   ],
+   "unsuitable": [
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:farbenblind",
+    "nachteil:hitzeempfindlich",
+    "nachteil:unfaehig"
+   ]
+  },
+  "zyklopaeische-philosophin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:vertrauenerweckend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "nachteil:blutrausch",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "adoru-magier-dorukha-goetterblut": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:verpflichtungen",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:bindung-daemonen",
+    "magisch:adoru-scholar"
+   ],
+   "unsuitable": [
+    "vorteil:affinitaet-zu-daemonen",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfrei"
+   ]
+  },
+  "anach-n-r-ferkina-besessener": {
+   "recommended": [
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:prinzipientreue",
+    "magisch:bindung-der-waffe"
+   ],
+   "unsuitable": [
+    "vorteil:begabung",
+    "vorteil:vertrauenerweckend",
+    "nachteil:angst-vor",
+    "nachteil:behaebig"
+   ]
+  },
+  "bakarogh-ork-blutkrieger": {
+   "recommended": [
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:laestige-mindergeister",
+    "nachteil:magische-einschraenkung",
+    "magisch:bindung-der-waffe"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "durro-d-n-gjalsker-tierkriegerin": {
+   "recommended": [
+    "vorteil:beidhaendig",
+    "vorteil:flink",
+    "vorteil:schutzgeist",
+    "vorteil:tierfreund",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:raubtiergeruch",
+    "nachteil:unfaehig",
+    "magisch:bindung-der-waffe"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:begabung",
+    "nachteil:schlechte-regeneration-lebensenergie",
+    "nachteil:unfaehig"
+   ]
+  },
+  "hadan-harigasta-zauberschmiedin-der-fjarninger": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:eisenaffine-aura",
+    "vorteil:waffenbegabung",
+    "nachteil:magische-einschraenkung",
+    "magisch:bindung-der-waffe",
+    "allgemein:weg-der-schmiedin"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:hitzeempfindlich",
+    "nachteil:niedrige-zaehigkeit",
+    "nachteil:unfaehig"
+   ]
+  },
+  "mudran-nura-trollzacker-elementmeisterin": {
+   "recommended": [
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:laestige-mindergeister",
+    "nachteil:magische-einschraenkung",
+    "magisch:bindung-der-waffe"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "nipakau-kocan-tahaya-geisterkrieger": {
+   "recommended": [
+    "vorteil:schutzgeist",
+    "nachteil:blutrausch",
+    "nachteil:verpflichtungen",
+    "nachteil:wilde-magie",
+    "magisch:bindung-der-waffe"
+   ],
+   "unsuitable": [
+    "vorteil:beidhaendig",
+    "nachteil:angst-vor",
+    "nachteil:unfaehig"
+   ]
+  },
+  "nuan-nivesisches-wolfskind": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:flink",
+    "vorteil:herausragender-sinn",
+    "vorteil:schutzgeist",
+    "nachteil:sensibler-geruchssinn",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "nachteil:wilde-magie",
+    "magisch:bindung-der-waffe",
+    "allgemein:weg-des-jaegers"
+   ],
+   "unsuitable": [
+    "vorteil:magische-einstimmung",
+    "nachteil:behaebig",
+    "nachteil:unfaehig"
+   ]
+  },
+  "diener-des-feuers": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:altersresistenz",
+    "vorteil:hohe-seelenkraft",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:laestige-mindergeister",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig",
+    "magisch:bindung-des-rings",
+    "magisch:geode-der-wilden-zwerge"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "gratenfelser-haindruide": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zeitgefuehl",
+    "nachteil:laestige-mindergeister",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-dolches"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "haindruidin": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zeitgefuehl",
+    "nachteil:laestige-mindergeister",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-dolches",
+    "magisch:bindung-der-sichel"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "hueter-der-kraft": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zeitgefuehl",
+    "nachteil:laestige-mindergeister",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:bindung-der-sichel",
+    "magisch:bindung-des-dolches"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "fakultaet-des-erzes": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig",
+    "magisch:bindung-des-dolches"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "mehrer-der-macht": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zeitgefuehl",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-dolches"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "sumudiener": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zeitgefuehl",
+    "nachteil:laestige-mindergeister",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-dolches"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "bewahrerin": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:bewahrer"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch"
+   ]
+  },
+  "former": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:former"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch"
+   ]
+  },
+  "kaempferin": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:kaempfer"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch"
+   ]
+  },
+  "legendensaenger": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:legendensaenger"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch"
+   ]
+  },
+  "wildnislaeuferin": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch"
+   ]
+  },
+  "zauberweber": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:niedrige-zaehigkeit",
+    "allgemein:fertigkeitsspezialisierung-talente"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch"
+   ]
+  },
+  "diener-der-erdmutter": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:altersresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verhuellte-aura",
+    "nachteil:angst-vor",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:laestige-mindergeister",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig",
+    "magisch:bindung-des-rings",
+    "magisch:diener-der-erdmutter"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "herr-der-erde-luftherr": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:altersresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verhuellte-aura",
+    "nachteil:angst-vor",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:laestige-mindergeister",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:bindung-des-rings"
+   ],
+   "unsuitable": [
+    "vorteil:eisenaffine-aura",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "elementarist-erfahren-kompetent-meisterlich": {
+   "recommended": [
+    "vorteil:krankheitsresistenz",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-stabes",
+    "magisch:rudelbeschwoerung-elementare",
+    "magisch:zirkelmeister-elementare"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch"
+   ]
+  },
+  "geisterbeschwoerer-erfahren-kompetent-meisterlich": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:zeitgefuehl",
+    "nachteil:lichtempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-stabes",
+    "magisch:entschwoerung-geister",
+    "magisch:rudelbeschwoerung-elementare",
+    "magisch:zirkelmeister-daemonen"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch"
+   ]
+  },
+  "nekromantin-erfahren-kompetent-meisterlich": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "vorteil:zeitgefuehl",
+    "nachteil:lichtempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:nekromant",
+    "magisch:bindung-des-stabes",
+    "magisch:rudelerschaffung",
+    "magisch:zirkelmeister-daemonen"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch"
+   ]
+  },
+  "affenhexe-schwesternschaft-fahrende-schwesternschaft": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:flink",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:kein-vertrauter",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung",
+    "magisch:reisende-fahrende-schwester"
+   ],
+   "unsuitable": [
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:haesslich"
+   ]
+  },
+  "eulenhexe": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung",
+    "magisch:aura-verbergen"
+   ],
+   "unsuitable": []
+  },
+  "katzenhexe": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:angenehmer-geruch",
+    "vorteil:flink",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:kein-vertrauter",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung"
+   ],
+   "unsuitable": [
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:haesslich"
+   ]
+  },
+  "kroetenhexe": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:verhuellte-aura",
+    "nachteil:angst-vor",
+    "nachteil:keine-flugsalbe",
+    "nachteil:kein-vertrauter",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:zaeher-hund"
+   ]
+  },
+  "pardelhexe-schwesternschaft-schoene-der-nacht": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:angenehmer-geruch",
+    "vorteil:flink",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:kein-vertrauter",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung"
+   ],
+   "unsuitable": [
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:haesslich"
+   ]
+  },
+  "rabenhexe": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:kein-vertrauter",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung"
+   ],
+   "unsuitable": [
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch"
+   ]
+  },
+  "schlangenhexe": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor"
+   ]
+  },
+  "spinnenhexe-schwesternschaft-schwarze-witwen": {
+   "recommended": [
+    "vorteil:altersresistenz",
+    "vorteil:angenehmer-geruch",
+    "vorteil:flink",
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verhuellte-aura",
+    "nachteil:keine-flugsalbe",
+    "nachteil:kein-vertrauter",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:flugsalbe",
+    "magisch:vertrautenbindung",
+    "magisch:rote-jungfern-schwarze-witwe"
+   ],
+   "unsuitable": [
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:haesslich"
+   ]
+  },
+  "intuitiver-zauberer-magischer-taugenichts": {
+   "recommended": [
+    "vorteil:dunkelsicht",
+    "vorteil:fuchssinn",
+    "vorteil:schlangenmensch",
+    "vorteil:verhuellte-aura"
+   ],
+   "unsuitable": [
+    "nachteil:artefaktgebunden"
+   ]
+  },
+  "klingensaengerin-der-shakagra": {
+   "recommended": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:altersresistenz",
+    "vorteil:hohe-seelenkraft",
+    "nachteil:hitzeempfindlich",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:laestige-mindergeister",
+    "nachteil:lichtempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig",
+    "kampf:finte",
+    "magisch:eisgaenger"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "zauberweber-der-shakagra": {
+   "recommended": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:altersresistenz",
+    "vorteil:hohe-astralkraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:hitzeempfindlich",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:laestige-mindergeister",
+    "nachteil:lichtempfindlich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig",
+    "magisch:elementarist-der-shakagra"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "qabaloth-erben-der-graeber": {
+   "recommended": [
+    "vorteil:magische-einstimmung",
+    "vorteil:fuchssinn",
+    "vorteil:giftresistenz",
+    "vorteil:hohe-astralkraft",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:unscheinbar",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:verhuellte-aura",
+    "vorteil:zeitgefuehl",
+    "vorteil:zwergennase",
+    "nachteil:artefaktgebunden",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-des-stabes",
+    "allgemein:analytiker",
+    "magisch:verbotene-pforten"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:angst-vor",
+    "nachteil:prinzipientreue",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:wilde-magie"
+   ]
+  },
+  "qabaloth-der-nachtwinde": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:unscheinbar",
+    "vorteil:verhuellte-aura",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-nachtwinde"
+   ],
+   "unsuitable": [
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:wilde-magie",
+    "nachteil:zauberanfaellig"
+   ]
+  },
+  "qabaloth-der-toechter-niobaras": {
+   "recommended": [
+    "vorteil:herausragender-sinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:unscheinbar",
+    "vorteil:verhuellte-aura",
+    "nachteil:magische-einschraenkung",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:analytiker",
+    "magisch:bindung-des-stabes",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:scholar-der-toechter-niobaras"
+   ],
+   "unsuitable": [
+    "nachteil:blind",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:wilde-magie"
+   ]
+  },
+  "runenschoepfer-runahoefundur": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:glueck",
+    "allgemein:weg-des-runenschoepfers"
+   ],
+   "unsuitable": []
+  },
+  "scharlatan": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:herausragender-sinn",
+    "vorteil:hohe-astralkraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:magische-einschraenkung",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "magisch:bindung-der-zauberkugel"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:blind",
+    "nachteil:farbenblind",
+    "nachteil:sprachfehler",
+    "nachteil:stumm",
+    "nachteil:taub"
+   ]
+  },
+  "schelmin": {
+   "recommended": [
+    "vorteil:flink",
+    "vorteil:geborener-redner",
+    "vorteil:schwer-zu-verzaubern",
+    "nachteil:laestige-mindergeister",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:bindung-der-narrenkappe"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:blutrausch",
+    "nachteil:unfrei"
+   ]
+  },
+  "zauberalchimistin": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:hohe-seelenkraft",
+    "nachteil:laestige-mindergeister",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:bindung-der-alchimistenschale"
+   ],
+   "unsuitable": [
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:unfrei"
+   ]
+  },
+  "ceoladir": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-zauberinstruments",
+    "magisch:zugabe"
+   ],
+   "unsuitable": [
+    "nachteil:sprachfehler",
+    "nachteil:stumm",
+    "nachteil:taub"
+   ]
+  },
+  "derwisch": {
+   "recommended": [
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:zaeher-hund",
+    "nachteil:koerpergebundene-kraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:bindung-des-zauberinstruments",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:weiter-klang"
+   ],
+   "unsuitable": [
+    "vorteil:magische-einstimmung",
+    "vorteil:verhuellte-aura",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:taub",
+    "nachteil:zerbrechlich"
+   ]
+  },
+  "reisende-sangara": {
+   "recommended": [
+    "vorteil:glueck",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:koerperliche-auffaelligkeit",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:stigma",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "allgemein:weg-der-sangara"
+   ],
+   "unsuitable": [
+    "nachteil:kaelteempfindlich",
+    "nachteil:sprachfehler",
+    "nachteil:stumm",
+    "nachteil:taub"
+   ]
+  },
+  "satuduraki": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:wohlklang",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:fertigkeitsspezialisierung-talente",
+    "magisch:bindung-des-zauberinstruments",
+    "magisch:hilferuf"
+   ],
+   "unsuitable": [
+    "nachteil:sprachfehler",
+    "nachteil:stumm",
+    "nachteil:taub"
+   ]
+  },
+  "hazaqi": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:gutaussehend",
+    "vorteil:verhuellte-aura",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-der-zauberkleidung",
+    "magisch:gewand-der-beeinflussung",
+    "allgemein:weg-des-taenzers"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:behaebig",
+    "nachteil:haesslich",
+    "nachteil:taub",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "majuna": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:flink",
+    "vorteil:gutaussehend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-der-zauberkleidung",
+    "magisch:gewand-der-heilung",
+    "allgemein:weg-des-taenzers"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:haesslich",
+    "nachteil:taub",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "rahkisa": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:gutaussehend",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-der-zauberkleidung",
+    "magisch:langer-tanz",
+    "allgemein:weg-des-taenzers"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:haesslich",
+    "nachteil:taub",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "sharisad": {
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:gutaussehend",
+    "vorteil:verhuellte-aura",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-der-zauberkleidung",
+    "magisch:besitzanspruch",
+    "allgemein:weg-des-taenzers"
+   ],
+   "unsuitable": [
+    "nachteil:behaebig",
+    "nachteil:haesslich",
+    "nachteil:taub",
+    "nachteil:verstuemmelt"
+   ]
+  },
+  "gildenlose-magierin-nach-kiranya-von-kutaki": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-kiranya-von-kutaki"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "gildenlose-magierin-schuelerin-der-khelbara-ay-baburia": {
+   "recommended": [
+    "vorteil:giftresistenz",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:immunitaet-gegen-gift",
+    "vorteil:immunitaet-gegen-krankheit",
+    "vorteil:krankheitsresistenz",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-khelbara-ay-baburia"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "nachteil:blutrausch",
+    "nachteil:krankheitsanfaellig"
+   ]
+  },
+  "gildenlose-magierin-nach-rafim-bey": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-rafim-bey"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "gildenlose-magierin-der-heptagonakademie-zu-yol-ghurmak": {
+   "recommended": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-heptagonakademie-zu-yol-ghurmak"
+   ],
+   "unsuitable": [
+    "vorteil:vertrauenerweckend",
+    "nachteil:blutrausch",
+    "nachteil:magische-einschraenkung",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:prinzipientreue"
+   ]
+  },
+  "gildenlose-magierin-des-magierkollegs-zu-honingen": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-magierkollegs-zu-honingen"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "gildenlose-magierin-nach-halib-abu-l-ketab": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "magier-schueler-des-honinger-collegiums": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "gildenloser-magier-des-kreises-der-einfuehlung": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-kreises-der-einfuehlung"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "gildenloser-magier-nach-sevastana-gevendar": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-sevastana-gevendar"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "gildenloser-magier-schueler-des-magister-dagabor": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "gildenloser-magier-schueler-des-vadif-sal-karim": {
+   "recommended": [
+    "vorteil:hitzeresistenz",
+    "vorteil:magische-einstimmung",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:hitzeempfindlich",
+    "nachteil:lichtempfindlich"
+   ]
+  },
+  "gildenloser-magier-des-seminars-der-elfischen-verstaendigung-und-natuerlichen-heilung-zu-donnerbach": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-seminars-der-elfischen-verstaendigung-und-natuerlichen-heilung-zu-donnerbach"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "gildenloser-magier-der-bannakademie-von-fasar": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-bannakademie-von-fasar"
+   ],
+   "unsuitable": []
+  },
+  "gildenloser-magier-der-halle-der-winde-zu-olport": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-der-winde-zu-olport"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "gildenloser-magier-nach-agrimeton": {
+   "recommended": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-agrimeton"
+   ],
+   "unsuitable": [
+    "vorteil:vertrauenerweckend",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:prinzipientreue"
+   ]
+  },
+  "gildenloser-magier-nach-kalliomath-a-dorikeikos-von-sorabis": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-kalliomath-a-dorikeikos-von-sorabis"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagier-halle-der-antimagie-zu-kuslik": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:reich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-der-antimagie-zu-kuslik"
+   ],
+   "unsuitable": [
+    "nachteil:haesslich",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfrei"
+   ]
+  },
+  "graumagier-der-halle-des-quecksilbers-zu-festum": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-des-quecksilbers-zu-festum"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagier-kampfseminar-andergast": {
+   "recommended": [
+    "vorteil:entfernungssinn",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:richtungssinn",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:zaeher-hund",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "graumagier-schule-der-hellsicht-zu-thorwal": {
+   "recommended": [
+    "vorteil:geborener-redner",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "allgemein:analytiker",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-der-hellsicht-zu-thorwal"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "graumagier-schule-des-direkten-weges-zu-gerasim": {
+   "recommended": [
+    "vorteil:flink",
+    "vorteil:richtungssinn",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "nachteil:wahrer-name",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-des-direkten-weges-zu-gerasim"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche"
+   ]
+  },
+  "graumagier-des-stoerrebrandt-kollegs-zu-riva": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-stoerrebrandt-kollegs-zu-riva"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagier-der-drachenei-akademie-zu-khunchom": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-drachenei-akademie-zu-khunchom"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagier-der-zauberschule-des-kalifen-zu-mherwed": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-zauberschule-des-kalifen-zu-mherwed"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagier-des-konzils-der-elemente-zu-drakonia-erzelementarist": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-konzils-der-elemente-zu-drakonia"
+   ],
+   "unsuitable": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:fettleibig",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagierin-akademie-der-hohen-magie-zu-punin": {
+   "recommended": [
+    "vorteil:adel",
+    "vorteil:begabung",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:behaebig",
+    "nachteil:fettleibig",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "allgemein:analytiker",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-der-hohen-magie-zu-punin"
+   ],
+   "unsuitable": [
+    "vorteil:flink",
+    "vorteil:herausragende-kampftechnik",
+    "vorteil:schlangenmensch",
+    "vorteil:zaeher-hund",
+    "nachteil:blutrausch",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
+  "graumagierin-akademie-der-verformungen-zu-lowangen": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "graumagierin-der-akademie-der-erscheinungen-zu-grangor": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-der-erscheinungen-zu-grangor"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "belhankaner-magierin": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagierin-der-halle-des-vollendeten-kampfes-zu-bethana": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-des-vollendeten-kampfes-zu-bethana"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagierin-schule-der-vierfachen-verwandlung-zu-sinoda": {
+   "recommended": [
+    "vorteil:hitzeresistenz",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-der-vierfachen-verwandlung-zu-sinoda"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche"
+   ]
+  },
+  "graumagierin-schule-des-seienden-scheins-zu-zorgan": {
+   "recommended": [
+    "vorteil:gutaussehend",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-des-seienden-scheins-zu-zorgan"
+   ],
+   "unsuitable": [
+    "vorteil:unscheinbar",
+    "nachteil:blutrausch",
+    "nachteil:blind",
+    "nachteil:farbenblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:taub"
+   ]
+  },
+  "graumagierin-als-schuelerin-der-thyella-vom-gewitterturm": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-thyella-vom-gewitterturm"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:kaelteempfindlich",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagierin-der-akademie-zu-wagenhalt": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-zu-wagenhalt"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagierin-der-pentagramm-akademie-zu-rashdul": {
+   "recommended": [
+    "vorteil:affinitaet-zu-elementaren",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-pentagramm-akademie-zu-rashdul"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "graumagierin-der-schule-der-beherrschung-zu-neersand": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-der-beherrschung-zu-neersand"
+   ],
+   "unsuitable": [
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "rashduler-daemonologe": {
+   "recommended": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "magisch:bindung-daemonen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": []
+  },
+  "schwarzmagier-halle-der-erleuchtung-zu-al-anfa": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-der-erleuchtung-zu-al-anfa"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "schwarzmagier-der-halle-der-macht-zu-lowangen": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-der-macht-zu-lowangen"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "schwarzmagier-schueler-des-demirion-ophenos": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-demirion-ophenos"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "schwarzmagier-nach-shanada-von-ben-oni": {
+   "recommended": [
+    "vorteil:affinitaet-zu-daemonen",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-daemonen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-shanada-von-ben-oni"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:zauberanfaellig"
+   ]
+  },
+  "schwarzmagierin-akademie-der-geistigen-kraft-zu-fasar": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-der-geistigen-kraft-zu-fasar"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:magische-einstimmung",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-daemonen",
+    "magisch:bindung-des-stabes"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "schwarzmagierin-der-schule-der-variablen-form-zu-mirham": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-der-variablen-form-zu-mirham"
+   ],
+   "unsuitable": [
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "weissmagier-der-halle-des-lebens-zu-norburg": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-der-beherrschung-zu-neersand"
+   ],
+   "unsuitable": [
+    "vorteil:waffenbegabung",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "weissmagier-der-schule-des-magischen-wissens-zu-methumis": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-daemonen"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:lichtempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "weissmagier-schwert-stab-akademie-zu-gareth": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-schwert-und-stab-zu-gareth"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "weissmagier-schueler-des-hesindius-lichtblick": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-hesindius-lichtblick"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "weissmagier-des-informations-instituts-zu-rommilys": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:soziale-anpassungsfaehigkeit",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "vorteil:verhuellte-aura",
+    "vorteil:zeitgefuehl",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-des-informations-instituts-zu-rommilys"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:eingeschraenkter-sinn",
+    "nachteil:farbenblind",
+    "nachteil:magische-einschraenkung",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:stigma"
+   ]
+  },
+  "weissmagierin-der-akademie-der-herrschaft-zu-elenvina": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-der-herrschaft-zu-elenvina"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "weissmagierin-der-akademie-der-magischen-ruestung-zu-gareth": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-der-magischen-ruestung-zu-gareth"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "weissmagierin-der-akademie-von-licht-und-dunkelheit-zu-nostria": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-akademie-von-licht-und-dunkelheit-zu-nostria"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:lichtempfindlich",
+    "nachteil:nachtblind",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:schlechte-regeneration-astralenergie"
+   ]
+  },
+  "weissmagierin-schule-der-austreibung": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-bannschwerts",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-schule-der-austreibung-zu-perricum"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche"
+   ]
+  },
+  "weissmagierin-der-anatomischen-akademie-zu-vinsalt": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:krankheitsresistenz",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:prinzipientreue",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-anatomischen-akademie-zu-vinsalt"
+   ],
+   "unsuitable": [
+    "nachteil:angst-vor",
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  },
+  "weissmagierin-der-halle-der-metamorphosen-zu-kuslik": {
+   "recommended": [
+    "vorteil:hohe-seelenkraft",
+    "vorteil:verbesserte-regeneration-astralenergie",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:verpflichtungen",
+    "magisch:bindung-des-stabes",
+    "magisch:scholar-der-halle-der-metamorphosen-zu-kuslik"
+   ],
+   "unsuitable": [
+    "nachteil:blutrausch",
+    "nachteil:niedrige-seelenkraft"
+   ]
+  }
+ },
+ "professionUrls": {
+  "kristallomant": "https://dsa.ulisses-regelwiki.de/Pro_Kristallomant.html",
+  "zibilja": "https://dsa.ulisses-regelwiki.de/Zibilja.html",
+  "achazschamane": "https://dsa.ulisses-regelwiki.de/Pro_Achazschamane.html",
+  "angroschpriester": "https://dsa.ulisses-regelwiki.de/Gew_Angroschpriester.html",
+  "ardarit": "https://dsa.ulisses-regelwiki.de/Gew_ardarit.html",
+  "avesgeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Avesgeweihte.html",
+  "badilakanerin": "https://dsa.ulisses-regelwiki.de/Gew_badilakanerin.html",
+  "bannstrahler": "https://dsa.ulisses-regelwiki.de/Gew_bannstrahler.html",
+  "borongeweihter": "https://dsa.ulisses-regelwiki.de/Gew_Boron.html",
+  "brenoch-d-n-gjalskerschamane": "https://dsa.ulisses-regelwiki.de/Gew_brenoch_Dun.html",
+  "bruder-des-feuers": "https://dsa.ulisses-regelwiki.de/Gew_bruder_des_feuers.html",
+  "buendlerin-des-wahren-glaubens": "https://dsa.ulisses-regelwiki.de/Gew_buendlerin_des_wahren_glaubens.html",
+  "chr-ssir-ssr-priester": "https://dsa.ulisses-regelwiki.de/Pro_ChrSsirSsr-Priester.html",
+  "efferdgeweihter": "https://dsa.ulisses-regelwiki.de/Pro_Efferdgeweihte.html",
+  "efferdgeweihter-der-siebenwindkueste": "https://dsa.ulisses-regelwiki.de/Efferdgeweihter_der_Siebenwindkueste.html",
+  "etilianer": "https://dsa.ulisses-regelwiki.de/Gew_etilianer.html",
+  "ferkinaschamane": "https://dsa.ulisses-regelwiki.de/Gew_ferkinaschamane.html",
+  "firungeweihter": "https://dsa.ulisses-regelwiki.de/Gew_Firungeweihter.html",
+  "graveshpriester": "https://dsa.ulisses-regelwiki.de/Pro_Graveshpriester.html",
+  "hesindegeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Hesinde.html",
+  "h-szint-priester": "https://dsa.ulisses-regelwiki.de/Pro_HSzint-Priester.html",
+  "ifirngeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Ifirngeweihte.html",
+  "ingerimmgeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Ingerimmgeweihte.html",
+  "nivesenschamane": "https://dsa.ulisses-regelwiki.de/Gew_nivesenschamane.html",
+  "korgeweihter": "https://dsa.ulisses-regelwiki.de/Gew_Korgeweihter.html",
+  "levthanpriester": "https://dsa.ulisses-regelwiki.de/Pro_Levthanpriester.html",
+  "mada-basari-ordensmitglied": "https://dsa.ulisses-regelwiki.de/Gew_mada_basari_ordensmitglied.html",
+  "marbopriester": "https://dsa.ulisses-regelwiki.de/Gew_marbopriester.html",
+  "mitglied-des-dreischwesternordens": "https://dsa.ulisses-regelwiki.de/Gew_mitglied_des_dreischwesternordens.html",
+  "namenloser-geweihter": "https://dsa.ulisses-regelwiki.de/Gew_Namenloser.html",
+  "nandusgeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Nandusgeweihte.html",
+  "noionit": "https://dsa.ulisses-regelwiki.de/Gew_noionit.html",
+  "numinorupriester": "https://dsa.ulisses-regelwiki.de/pro_Numinorupriester.html",
+  "ordenskrieger-der-tarisharim": "https://dsa.ulisses-regelwiki.de/Gew_ordenskrieger_der_tarisharim.html",
+  "ordenskriegerin-der-al-drakorhim": "https://dsa.ulisses-regelwiki.de/Gew_ordenskriegerin_der_al_drakorhim.html",
+  "ordenskriegerin-der-beni-uchak-ni": "https://dsa.ulisses-regelwiki.de/Gew_ordenskriegerin_der_beni_uchakani.html",
+  "ordensmitglied-der-beni-fessiri": "https://dsa.ulisses-regelwiki.de/Gew_ordensmitglied_der_beni_fessiri.html",
+  "perainegeweihter": "https://dsa.ulisses-regelwiki.de/Gew_Peraine.html",
+  "phexgeweihter": "https://dsa.ulisses-regelwiki.de/Gew_Phex.html",
+  "praiosgeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Praios.html",
+  "priesterin-der-vier-ojomyaa": "https://dsa.ulisses-regelwiki.de/Pro_Geweihte/priesterin-der-vier-ojomyaa.html",
+  "rabengardistin": "https://dsa.ulisses-regelwiki.de/Gew_rabengardistin.html",
+  "rahjageweihte": "https://dsa.ulisses-regelwiki.de/Gew_Rahjageweihte.html",
+  "rahjakavalier": "https://dsa.ulisses-regelwiki.de/Gew_rahjakavalier.html",
+  "rhodensteinerin": "https://dsa.ulisses-regelwiki.de/Gew_rhodensteinerin.html",
+  "rikaipriester": "https://dsa.ulisses-regelwiki.de/Pro_Rikaipriester.html",
+  "rondrageweihter": "https://dsa.ulisses-regelwiki.de/Gew_Rondra.html",
+  "rur-und-gror-priesterin": "https://dsa.ulisses-regelwiki.de/Gew_rur_gror_priesterin.html",
+  "skuldrun-fjarningerschamanin": "https://dsa.ulisses-regelwiki.de/Gew_skuldrun.html",
+  "sonnenlegionaerin": "https://dsa.ulisses-regelwiki.de/Gew_sonnenlegionaerin.html",
+  "swafnirgeweihte": "https://dsa.ulisses-regelwiki.de/Gew_Swafnirgeweihte.html",
+  "saebeltaenzerin": "https://dsa.ulisses-regelwiki.de/Gew_s%C3%A4belt%C3%A4nzerin.html",
+  "tahayaschamanin": "https://dsa.ulisses-regelwiki.de/Gew_mohaschamanin.html",
+  "tairachschamane": "https://dsa.ulisses-regelwiki.de/Pro_Tairachschamane.html",
+  "therb-nit": "https://dsa.ulisses-regelwiki.de/Gew_therbunit.html",
+  "traviageweihter": "https://dsa.ulisses-regelwiki.de/Gew_Traviageweihter.html",
+  "trollzackerschamanin": "https://dsa.ulisses-regelwiki.de/Gew_trollzackerschamanin.html",
+  "tsageweihte": "https://dsa.ulisses-regelwiki.de/Gew_Tsageweihte.html",
+  "ucuriatin": "https://dsa.ulisses-regelwiki.de/Gew_ucuriatin.html",
+  "yppolitanerin": "https://dsa.ulisses-regelwiki.de/Gew_yppolitanerin.html",
+  "zsahh-priesterin": "https://dsa.ulisses-regelwiki.de/Pro_Zsahh-Priesterin.html",
+  "adersin-schwertgeselle": "https://dsa.ulisses-regelwiki.de/Pro_Adersin.html",
+  "adoru-schwertkaempfer-shindai": "https://dsa.ulisses-regelwiki.de/Pro_K%C3%A4mpfer/adoru-schwertkaempfer-shindai.html",
+  "aranischer-sippenkrieger": "https://dsa.ulisses-regelwiki.de/prof_Aranischer_Sippenkrieger.html",
+  "baburiner-kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_Baburinerin.html",
+  "balihoer-krieger": "https://dsa.ulisses-regelwiki.de/Pro_Balihoer.html",
+  "dajin-buskur": "https://dsa.ulisses-regelwiki.de/Pro_Dajin_Buskur.html",
+  "distelritter": "https://dsa.ulisses-regelwiki.de/Pro_Distelritter.html",
+  "drachenjaeger": "https://dsa.ulisses-regelwiki.de/Pro_K%C3%A4mpfer/drachenjaeger.html",
+  "echsenreiter": "https://dsa.ulisses-regelwiki.de/Pro_Echsenreiter.html",
+  "elenviner-kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_Elenviner.html",
+  "fedorino-schwertgeselle": "https://dsa.ulisses-regelwiki.de/Pro_Fedorino.html",
+  "feenritter": "https://dsa.ulisses-regelwiki.de/Pro_K%C3%A4mpfer/feenritter.html",
+  "ferdoker-lanzerin": "https://dsa.ulisses-regelwiki.de/ferdoker-lanzerin.html",
+  "gardist": "https://dsa.ulisses-regelwiki.de/Pro_Gardist.html",
+  "garether-kriegerin": "https://dsa.ulisses-regelwiki.de/pro_garether_kriegerin.html",
+  "gladiatorin": "https://dsa.ulisses-regelwiki.de/Pro_Gladiatorin.html",
+  "havener-kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_HavenerKrieger.html",
+  "heckenreiterin": "https://dsa.ulisses-regelwiki.de/Pro_Heckenreiterin.html",
+  "hylailer-kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_Hylailer.html",
+  "ishannah-al-kira-balayan": "https://dsa.ulisses-regelwiki.de/pro_ishannah_alkira_balayan.html",
+  "jaeger-der-verfluchten": "https://dsa.ulisses-regelwiki.de/Pro_K%C3%A4mpfer/jaeger-der-verfluchten.html",
+  "klippag-schwertgeselle": "https://dsa.ulisses-regelwiki.de/klippag-schwertgeselle.html",
+  "kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_Kriegerin.html",
+  "landwehrsoldat": "https://dsa.ulisses-regelwiki.de/pro_landwehrsoldat.html",
+  "lanisto": "https://dsa.ulisses-regelwiki.de/pro_lanisto.html",
+  "marwan-sahib-balayan": "https://dsa.ulisses-regelwiki.de/Pro_Marwan_Sahib.html",
+  "mengbiller-krieger": "https://dsa.ulisses-regelwiki.de/Pro_Mengbiller.html",
+  "metessa-galora-schwertgesellin": "https://dsa.ulisses-regelwiki.de/pro_metessa-galora_schwertgesellin.html",
+  "neersander-krieger": "https://dsa.ulisses-regelwiki.de/pro_neersander_krieger.html",
+  "neethaner-kriegerin": "https://dsa.ulisses-regelwiki.de/Prof_Nethaner.html",
+  "oloranthe-della-cerrano-schwertgeselle": "https://dsa.ulisses-regelwiki.de/prof_oloranthe.html",
+  "ottajasko-rekkerin": "https://dsa.ulisses-regelwiki.de/pro_Ottajasko_Rekkerin.html",
+  "premer-kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_Premerin.html",
+  "ritter": "https://dsa.ulisses-regelwiki.de/Pro_Ritter.html",
+  "ritter-der-streitenden-koenigreiche": "https://dsa.ulisses-regelwiki.de/Pro_RitterderStreitendenK%C3%B6nigreiche.html",
+  "rommilyser-kriegerin": "https://dsa.ulisses-regelwiki.de/pro_rommilyser_kriegerin.html",
+  "raeuberin": "https://dsa.ulisses-regelwiki.de/pro_rauberin.html",
+  "sappeurin": "https://dsa.ulisses-regelwiki.de/pro_sappeurin.html",
+  "sarvinio-della-monte-schwertgesellin": "https://dsa.ulisses-regelwiki.de/pro_sarvinio_della_monte_schwertgesellin.html",
+  "scanlail-ui-uinin-schwertgeselle": "https://dsa.ulisses-regelwiki.de/pro_scanlail-ui_uinin_schwertgeselle.html",
+  "schaukaempferin": "https://dsa.ulisses-regelwiki.de/pro_schaukaempferin.html",
+  "schwertgesellin-nach-scanlail-ni-uinin": "https://dsa.ulisses-regelwiki.de/Pro_SchwertgesellinScanlailniUinin.html",
+  "seekriegerin": "https://dsa.ulisses-regelwiki.de/pro_seekriegerin.html",
+  "seesoldat": "https://dsa.ulisses-regelwiki.de/Pro_Seesoldat.html",
+  "soldatin": "https://dsa.ulisses-regelwiki.de/Pro_Soldatin.html",
+  "stammeskriegerin": "https://dsa.ulisses-regelwiki.de/Pro_Stammeskriegerin.html",
+  "stutzer": "https://dsa.ulisses-regelwiki.de/pro_stutzer.html",
+  "soeldner": "https://dsa.ulisses-regelwiki.de/Pro_S%C3%B6ldner.html",
+  "tannhaus-schwertgeselle": "https://dsa.ulisses-regelwiki.de/pro_tannhaus_schwertgeselle.html",
+  "thorwaler-krieger": "https://dsa.ulisses-regelwiki.de/pro_thorwaler_krieger.html",
+  "vinsalter-krieger": "https://dsa.ulisses-regelwiki.de/pro_vinsalter_krieger.html",
+  "windhager-sippenkrieger": "https://dsa.ulisses-regelwiki.de/Pro_WindhagerSippenkrieger.html",
+  "winhaller-kriegerin": "https://dsa.ulisses-regelwiki.de/Pro_WinhallerKriegerin.html",
+  "xorloscher-drachenkaempfer": "https://dsa.ulisses-regelwiki.de/xorloscher-drachenkaempfer.html",
+  "zwergenkrieger-nach-hardas": "https://dsa.ulisses-regelwiki.de/pro_zwergenkrieger_nach_hardas.html",
+  "amazone": "https://dsa.ulisses-regelwiki.de/Pro_Amazone.html",
+  "draconiterin": "https://dsa.ulisses-regelwiki.de/Pro_Draconiterin.html",
+  "golgaritin": "https://dsa.ulisses-regelwiki.de/Pro_Golgaritin.html",
+  "rahjasutra-meister": "https://dsa.ulisses-regelwiki.de/Pro_Rahjasutra-Meister.html",
+  "rosenritter": "https://dsa.ulisses-regelwiki.de/pro_Rosenritter.html",
+  "saebeltaenzerin-2": "https://dsa.ulisses-regelwiki.de/Pro_S%C3%A4belt%C3%A4nzerin.html",
+  "adlige": "https://dsa.ulisses-regelwiki.de/Pro_Adlige.html",
+  "albernischer-seefahrer": "https://dsa.ulisses-regelwiki.de/AlbernischerSeefahrer.html",
+  "apothekarius": "https://dsa.ulisses-regelwiki.de/pro_apothekarius.html",
+  "auftragsmoerderin": "https://dsa.ulisses-regelwiki.de/pro_auftragsmoerderin.html",
+  "baderin": "https://dsa.ulisses-regelwiki.de/pro_baderin.html",
+  "bardin": "https://dsa.ulisses-regelwiki.de/Pro_Bardin.html",
+  "bogner": "https://dsa.ulisses-regelwiki.de/Pro_Bogner.html",
+  "bote": "https://dsa.ulisses-regelwiki.de/pro_bote.html",
+  "baeuerin": "https://dsa.ulisses-regelwiki.de/Pro_B%C3%A4uerin.html",
+  "chababischer-rechtswahrer": "https://dsa.ulisses-regelwiki.de/pro_chababischer.html",
+  "deichbauer": "https://dsa.ulisses-regelwiki.de/Pro_Deichbauer.html",
+  "dienerin": "https://dsa.ulisses-regelwiki.de/Pro_Dienerin.html",
+  "entdecker": "https://dsa.ulisses-regelwiki.de/Pro_Entdecker.html",
+  "erotikkuenstler": "https://dsa.ulisses-regelwiki.de/Pro_Erotikk%C3%BCnstler.html",
+  "fallensteller": "https://dsa.ulisses-regelwiki.de/pro_fallensteller.html",
+  "fleischer": "https://dsa.ulisses-regelwiki.de/pro_fleischer.html",
+  "gauklerin": "https://dsa.ulisses-regelwiki.de/Pro_Gauklerin.html",
+  "gelehrte": "https://dsa.ulisses-regelwiki.de/Pro_Gelehrte.html",
+  "haremswaechter": "https://dsa.ulisses-regelwiki.de/Pro_Haremsw%C3%A4chter.html",
+  "harodische-pflanzenkundlerin": "https://dsa.ulisses-regelwiki.de/prof_harodische.html",
+  "heilerin": "https://dsa.ulisses-regelwiki.de/Pro_Heilerin.html",
+  "herrscher": "https://dsa.ulisses-regelwiki.de/pro_herrscher.html",
+  "hirte": "https://dsa.ulisses-regelwiki.de/Pro_Hirte.html",
+  "holzfaeller": "https://dsa.ulisses-regelwiki.de/Pro_Holzf%C3%A4ller.html",
+  "horasischer-kartograph": "https://dsa.ulisses-regelwiki.de/prof_horaskartograph.html",
+  "haendler": "https://dsa.ulisses-regelwiki.de/Pro_H%C3%A4ndler.html",
+  "hoefling": "https://dsa.ulisses-regelwiki.de/Pro_H%C3%B6fling.html",
+  "jaeger": "https://dsa.ulisses-regelwiki.de/Pro_J%C3%A4ger.html",
+  "karawanenfuehrerin": "https://dsa.ulisses-regelwiki.de/pro_karawanenfuehrerin.html",
+  "kontoristin": "https://dsa.ulisses-regelwiki.de/pro_kontoristin.html",
+  "koscher-almgreve": "https://dsa.ulisses-regelwiki.de/koscher-almgreve.html",
+  "kuensterlin": "https://dsa.ulisses-regelwiki.de/Pro_K%C3%BCnstlerin.html",
+  "kuestenschmugglerin": "https://dsa.ulisses-regelwiki.de/Pro_K%C3%BCstenschmugglerin.html",
+  "kuestenschmugglerin-aus-havena": "https://dsa.ulisses-regelwiki.de/Kuestenschmugglerin_aus_Havena.html",
+  "lyceum-kurtisane": "https://dsa.ulisses-regelwiki.de/Pro_Lyceum-Kurtisane.html",
+  "mawdli": "https://dsa.ulisses-regelwiki.de/pro_mawdli.html",
+  "mechanikus": "https://dsa.ulisses-regelwiki.de/mechanikus.html",
+  "patrizierin": "https://dsa.ulisses-regelwiki.de/pro_patrizierin.html",
+  "prospektor": "https://dsa.ulisses-regelwiki.de/pro_prospektor.html",
+  "prostituierte": "https://dsa.ulisses-regelwiki.de/Pro_Prostituierte.html",
+  "rechtsgelehrter": "https://dsa.ulisses-regelwiki.de/rechtsgelehrter.html",
+  "schankmagd": "https://dsa.ulisses-regelwiki.de/pro_schankmagd.html",
+  "schatzsucher-der-siebenwindkueste": "https://dsa.ulisses-regelwiki.de/Schatzsucher_der_Siebenwindkueste.html",
+  "schauspielerin": "https://dsa.ulisses-regelwiki.de/pro_schauspielerin.html",
+  "schmied": "https://dsa.ulisses-regelwiki.de/Pro_Schmied.html",
+  "schmugglerin": "https://dsa.ulisses-regelwiki.de/pro_schmugglerin.html",
+  "schreiberin": "https://dsa.ulisses-regelwiki.de/pro_schreiberin.html",
+  "schriftsteller": "https://dsa.ulisses-regelwiki.de/pro_schriftsteller.html",
+  "seefahrerin": "https://dsa.ulisses-regelwiki.de/Pro_Seefahrerin.html",
+  "skaldin": "https://dsa.ulisses-regelwiki.de/pro_skaldin.html",
+  "sklavin": "https://dsa.ulisses-regelwiki.de/Pro_Sklavin.html",
+  "spitzelin": "https://dsa.ulisses-regelwiki.de/Pro_Spitzelin.html",
+  "streuner": "https://dsa.ulisses-regelwiki.de/Pro_Streuner.html",
+  "tageloehner": "https://dsa.ulisses-regelwiki.de/Pro_Tagel%C3%B6hner.html",
+  "taschendieb": "https://dsa.ulisses-regelwiki.de/pro_taschendieb.html",
+  "thorwalsche-godi": "https://dsa.ulisses-regelwiki.de/pro_Thorwalsche_Godi.html",
+  "taetowiererin": "https://dsa.ulisses-regelwiki.de/pro_taetowiererin.html",
+  "viehtreiber": "https://dsa.ulisses-regelwiki.de/pro_viehtreiber.html",
+  "viehtreiber-2": "https://dsa.ulisses-regelwiki.de/Pro_Profane/walfaenger.html",
+  "wandergesellin": "https://dsa.ulisses-regelwiki.de/wandergesellin.html",
+  "wildniskundiger": "https://dsa.ulisses-regelwiki.de/Pro_Wildniskundiger.html",
+  "wirtin": "https://dsa.ulisses-regelwiki.de/Pro_Wirtin.html",
+  "zimmermann": "https://dsa.ulisses-regelwiki.de/pro_zimmermann.html",
+  "zofe": "https://dsa.ulisses-regelwiki.de/pro_zofe.html",
+  "zuckerbaecker": "https://dsa.ulisses-regelwiki.de/Pro_Zuckerb%C3%A4cker.html",
+  "zyklopaeische-philosophin": "https://dsa.ulisses-regelwiki.de/prof_zyklosophin.html",
+  "adoru-magier-dorukha-goetterblut": "https://dsa.ulisses-regelwiki.de/professionen/adoru-magier/adoru-magier-dorukha-goetterblut.html",
+  "anach-n-r-ferkina-besessener": "https://dsa.ulisses-regelwiki.de/anach-n%C3%BBr_ferkina-besessener.html",
+  "bakarogh-ork-blutkrieger": "https://dsa.ulisses-regelwiki.de/Pro_Bakarogh_Ork-Blutkrieger.html",
+  "durro-d-n-gjalsker-tierkriegerin": "https://dsa.ulisses-regelwiki.de/durro-d%C3%BBn_gjalsker_tierkriegerin.html",
+  "hadan-harigasta-zauberschmiedin-der-fjarninger": "https://dsa.ulisses-regelwiki.de/hadan-harigasta_zauberschmiedin_der_fjarninger.html",
+  "mudran-nura-trollzacker-elementmeisterin": "https://dsa.ulisses-regelwiki.de/mudrannura_trollzacker_elementmeisterin.html",
+  "nipakau-kocan-tahaya-geisterkrieger": "https://dsa.ulisses-regelwiki.de/nipakau-kocan_tahaya-geisterkrieger.html",
+  "nuan-nivesisches-wolfskind": "https://dsa.ulisses-regelwiki.de/nuan_nivesisches_wolfskind.html",
+  "diener-des-feuers": "https://dsa.ulisses-regelwiki.de/Pro_Zauberer/brobim-geode/diener-des-feuers.html",
+  "gratenfelser-haindruide": "https://dsa.ulisses-regelwiki.de/gratenfelser-haindruide.html",
+  "haindruidin": "https://dsa.ulisses-regelwiki.de/haindruidin.html",
+  "hueter-der-kraft": "https://dsa.ulisses-regelwiki.de/hueter_der_kraft.html",
+  "fakultaet-des-erzes": "https://dsa.ulisses-regelwiki.de/konzildruide.html",
+  "mehrer-der-macht": "https://dsa.ulisses-regelwiki.de/Pro_Mehrer_der_Macht.html",
+  "sumudiener": "https://dsa.ulisses-regelwiki.de/Pro_Sumudiener.html",
+  "bewahrerin": "https://dsa.ulisses-regelwiki.de/b.html",
+  "former": "https://dsa.ulisses-regelwiki.de/f.html",
+  "kaempferin": "https://dsa.ulisses-regelwiki.de/k.html",
+  "legendensaenger": "https://dsa.ulisses-regelwiki.de/ls.html",
+  "wildnislaeuferin": "https://dsa.ulisses-regelwiki.de/Pro_Wildnisl%C3%A4uferin.html",
+  "zauberweber": "https://dsa.ulisses-regelwiki.de/Pro_Zauberweber.html",
+  "diener-der-erdmutter": "https://dsa.ulisses-regelwiki.de/_diener_der_erdmutter.html",
+  "herr-der-erde-luftherr": "https://dsa.ulisses-regelwiki.de/herr_der_erde.html",
+  "elementarist-erfahren-kompetent-meisterlich": "https://dsa.ulisses-regelwiki.de/Pro_GM_Elementarist.html",
+  "geisterbeschwoerer-erfahren-kompetent-meisterlich": "https://dsa.ulisses-regelwiki.de/Pro_Magier/geisterbeschwoerer-erfahren-kompetent-meisterlich.html",
+  "nekromantin-erfahren-kompetent-meisterlich": "https://dsa.ulisses-regelwiki.de/Proff_Nekromantin.html",
+  "affenhexe-schwesternschaft-fahrende-schwesternschaft": "https://dsa.ulisses-regelwiki.de/ah.html",
+  "eulenhexe": "https://dsa.ulisses-regelwiki.de/Pro_Eulenhexe.html",
+  "katzenhexe": "https://dsa.ulisses-regelwiki.de/Pro_Katzenhexe.html",
+  "kroetenhexe": "https://dsa.ulisses-regelwiki.de/Pro_Kr%C3%B6tenhexe.html",
+  "pardelhexe-schwesternschaft-schoene-der-nacht": "https://dsa.ulisses-regelwiki.de/pro_Pardelhexe.html",
+  "rabenhexe": "https://dsa.ulisses-regelwiki.de/Pro_Rabenhexe.html",
+  "schlangenhexe": "https://dsa.ulisses-regelwiki.de/Pro_Schlangenhexe.html",
+  "spinnenhexe-schwesternschaft-schwarze-witwen": "https://dsa.ulisses-regelwiki.de/sh.html",
+  "intuitiver-zauberer-magischer-taugenichts": "https://dsa.ulisses-regelwiki.de/MD_INTUITIVERZAUBERER.html",
+  "klingensaengerin-der-shakagra": "https://dsa.ulisses-regelwiki.de/Pro_Zauberer/nachtalben/klingensaengerin-der-shakagra.html",
+  "zauberweber-der-shakagra": "https://dsa.ulisses-regelwiki.de/Pro_Zauberer/nachtalben/zauberweber-der-shakagra.html",
+  "qabaloth-erben-der-graeber": "https://dsa.ulisses-regelwiki.de/pro_Qabaloth_Erben_der_Graeber.html",
+  "qabaloth-der-nachtwinde": "https://dsa.ulisses-regelwiki.de/qabaloth_der_nachtwinde.html",
+  "qabaloth-der-toechter-niobaras": "https://dsa.ulisses-regelwiki.de/PRO_QABALOTH.html",
+  "runenschoepfer-runahoefundur": "https://dsa.ulisses-regelwiki.de/pro_Runensch%C3%B6pfer_Runah%C3%B6fundur.html",
+  "scharlatan": "https://dsa.ulisses-regelwiki.de/ST_SCHARLATAN.html",
+  "schelmin": "https://dsa.ulisses-regelwiki.de/slm.html",
+  "zauberalchimistin": "https://dsa.ulisses-regelwiki.de/zbrlchmstn.html",
+  "ceoladir": "https://dsa.ulisses-regelwiki.de/ZB_Ceoladir.html",
+  "derwisch": "https://dsa.ulisses-regelwiki.de/ZB_Derwisch.html",
+  "reisende-sangara": "https://dsa.ulisses-regelwiki.de/ZB_Reisende_Sangara.html",
+  "satuduraki": "https://dsa.ulisses-regelwiki.de/ZB/satuduraki.html",
+  "hazaqi": "https://dsa.ulisses-regelwiki.de/ZT_HAZAQI.html",
+  "majuna": "https://dsa.ulisses-regelwiki.de/ZT_MAJUNA.html",
+  "rahkisa": "https://dsa.ulisses-regelwiki.de/ZT_RAHKISA.html",
+  "sharisad": "https://dsa.ulisses-regelwiki.de/ZT_SHARISAD.html",
+  "gildenlose-magierin-nach-kiranya-von-kutaki": "https://dsa.ulisses-regelwiki.de/skk.html",
+  "gildenlose-magierin-schuelerin-der-khelbara-ay-baburia": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHUELERINDERKHELBARA.html",
+  "gildenlose-magierin-nach-rafim-bey": "https://dsa.ulisses-regelwiki.de/srb.html",
+  "gildenlose-magierin-der-heptagonakademie-zu-yol-ghurmak": "https://dsa.ulisses-regelwiki.de/gildenlose_magierin_der_heptagonakademie_zu_yol-ghurmak.html",
+  "gildenlose-magierin-des-magierkollegs-zu-honingen": "https://dsa.ulisses-regelwiki.de/gildenlose_magierin_des_magierkollegs_zu_honingen.html",
+  "gildenlose-magierin-nach-halib-abu-l-ketab": "https://dsa.ulisses-regelwiki.de/gildenlose_magierin_nach_halib_abul_ketab.html",
+  "magier-schueler-des-honinger-collegiums": "https://dsa.ulisses-regelwiki.de/Pro_HoningerMagier.html",
+  "gildenloser-magier-des-kreises-der-einfuehlung": "https://dsa.ulisses-regelwiki.de/ske.html",
+  "gildenloser-magier-nach-sevastana-gevendar": "https://dsa.ulisses-regelwiki.de/ssg.html",
+  "gildenloser-magier-schueler-des-magister-dagabor": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHUELERDESALRIK.html",
+  "gildenloser-magier-schueler-des-vadif-sal-karim": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHUELERDESVADIF.html",
+  "gildenloser-magier-des-seminars-der-elfischen-verstaendigung-und-natuerlichen-heilung-zu-donnerbach": "https://dsa.ulisses-regelwiki.de/PRO_SEMINARDERELFISCHENVERSTAENDIGUNG.html",
+  "gildenloser-magier-der-bannakademie-von-fasar": "https://dsa.ulisses-regelwiki.de/gildenloser_magier_der_bannakademie_von_fasar.html",
+  "gildenloser-magier-der-halle-der-winde-zu-olport": "https://dsa.ulisses-regelwiki.de/gildenloser_magier_der_halle_der_winde_zu_olport.html",
+  "gildenloser-magier-nach-agrimeton": "https://dsa.ulisses-regelwiki.de/pro_Gildenloser_Magier_nach_Agrimeton.html",
+  "gildenloser-magier-nach-kalliomath-a-dorikeikos-von-sorabis": "https://dsa.ulisses-regelwiki.de/gildenlose-magier/gildenloser-magier-nach-kalliomathea-dorikeikos-von-sorabis.html",
+  "graumagier-halle-der-antimagie-zu-kuslik": "https://dsa.ulisses-regelwiki.de/PRO_GM_HALLEDERANTIMAGIE.html",
+  "graumagier-der-halle-des-quecksilbers-zu-festum": "https://dsa.ulisses-regelwiki.de/fm.html",
+  "graumagier-kampfseminar-andergast": "https://dsa.ulisses-regelwiki.de/AndergasterMagier.html",
+  "graumagier-schule-der-hellsicht-zu-thorwal": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHULEDERHELLSICHT.html",
+  "graumagier-schule-des-direkten-weges-zu-gerasim": "https://dsa.ulisses-regelwiki.de/PR_GM_SCHULEDESDIREKTEN.html",
+  "graumagier-des-stoerrebrandt-kollegs-zu-riva": "https://dsa.ulisses-regelwiki.de/rm.html",
+  "graumagier-der-drachenei-akademie-zu-khunchom": "https://dsa.ulisses-regelwiki.de/PROF_GM_DracheneiAkademie.html",
+  "graumagier-der-zauberschule-des-kalifen-zu-mherwed": "https://dsa.ulisses-regelwiki.de/graumagier_der_zauberschule_des_kalifen_zu_mherwed.html",
+  "graumagier-des-konzils-der-elemente-zu-drakonia-erzelementarist": "https://dsa.ulisses-regelwiki.de/graumagier_des_onzils_der_elemente_zu_drakonia.html",
+  "graumagierin-akademie-der-hohen-magie-zu-punin": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHULEDERHOHENMAGIE.html",
+  "graumagierin-akademie-der-verformungen-zu-lowangen": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHULEDERVERFORMUNGEN.html",
+  "graumagierin-der-akademie-der-erscheinungen-zu-grangor": "https://dsa.ulisses-regelwiki.de/gm.html",
+  "belhankaner-magierin": "https://dsa.ulisses-regelwiki.de/bm.html",
+  "graumagierin-der-halle-des-vollendeten-kampfes-zu-bethana": "https://dsa.ulisses-regelwiki.de/btm.html",
+  "graumagierin-schule-der-vierfachen-verwandlung-zu-sinoda": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHULEDERVIERFACHEN.html",
+  "graumagierin-schule-des-seienden-scheins-zu-zorgan": "https://dsa.ulisses-regelwiki.de/PRO_GM_SCHULEDESSEIENDEN.html",
+  "graumagierin-als-schuelerin-der-thyella-vom-gewitterturm": "https://dsa.ulisses-regelwiki.de/graue-gilde-graue-gilde-des-geistes/graumagierin-als-schuelerin-der-thyella-vom-gewitterturm.html",
+  "graumagierin-der-akademie-zu-wagenhalt": "https://dsa.ulisses-regelwiki.de/graumagierin_der_akademie_zu_wagenhalt.html",
+  "graumagierin-der-pentagramm-akademie-zu-rashdul": "https://dsa.ulisses-regelwiki.de/graumagierin_der_pentagramm-akademie_zu_rashdul.html",
+  "graumagierin-der-schule-der-beherrschung-zu-neersand": "https://dsa.ulisses-regelwiki.de/graumagierin_der_schule_der_beherrschung_zu_neersand.html",
+  "rashduler-daemonologe": "https://dsa.ulisses-regelwiki.de/rashduler_daemonologe.html",
+  "schwarzmagier-halle-der-erleuchtung-zu-al-anfa": "https://dsa.ulisses-regelwiki.de/PRO_HALLEDERERLEUCHTUNG.html",
+  "schwarzmagier-der-halle-der-macht-zu-lowangen": "https://dsa.ulisses-regelwiki.de/lm.html",
+  "schwarzmagier-schueler-des-demirion-ophenos": "https://dsa.ulisses-regelwiki.de/SM_SCHUELERDESDEMIRION.html",
+  "schwarzmagier-nach-shanada-von-ben-oni": "https://dsa.ulisses-regelwiki.de/Schwarzmagier_nach_Shanada_von_BenOni.html",
+  "schwarzmagierin-akademie-der-geistigen-kraft-zu-fasar": "https://dsa.ulisses-regelwiki.de/FM_SCHWARZMAGIERIN.html",
+  "schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak": "https://dsa.ulisses-regelwiki.de/Schwarzmagierin_der_Dunklen_Halle_der_Geister_zu_Brabak.html",
+  "schwarzmagierin-der-schule-der-variablen-form-zu-mirham": "https://dsa.ulisses-regelwiki.de/Schwarzmagierin_der_Schule_der_variablen_Form_zu_Mirham.html",
+  "weissmagier-der-halle-des-lebens-zu-norburg": "https://dsa.ulisses-regelwiki.de/nm.html",
+  "weissmagier-der-schule-des-magischen-wissens-zu-methumis": "https://dsa.ulisses-regelwiki.de/mtm.html",
+  "weissmagier-schwert-stab-akademie-zu-gareth": "https://dsa.ulisses-regelwiki.de/WM_SCHWERTSTAB.html",
+  "weissmagier-schueler-des-hesindius-lichtblick": "https://dsa.ulisses-regelwiki.de/WM_SCHUELERDESHESINDIUS.html",
+  "weissmagier-des-informations-instituts-zu-rommilys": "https://dsa.ulisses-regelwiki.de/Weissmagier_des_InformationsInstituts_zu_Rommilys.html",
+  "weissmagierin-der-akademie-der-herrschaft-zu-elenvina": "https://dsa.ulisses-regelwiki.de/em.html",
+  "weissmagierin-der-akademie-der-magischen-ruestung-zu-gareth": "https://dsa.ulisses-regelwiki.de/gmm.html",
+  "weissmagierin-der-akademie-von-licht-und-dunkelheit-zu-nostria": "https://dsa.ulisses-regelwiki.de/nom.html",
+  "weissmagierin-schule-der-austreibung": "https://dsa.ulisses-regelwiki.de/WM_SCHULEDERAUSTREIBUNG.html",
+  "weissmagierin-der-anatomischen-akademie-zu-vinsalt": "https://dsa.ulisses-regelwiki.de/Weissmagierin_der_Anatomischen_Akademie_zu_Vinsalt.html",
+  "weissmagierin-der-halle-der-metamorphosen-zu-kuslik": "https://dsa.ulisses-regelwiki.de/Weissmagierin_der_Halle_der_Metamorphosen_zu_Kuslik.html"
+ }
+}

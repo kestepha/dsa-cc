@@ -1,9 +1,13 @@
-import type { Character, CharacterProperties, PropertyKey, APCostBreakdown, PropertyMod } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
-import { ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
+import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
+import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
 import { SPECIES } from '../data/species';
 import { CULTURES } from '../data/cultures';
-import { PROFESSIONS } from '../data/professions';
+import { CULTURE_DETAILS } from '../data/cultureDetails';
+import { TALENTS } from '../data/talents';
+import { PROFESSION_BY_ID } from '../data/professions';
+import { COMBAT_TECHNIQUES, LANGUAGES, SCRIPTS } from '../data/reference';
 
 export const BASE_PROPERTY_VALUE = 8;
 export const START_PROPERTY_POINTS = BASE_PROPERTY_VALUE * PROPERTY_KEYS.length; // 64, kostenlos
@@ -34,6 +38,14 @@ export function getPropertyCostFromBase(targetValue: number): number {
  */
 export function getPropertyCost(value: number, speciesBaseValue: number): number {
   return getPropertyCostFromBase(BASE_PROPERTY_VALUE + value - speciesBaseValue);
+}
+
+/**
+ * Highest value a property may reach at creation: the EG maximum shifted by the species mod
+ * (Mensch with KK +1 at Erfahren: 15; Elf with KL -2: 12).
+ */
+export function getPropertyMax(egMaxProperty: number, speciesBaseValue: number): number {
+  return egMaxProperty + speciesBaseValue - BASE_PROPERTY_VALUE;
 }
 
 /**
@@ -124,13 +136,17 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
   const species = SPECIES.find(s => s.id === speciesId);
   const culture = CULTURES.find(c => c.id === character.cultureId);
-  const profession = PROFESSIONS.find(p => p.id === character.professionId);
 
   const speciesAP = species?.apCost ?? 0;
   const propertyAP = calculatePropertyAP(character.properties, applySpeciesMods(speciesId, propertyChoices));
   const cultureAP = culture?.apCost ?? 0;
-  const professionAP = profession?.apCost ?? 0;
-  const total = speciesAP + propertyAP + cultureAP + professionAP;
+  const professionAP = getProfessionPackage(character)?.apCost ?? 0;
+  const traits = getAllTraits(character);
+  const advantages = getTraitKindAP(traits, ['vorteil']);
+  const disadvantages = getTraitKindAP(traits, ['nachteil']);
+  const specialAbilities = getTraitKindAP(traits, ['allgemein', 'kampf', 'magisch', 'karmal']);
+  const languages = getLanguageAP(character).charged;
+  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + languages;
   const maxAP = eg?.ap ?? 1100;
   const propertySum = calculatePropertySum(character.properties);
   const maxPropertySum = eg?.maxPropertySum ?? 100;
@@ -140,6 +156,10 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
     properties: propertyAP,
     culture: cultureAP,
     profession: professionAP,
+    advantages,
+    disadvantages,
+    specialAbilities,
+    languages,
     total,
     maxAP,
     remaining: maxAP - total,
@@ -159,9 +179,9 @@ export function canIncreaseProperty(
   if (!eg) return { allowed: false, reason: 'Ungültiger Erfahrungsgrad' };
 
   const currentValue = character.properties[prop];
-  const maxProp = eg.maxProperty;
+  const { speciesId, propertyChoices } = character.speciesChoice;
+  const maxProp = getPropertyMax(eg.maxProperty, applySpeciesMods(speciesId, propertyChoices)[prop]);
 
-  // Check max value (species mods can push above this, but player can't increase beyond it)
   if (currentValue >= maxProp) {
     return { allowed: false, reason: `Maximalwert von ${maxProp} für EG ${eg.name} erreicht` };
   }
@@ -183,15 +203,15 @@ export function canIncreaseProperty(
 /**
  * Check if a property can be decreased.
  */
-export function canDecreaseProperty(
-  prop: PropertyKey,
-  properties: CharacterProperties,
-  speciesId: string,
-  propertyChoices: Record<string, PropertyKey>,
-): { allowed: boolean; reason?: string } {
+export function canDecreaseProperty(prop: PropertyKey, character: Character): { allowed: boolean; reason?: string } {
+  const { speciesId, propertyChoices } = character.speciesChoice;
   const speciesBase = applySpeciesMods(speciesId, propertyChoices);
-  if (properties[prop] <= speciesBase[prop]) {
+  if (character.properties[prop] <= speciesBase[prop]) {
     return { allowed: false, reason: 'Bereits auf Spezies-Basiswert' };
+  }
+  const professionMin = getProfessionPackage(character)?.minProperties[prop] ?? 0;
+  if (character.properties[prop] <= professionMin) {
+    return { allowed: false, reason: `Mindestwert der Profession (${professionMin})` };
   }
 
   return { allowed: true };
@@ -199,7 +219,7 @@ export function canDecreaseProperty(
 
 /**
  * Check an imported file before it replaces the character. Each property must be at least
- * its species base and at most the EG maximum (plus a positive species mod, which may exceed it).
+ * its species base and at most its maximum (EG maximum shifted by the species mod).
  */
 export function isValidCharacter(data: unknown): data is Character {
   if (typeof data !== 'object' || data === null) return false;
@@ -212,9 +232,214 @@ export function isValidCharacter(data: unknown): data is Character {
   if (!Object.values(choice.propertyChoices).every(p => (PROPERTY_KEYS as readonly unknown[]).includes(p))) return false;
   if (typeof c.properties !== 'object' || c.properties === null) return false;
 
+  if (c.traits !== undefined && !(Array.isArray(c.traits) && c.traits.every(isValidChosenTrait))) return false;
+  // unbekannte Profession/Variante (z. B. alte Platzhalter-IDs) verwirft loadCharacter, die Datei bleibt gültig
+  if (c.professionVariant !== undefined && typeof c.professionVariant !== 'string') return false;
+  if (c.professionChoices !== undefined && (typeof c.professionChoices !== 'object' || c.professionChoices === null
+    || !Object.values(c.professionChoices).every(v => Array.isArray(v) && v.every(x => typeof x === 'string')))) return false;
+  if (c.languages !== undefined && !(Array.isArray(c.languages) && c.languages.every(l => LANGUAGES.some(x => x.name === l?.name && Number.isInteger(l.level) && l.level >= 1 && l.level <= x.maxLevel)))) return false;
+  if (c.scripts !== undefined && !(Array.isArray(c.scripts) && c.scripts.every(n => SCRIPTS.some(x => x.name === n)))) return false;
+
   const base = applySpeciesMods(choice.speciesId, choice.propertyChoices);
   return PROPERTY_KEYS.every(k => {
     const v = c.properties[k];
-    return Number.isInteger(v) && v >= base[k] && v <= eg.maxProperty + Math.max(0, base[k] - BASE_PROPERTY_VALUE);
+    return Number.isInteger(v) && v >= base[k] && v <= getPropertyMax(eg.maxProperty, base[k]);
   });
+}
+
+// Talentwerte: alle Talente starten bei 0, Kultur- und Professionspaket werden addiert (wie in Blanco.pdf)
+export function getTalentValues(character: Character): Record<string, number> {
+  const culture = CULTURE_DETAILS[character.cultureId]?.packageTalents ?? {};
+  const profession = getProfessionPackage(character)?.talents ?? {};
+  return Object.fromEntries(TALENTS.map(t => [t.name, (culture[t.name] ?? 0) + (profession[t.name] ?? 0)]));
+}
+
+// Basiswerte nach https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-12-basiswerte-berechnen.html
+// (die Beispiele dort runden .5 auf). Wundschwelle = KO/2 wie in Blanco.pdf.
+// shortcut: AE/KE brauchen Tradition und Vorteil Zauberer/Geweihter, Vor-/Nachteil-Modifikatoren fehlen; nachrüsten, sobald Vor-/Nachteile modelliert sind
+export function getDerivedValues(character: Character): Record<DerivedKey, number | null> {
+  const p = character.properties;
+  const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
+  const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
+  const fromSpecies = (base: number | undefined, add: number) => (base === undefined ? null : base + add);
+  return {
+    LE: fromSpecies(species?.leGrundwert, 2 * p.KO),
+    AE: null,
+    KE: null,
+    SK: fromSpecies(species?.skGrundwert, Math.round((p.MU + p.KL + p.IN) / 6)),
+    ZK: fromSpecies(species?.zaGrundwert, Math.round((2 * p.KO + p.KK) / 6)),
+    AW: Math.round(p.GE / 2),
+    INI: Math.round((p.MU + p.GE) / 2),
+    GS: species?.geGrundwert ?? null,
+    WS: Math.round(p.KO / 2),
+    SchiP: eg?.fatePoints ?? null,
+  };
+}
+
+const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+function isValidChosenTrait(c: ChosenTrait): boolean {
+  const t = typeof c === 'object' && c !== null ? TRAIT_BY_ID.get(c.id) : undefined;
+  return !!t && Number.isInteger(c.level) && c.level >= 1 && c.level <= t.maxLevel
+    && (c.option === undefined || !!t.options?.some(o => o.label === c.option))
+    && (c.spec === undefined || typeof c.spec === 'string') && (c.ap === undefined || isNum(c.ap));
+}
+
+// --- Vorteile, Nachteile, Sonderfertigkeiten
+
+// AP eines gewählten Eintrags (für Nachteile der Betrag der Gutschrift)
+export function getTraitCost(chosen: ChosenTrait): number {
+  const t = TRAIT_BY_ID.get(chosen.id);
+  if (!t || chosen.free) return 0;
+  if (t.costs) return t.costs.slice(0, chosen.level).reduce((a, b) => a + b, 0);
+  if (t.options) return t.options.find(o => o.label === chosen.option)?.cost ?? t.options[0].cost;
+  return Math.max(0, chosen.ap ?? 0);
+}
+
+export function getTraitKindAP(traits: ChosenTrait[], kinds: TraitKind[]): number {
+  return traits.filter(c => kinds.includes(TRAIT_BY_ID.get(c.id)?.kind as TraitKind)).reduce((sum, c) => sum + getTraitCost(c), 0);
+}
+
+// Woher eine Empfehlung kommt (Kultur/Profession), getrennt nach empfohlen und untypisch/ungeeignet
+export function getTraitRecommendation(character: Character, id: string): { recommended: string[]; unsuitable: string[] } {
+  const sources = [
+    ['Kultur', TRAIT_RECOMMENDATIONS.culture[character.cultureId]],
+    ['Profession', TRAIT_RECOMMENDATIONS.profession[character.professionId]],
+  ] as const;
+  return {
+    recommended: sources.filter(([, r]) => r?.recommended?.includes(id)).map(([s]) => s),
+    unsuitable: sources.filter(([, r]) => r?.unsuitable?.includes(id)).map(([s]) => s),
+  };
+}
+
+// Unerfüllte, prüfbare Voraussetzungen bis zur Stufe `level`; frei formulierte Voraussetzungen prüft der Spieler selbst
+// ignoreIndex: Index in character.traits (der geprüfte Eintrag selbst)
+export function getUnmetPrerequisites(character: Character, id: string, level: number, ignoreIndex = -1): string[] {
+  const t = TRAIT_BY_ID.get(id);
+  const others = [...(getProfessionPackage(character)?.traits ?? []), ...character.traits.filter((_, i) => i !== ignoreIndex)];
+  const levelOf = (tid: string) => Math.max(0, ...others.filter(c => c.id === tid).map(c => c.level));
+  const roman = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n - 1] ?? String(n);
+  const unmet: string[] = [];
+  for (const c of t?.checks ?? []) {
+    if (c.level > level) continue;
+    if (c.type === 'property') {
+      if (character.properties[c.property] < c.min) unmet.push(`${c.property} ${c.min}`);
+      continue;
+    }
+    const other = TRAIT_BY_ID.get(c.trait);
+    const label = other ? `${other.name}${other.maxLevel > 1 ? ` ${roman(c.min)}` : ''}` : c.trait;
+    if (c.type === 'trait' && levelOf(c.trait) < c.min) unmet.push(label);
+    if (c.type === 'forbid' && levelOf(c.trait) > 0) unmet.push(`kein ${label}`);
+  }
+  return unmet;
+}
+
+// Hinzufügen erlaubt? Prüft Doppelwahl, Voraussetzungen und die 80-AP-Grenzen für Vor- und Nachteile
+export function canAddTrait(character: Character, id: string): { allowed: boolean; reason?: string } {
+  const t = TRAIT_BY_ID.get(id);
+  if (!t) return { allowed: false, reason: 'Unbekannter Eintrag' };
+  const repeatable = t.perUnit || !!t.options || (!t.costs && !t.options);
+  const all = getAllTraits(character);
+  if (!repeatable && all.some(c => c.id === id)) return { allowed: false, reason: 'Bereits gewählt' };
+  const unmet = getUnmetPrerequisites(character, id, 1);
+  if (unmet.length) return { allowed: false, reason: `Voraussetzung fehlt: ${unmet.join(', ')}` };
+  const cost = getTraitCost({ id, level: 1, option: t.options?.[0].label });
+  if (t.kind === 'vorteil' && getTraitKindAP(all, ['vorteil']) + cost > MAX_ADVANTAGE_AP) return { allowed: false, reason: `Mehr als ${MAX_ADVANTAGE_AP} AP für Vorteile` };
+  if (t.kind === 'nachteil' && getTraitKindAP(all, ['nachteil']) + cost > MAX_DISADVANTAGE_AP) return { allowed: false, reason: `Mehr als ${MAX_DISADVANTAGE_AP} AP aus Nachteilen` };
+  return { allowed: true };
+}
+
+// --- Profession: Paket mit Variante und Auswahlen
+
+export interface ProfessionPackage {
+  profession: Profession;
+  variant?: ProfessionVariant;
+  apCost: number;
+  minProperties: Partial<Record<PropertyKey, number>>;
+  traits: ChosenTrait[]; // Voraussetzungen (kosten AP) und Paket-SF (frei), Quelle 'profession'
+  talents: Record<string, number>;
+  combatTechniques: Record<string, number>; // Kampftechnikwerte aus dem Paket (Start 6 nicht eingerechnet)
+  spells: PackageSpell[];
+  languageAP: { ap: number; scripts: boolean } | null;
+}
+
+// Gewählte Optionen einer Auswahl, auf gültige Optionen und die erlaubte Anzahl begrenzt
+export function getChoice(character: Character, key: string, options: string[], count: number): string[] {
+  return (character.professionChoices[key] ?? []).filter(o => options.includes(o)).slice(0, count);
+}
+
+export function getProfessionPackage(character: Character): ProfessionPackage | null {
+  const p = PROFESSION_BY_ID.get(character.professionId);
+  if (!p) return null;
+  const variant = p.variants?.find(v => v.id === character.professionVariant);
+  const combatTechniques = { ...p.combatTechniques };
+  p.combatChoices?.forEach((c, i) => {
+    for (const name of getChoice(character, `kt:${i}`, c.options, c.count)) combatTechniques[name] = Math.max(combatTechniques[name] ?? 0, c.value ?? 0);
+  });
+  Object.assign(combatTechniques, variant?.combatTechniques);
+  const spells = (p.spells ?? []).map(sp => (variant?.spells?.[sp.name] !== undefined ? { ...sp, value: variant.spells[sp.name] } : sp));
+  p.spellChoices?.forEach((c, i) => {
+    const chosen = getChoice(character, `spell:${i}`, c.options.map(o => o.name), c.count);
+    spells.push(...c.options.filter(o => chosen.includes(o.name)).map(o => ({ ...o, ...(c.value !== null ? { value: c.value } : {}) })));
+  });
+  const removed = new Set(variant?.removeTraits);
+  const traits: ChosenTrait[] = [
+    ...(p.requiredTraits ?? []).map(t => ({ ...t, source: 'profession' as const })),
+    ...[...(p.packageTraits ?? []), ...(variant?.addTraits ?? [])].filter(t => !removed.has(t.id)).map(t => ({ ...t, source: 'profession' as const, free: true })),
+  ];
+  return {
+    profession: p, variant, apCost: variant?.apCost ?? p.apCost, minProperties: p.minProperties ?? {}, traits,
+    talents: { ...p.talents, ...variant?.talents }, combatTechniques, spells, languageAP: p.languageAP ?? null,
+  };
+}
+
+// Alle Vor-/Nachteile und SF: aus der Profession abgeleitete zuerst, dann die selbst gewählten
+export function getAllTraits(character: Character): ChosenTrait[] {
+  return [...(getProfessionPackage(character)?.traits ?? []), ...character.traits];
+}
+
+// Wählbar, wenn Spezies/Kultur passen und die Mindestwerte innerhalb der Erfahrungsgrad-Grenzen liegen
+export function canSelectProfession(character: Character, id: string): { allowed: boolean; reason?: string } {
+  const p = PROFESSION_BY_ID.get(id);
+  if (!p) return { allowed: false, reason: 'Unbekannte Profession' };
+  if (p.speciesConstraint?.length && !p.speciesConstraint.includes(character.speciesChoice.speciesId)) return { allowed: false, reason: 'Andere Spezies nötig' };
+  if (p.cultureConstraint?.length && !p.cultureConstraint.includes(character.cultureId)) return { allowed: false, reason: 'Andere Kultur nötig' };
+  const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
+  const base = applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
+  const tooHigh = PROPERTY_KEYS.filter(k => eg && (p.minProperties?.[k] ?? 0) > getPropertyMax(eg.maxProperty, base[k]));
+  if (tooHigh.length) return { allowed: false, reason: `Mindestwert über dem Maximum: ${tooHigh.map(k => `${k} ${p.minProperties![k]}`).join(', ')}` };
+  return { allowed: true };
+}
+
+// --- Kampftechniken (https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-9-kampftechniken-berechnen.html)
+
+export const COMBAT_TECHNIQUE_START = 6;
+const bonus = (v: number) => Math.max(0, Math.floor((v - 8) / 3)); // je 3 volle Punkte über 8
+
+export function getCombatTechniqueValues(character: Character): { name: string; value: number; at: number; pa: number | null }[] {
+  const pkg = getProfessionPackage(character)?.combatTechniques ?? {};
+  const p = character.properties;
+  return COMBAT_TECHNIQUES.map(kt => {
+    const value = Math.max(COMBAT_TECHNIQUE_START, pkg[kt.name] ?? 0);
+    const lead = Math.max(...kt.lead.map(k => p[k]));
+    return kt.ranged
+      ? { name: kt.name, value, at: value + bonus(p.FF), pa: null } // Fernkampf: FK statt AT, keine Parade
+      : { name: kt.name, value, at: value + bonus(p.MU), pa: Math.ceil(value / 2) + bonus(lead) };
+  });
+}
+
+// --- Sprachen & Schriften: Sprache 2 AP je Stufe (SF Sprache), Schrift nach Komplexität; Muttersprache frei
+
+export function getMotherTongue(character: Character): string | null {
+  const text = CULTURE_DETAILS[character.cultureId]?.details.find(d => d.label === 'Sprache')?.value ?? '';
+  return LANGUAGES.find(l => text.startsWith(l.name))?.name ?? null;
+}
+
+export function getLanguageAP(character: Character): { languages: number; scripts: number; budget: number; charged: number } {
+  const mother = getMotherTongue(character);
+  const languages = character.languages.filter(l => l.name !== mother).reduce((a, l) => a + 2 * l.level, 0);
+  const scripts = character.scripts.reduce((a, n) => a + (SCRIPTS.find(s => s.name === n)?.cost ?? 0), 0);
+  const pkg = getProfessionPackage(character)?.languageAP;
+  const budget = pkg?.ap ?? 0;
+  const coverable = languages + (pkg?.scripts ? scripts : 0); // „Sprachen für …“ deckt keine Schriften
+  return { languages, scripts, budget, charged: languages + scripts - Math.min(budget, coverable) };
 }

@@ -54,15 +54,153 @@ export interface Culture {
   description: string;
 }
 
+export interface CultureDetail {
+  label: string;
+  value: string;
+  items?: CultureDetail[];
+}
+
+export interface CultureDetails {
+  url: string;
+  source?: string;
+  details: CultureDetail[];
+  packageTalents: Record<string, number>; // Talentname -> Bonus aus dem Kulturpaket
+}
+
+export type TalentGroup = 'Körpertalente' | 'Gesellschaftstalente' | 'Naturtalente' | 'Wissenstalente' | 'Handwerkstalente';
+
+export interface Talent {
+  name: string;
+  group: TalentGroup;
+  probe: [PropertyKey, PropertyKey, PropertyKey];
+  sf: 'A' | 'B' | 'C' | 'D';
+}
+
+export type DerivedKey = 'LE' | 'AE' | 'KE' | 'SK' | 'ZK' | 'AW' | 'INI' | 'GS' | 'WS' | 'SchiP';
+
+export interface DerivedValueInfo {
+  key: DerivedKey;
+  name: string;
+  formula: string;
+  info: string; // Bedeutung des Werts, wird im Tooltip angezeigt
+}
+
+export type TraitKind = 'vorteil' | 'nachteil' | 'allgemein' | 'kampf' | 'magisch' | 'karmal';
+
+// Aus „Voraussetzungen“ gelesene, prüfbare Bedingungen (gelten ab `level`); der Rest steht nur als Text in `prerequisites`
+export type TraitCheck =
+  | { level: number; type: 'property'; property: PropertyKey; min: number }
+  | { level: number; type: 'trait' | 'forbid'; trait: string; min: number };
+
+// Vorteil, Nachteil oder Sonderfertigkeit aus dem Regel-Wiki
+export interface Trait {
+  id: string;
+  kind: TraitKind;
+  name: string;
+  category: string;
+  url: string;
+  maxLevel: number;
+  apText: string;
+  prerequisites: string;
+  costs?: number[]; // AP je Stufe (Stufe I = Index 0)
+  options?: { label: string; cost: number }[]; // z. B. A-/B-/C-/D-Fertigkeit
+  perUnit?: boolean; // mehrfach wählbar (pro Talent, pro Giftart, …)
+  checks?: TraitCheck[];
+}
+
+export interface ChosenTrait {
+  id: string;
+  level: number;
+  option?: string;
+  spec?: string; // Spezifikation, z. B. das Talent bei Begabung
+  ap?: number; // nur für Einträge ohne auswertbare Kosten
+  source?: 'profession'; // aus der Profession abgeleitet, nicht entfernbar
+  free?: boolean; // im Professionspaket enthalten
+}
+
+export type ProfessionCategory = 'kämpfer' | 'ordensleute' | 'profane' | 'zauberer' | 'geweihte';
+
+// Vor-/Nachteil oder SF aus Voraussetzungen bzw. Paket einer Profession
+export interface PackageTrait {
+  id: string;
+  level: number;
+  spec?: string;
+  option?: string;
+}
+
+export interface PackageSpell {
+  name: string;
+  value?: number;
+  kind?: string; // Zauber, Ritual, Zaubertrick, Liturgie, Zeremonie
+  url?: string;
+}
+
+// 'eine der folgenden Kampftechniken 12: …'
+export interface PackageChoice<T> {
+  count: number;
+  value: number | null;
+  options: T[];
+}
+
+export interface ProfessionVariant {
+  id: string;
+  name: string;
+  apCost: number;
+  talents?: Record<string, number>; // ersetzt den Paketwert
+  combatTechniques?: Record<string, number>;
+  spells?: Record<string, number>;
+  addTraits?: PackageTrait[];
+  removeTraits?: string[];
+  notes?: string[];
+}
+
+// Profession aus dem Regel-Wiki (generiert von scripts/wiki/gen_professions.py)
 export interface Profession {
   id: string;
   name: string;
-  category: 'kämpfer' | 'profane' | 'zauberer' | 'geweihte';
+  url: string;
+  category: ProfessionCategory;
   apCost: number;
+  prerequisites: string;
+  minProperties?: Partial<Record<PropertyKey, number>>;
+  requiredTraits?: PackageTrait[]; // kosten zusätzlich AP
   speciesConstraint?: string[];
   cultureConstraint?: string[];
-  description: string;
+  packageTraits?: PackageTrait[]; // im AP-Wert enthalten
+  languageAP?: { ap: number; scripts: boolean }; // „Sprachen (und Schriften) für insgesamt N AP“
+  combatTechniques?: Record<string, number>;
+  combatChoices?: PackageChoice<string>[];
+  talents?: Record<string, number>;
+  spells?: PackageSpell[];
+  spellChoices?: PackageChoice<PackageSpell>[];
+  variants?: ProfessionVariant[];
+  notes?: string[]; // nicht auswertbare Paketteile
 }
+
+export interface CombatTechnique {
+  name: string;
+  url: string;
+  ranged: boolean;
+  lead: PropertyKey[];
+  sf: 'A' | 'B' | 'C' | 'D';
+}
+
+export interface Language {
+  name: string;
+  region: string;
+  dialects: string;
+  script: string;
+  note: string;
+  maxLevel: number;
+}
+
+export interface Script {
+  name: string;
+  region: string;
+  cost: number;
+  languages: string;
+}
+
 
 export interface CharacterProperties {
   MU: number;
@@ -87,6 +225,11 @@ export interface Character {
   cultureId: string;
   professionId: string;
   properties: CharacterProperties;
+  traits: ChosenTrait[];
+  professionVariant: string; // '' = Grundprofession
+  professionChoices: Record<string, string[]>; // 'kt:0' / 'spell:0' -> gewählte Optionen
+  languages: { name: string; level: number }[];
+  scripts: string[];
 }
 
 export interface APCostBreakdown {
@@ -94,6 +237,10 @@ export interface APCostBreakdown {
   properties: number;
   culture: number;
   profession: number;
+  advantages: number;
+  disadvantages: number; // Gutschrift aus Nachteilen (positiv)
+  specialAbilities: number;
+  languages: number; // Sprachen & Schriften über dem Paket-Budget
   total: number;
   maxAP: number;
   remaining: number;

@@ -1,6 +1,6 @@
 import { useCharacterStore } from '../store/characterStore';
 import { PROPERTY_KEYS, PROPERTY_NAMES } from '../types/character';
-import { START_PROPERTY_POINTS, canIncreaseProperty, canDecreaseProperty, getPropertyCost } from '../utils/apCalculator';
+import { START_PROPERTY_POINTS, canIncreaseProperty, canDecreaseProperty, getPropertyCost, getPropertyMax } from '../utils/apCalculator';
 import { ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 
 export default function PropertyEditor() {
@@ -40,7 +40,7 @@ export default function PropertyEditor() {
           {breakdown.propertySum} / {breakdown.maxPropertySum}
         </span>
         {' '}(davon {START_PROPERTY_POINTS} kostenlose Startpunkte)
-        {eg && <> | Max. Wert: <span className="text-gold-400">{eg.maxProperty}</span></>}
+        {eg && <> | Max. Wert: <span className="text-gold-400">{eg.maxProperty}</span>, verschoben um die Spezies-Modifikation</>}
       </p>
 
       <div className="space-y-3">
@@ -49,11 +49,12 @@ export default function PropertyEditor() {
           const baseValue = speciesBase[key];
           const diff = value - baseValue;
           const increaseCheck = canIncreaseProperty(key, character);
-          const decreaseCheck = canDecreaseProperty(key, character.properties, character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
+          const decreaseCheck = canDecreaseProperty(key, character);
           const totalCost = getPropertyCost(value, baseValue);
           const nextCostUp = getPropertyCost(value + 1, baseValue) - totalCost;
           const nextCostDown = getPropertyCost(value - 1, baseValue) - totalCost;
-          const isAtMax = eg ? value >= eg.maxProperty : false;
+          const maxValue = eg ? getPropertyMax(eg.maxProperty, baseValue) : undefined;
+          const isAtMax = maxValue !== undefined && value >= maxValue;
 
           return (
             <div key={key} className="flex items-center gap-3 p-3 rounded-lg bg-abyss-800/50 border border-gold-500/10 hover:border-gold-500/30 transition-all">
@@ -68,6 +69,7 @@ export default function PropertyEditor() {
                 Basis: <span className={baseValue !== 8 ? (baseValue > 8 ? 'text-green-400' : 'text-red-400') : 'text-abyss-100'}>
                   {baseValue}
                 </span>
+                {maxValue !== undefined && <div>Max: <span className="text-gold-400">{maxValue}</span></div>}
               </div>
 
               {/* Decrease Button */}

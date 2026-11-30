@@ -1,8 +1,6 @@
 import { useCharacterStore } from '../store/characterStore';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP, MAX_UNSPENT_AP } from '../data/erfahrungsgrade';
 
-const COLUMNS = ['AP-Konto', 'Eigenschaft', 'Fertigkeit', 'Kampftechnik', 'Eigenschafts­summe', 'Zauber / Liturgien (davon Fremdzauber)'];
-
 export default function ErfahrungsgradSelector() {
   const erfahrungsgradId = useCharacterStore(s => s.character.erfahrungsgradId);
   const setErfahrungsgrad = useCharacterStore(s => s.setErfahrungsgrad);
@@ -19,46 +17,46 @@ export default function ErfahrungsgradSelector() {
         Nach der Erschaffung gelten diese Höchstwerte nicht mehr.
       </p>
 
-      <div className="overflow-x-auto mb-4">
-        <table className="w-full text-sm text-abyss-100 border-collapse">
-          <thead>
-            <tr className="font-cinzel text-xs text-gold-400 text-left border-b border-gold-500/30">
-              <th className="p-2">Erfahrungsgrad</th>
-              {COLUMNS.map(c => <th key={c} className="p-2 text-right">{c}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {ERFAHRUNGSGRADE.map(eg => {
-              const isActive = erfahrungsgradId === eg.id;
-              return (
-                <tr
-                  key={eg.id}
-                  onClick={() => setErfahrungsgrad(eg.id)}
-                  className={`cursor-pointer border-b border-gold-500/10 transition-all ${isActive ? 'bg-gold-500/20' : 'hover:bg-abyss-700/50'}`}
-                >
-                  <td className="p-2">
-                    <label className="flex items-center gap-2 cursor-pointer font-cinzel font-bold text-gold-300">
-                      <input
-                        type="radio"
-                        name="erfahrungsgrad"
-                        checked={isActive}
-                        onChange={() => setErfahrungsgrad(eg.id)}
-                        className="accent-gold-400"
-                      />
-                      {eg.name}
-                    </label>
-                  </td>
-                  <td className="p-2 text-right text-gold-400 font-semibold">{eg.ap.toLocaleString('de-DE')}</td>
-                  <td className="p-2 text-right">{eg.maxProperty}</td>
-                  <td className="p-2 text-right">{eg.maxSkill}</td>
-                  <td className="p-2 text-right">{eg.maxCombatTechnique}</td>
-                  <td className="p-2 text-right">{eg.maxPropertySum}</td>
-                  <td className="p-2 text-right">{eg.maxSpells} ({eg.maxForeignSpells})</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <div role="radiogroup" aria-label="Erfahrungsgrad" className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 mb-4">
+        {ERFAHRUNGSGRADE.map(eg => {
+          const isActive = erfahrungsgradId === eg.id;
+          const limits: [string, number][] = [
+            ['Eigenschaft', eg.maxProperty],
+            ['Fertigkeit', eg.maxSkill],
+            ['Kampftechnik', eg.maxCombatTechnique],
+            ['Eigenschaftssumme', eg.maxPropertySum],
+            ['Zauber / Liturgien', eg.maxSpells],
+            ['davon Fremdzauber', eg.maxForeignSpells],
+          ];
+          return (
+            <div
+              key={eg.id}
+              role="radio"
+              aria-checked={isActive}
+              tabIndex={0}
+              onClick={() => setErfahrungsgrad(eg.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setErfahrungsgrad(eg.id); } }}
+              className={isActive ? 'selection-card-active' : 'selection-card'}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
+                <div className="flex items-center gap-2">
+                  <div className={`w-3 h-3 shrink-0 rounded-full border-2 ${isActive ? 'bg-gold-400 border-gold-400' : 'border-gold-500/50'}`} />
+                  <span className="font-cinzel font-bold text-gold-300">{eg.name}</span>
+                </div>
+                <span className="ap-badge shrink-0 whitespace-nowrap">{eg.ap.toLocaleString('de-DE')} AP</span>
+              </div>
+              <div className="text-xs text-abyss-300 mb-1">Höchstwerte bei der Erschaffung:</div>
+              <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5 text-xs text-abyss-100">
+                {limits.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt>{label}</dt>
+                    <dd className="text-right text-gold-400 whitespace-nowrap">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          );
+        })}
       </div>
 
       <div className="p-3 rounded-lg bg-abyss-700/30 border border-gold-500/10 text-xs text-abyss-200 space-y-1">

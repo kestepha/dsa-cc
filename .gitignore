@@ -7,3 +7,5 @@ graph.html
 GRAPH_REPORT.md
 cost.json
 manifest.json
+.wiki-cache/
+__pycache__/

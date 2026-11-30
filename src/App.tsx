@@ -6,6 +6,13 @@ import CultureSelector from './components/CultureSelector';
 import ProfessionSelector from './components/ProfessionSelector';
 import PropertyEditor from './components/PropertyEditor';
 import APCostSummary from './components/APCostSummary';
+import TalentList, { TalentGroups } from './components/TalentList';
+import DerivedValues from './components/DerivedValues';
+import VorNachteile from './components/VorNachteile';
+import Sonderfertigkeiten from './components/Sonderfertigkeiten';
+import CombatTechniques from './components/CombatTechniques';
+import Spells from './components/Spells';
+import Languages from './components/Languages';
 import { isValidCharacter } from './utils/apCalculator';
 
 const STEPS = [
@@ -14,6 +21,12 @@ const STEPS = [
   { title: 'Kultur', icon: '🏰' },
   { title: 'Profession', icon: '⚒' },
   { title: 'Eigenschaften', icon: '📊' },
+  { title: 'Talente', icon: '📜' },
+  { title: 'Kampftechniken', icon: '🗡' },
+  { title: 'Zauber & Liturgien', icon: '✧' },
+  { title: 'Sprachen & Schriften', icon: '✒' },
+  { title: 'Vor- & Nachteile', icon: '⚖' },
+  { title: 'Sonderfertigkeiten', icon: '✦' },
 ];
 
 function App() {
@@ -165,6 +178,12 @@ function App() {
               {currentStep === 2 && <CultureSelector />}
               {currentStep === 3 && <ProfessionSelector />}
               {currentStep === 4 && <PropertyEditor />}
+              {currentStep === 5 && <TalentList />}
+              {currentStep === 6 && <CombatTechniques />}
+              {currentStep === 7 && <Spells />}
+              {currentStep === 8 && <Languages />}
+              {currentStep === 9 && <VorNachteile />}
+              {currentStep === 10 && <Sonderfertigkeiten />}
             </div>
 
             {/* Navigation Buttons */}
@@ -188,8 +207,18 @@ function App() {
 
           {/* Sidebar - AP Summary */}
           <div className="w-full lg:w-80 flex-shrink-0">
-            <div className="lg:sticky lg:top-24">
+            <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-4">
               <APCostSummary />
+              <DerivedValues />
+              <details className="dark-panel group">
+                <summary className="font-cinzel text-gold-400 cursor-pointer select-none flex items-center justify-between">
+                  <span>📜 Talente</span>
+                  <span className="transition-transform group-open:rotate-180">▾</span>
+                </summary>
+                <div className="mt-3">
+                  <TalentGroups compact />
+                </div>
+              </details>
             </div>
           </div>
         </div>

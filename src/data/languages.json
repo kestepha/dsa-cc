@@ -1,0 +1,892 @@
+{
+ "languages": [
+  {
+   "name": "Adorunu",
+   "region": "Aventurien",
+   "dialects": "(keine Sprachspezialisierungen)",
+   "script": "Adorunu-Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Alaani",
+   "region": "Aventurien",
+   "dialects": "Gajka, Takellen",
+   "script": "Kusliker Zeichen oder Eigenentwicklung aus frühem Tulamidya und Chrmk",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Amuurak",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Amuurak besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Angram",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Angram-Bilderschrift",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Asdharia",
+   "region": "Aventurien",
+   "dialects": "Shakagoran (Nachtalbisch, Mischsprache aus Asdharia, Rssahh und Zhayad)",
+   "script": "Isdira-Zeichen",
+   "note": "Voraussetzung, um die Sprache auf Stufe III zu sprechen, ist der Zweistimmige Gesang, den nur Elfen und Halbelfen beherrschen können.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Atak",
+   "region": "Aventurien",
+   "dialects": "Tulamidisch, Güldenländisch",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Aureliani",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Imperiale Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Bosparano",
+   "region": "Aventurien",
+   "dialects": "Kirchenbosparano, Magierbosparano",
+   "script": "Imperiale Zeichen, später Kusliker Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Bukanisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Drachisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Drakned-Glyphen (angeblich)",
+   "note": "Drachisch kann nur mittels Magieeinsatz gesprochen werden.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Ferkina",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Fjarningsch",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Garethi",
+   "region": "Aventurien",
+   "dialects": "Aretya, Horathi, Bornländisch, Brabaci, Maraskani, Alberned, Andergastisch, Charypto und Gatamo",
+   "script": "Kusliker Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Gjalskisch",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "Gjalsker-Runen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Goblinisch",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Golp",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Golp besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Grolmisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Hummerisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Nur Hummerier können diese Sprache erlernen.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Isdira",
+   "region": "Aventurien",
+   "dialects": "nach Elfenvolk",
+   "script": "Isdira-Zeichen",
+   "note": "Voraussetzung, um die Sprache auf Stufe III zu sprechen, ist der Zweistimmige Gesang, den nur Elfen und Halbelfen beherrschen können.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Kemi",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Kemi-Symbole",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Koboldisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Koboldisch kann nur mittels Magieeinsatz gesprochen werden.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Krakonisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Mahrisch",
+   "region": "Aventurien",
+   "dialects": "Mar’sa (blaue Mahre), Mar’ka (schwarze Mahre)",
+   "script": "Mahrische Glyphen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Molochisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Neckergesang",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Voraussetzung, um Neckergesang auf Stufe II und III zu sprechen, ist der Einsatz von Magie.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Nujuka",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Ogrisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "schriftlos",
+   "note": "Ogrisch besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Oloarkh",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "schriftlos",
+   "note": "Oloarkh besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Ologhaijan",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Rabensprache",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Riesensprache",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Rissoal",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Dialekte der Rissovölker",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Rogolan",
+   "region": "Aventurien",
+   "dialects": "nach Zwergenvolk",
+   "script": "Rogolan-Runen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Rssahh",
+   "region": "Aventurien",
+   "dialects": "nach Echsenvolk",
+   "script": "Chrmk",
+   "note": "Falls man kein Echsenwesen ist, kann Rssahh nur bis zur Sprachstufe II erlernt werden.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Ruuz",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Tulamidya (mittleres Tulamidya)",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Saga-Thorwalsch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Hjaldingsche Runen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Tahaya",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte (z. B. Tocamuyac, Puka-Puka)",
+   "script": "schriftlos",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Thorwalsch",
+   "region": "Aventurien",
+   "dialects": "Nordthorwal, Südthorwal, Waskirer Hochland",
+   "script": "Thorwalsche Runen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Tiefzwergisch",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "Tiefzwergisch besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Trollisch",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "Trollische Raumbilderschrift",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Tulamidya",
+   "region": "Aventurien",
+   "dialects": "Aranisch, Khôm-Novadisch, Maraskani-Tulamidya, Mhanadisch-Balashidisch, Zahorisch",
+   "script": "Tulamdiya-Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Ur-Tulamidya",
+   "region": "Aventurien",
+   "dialects": "nach Region",
+   "script": "Ur-Tulamidya",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Yetan",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Zelemja",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Chrmk",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Zhayad",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Zhayad-Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Zhulchammaqra",
+   "region": "Aventurien",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Z’Lit",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Nur Kiementräger können diese Sprache erlernen.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Zyklopäisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "Kusliker Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Zyklopisch",
+   "region": "Aventurien",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Dschuku",
+   "region": "Uthuria",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Goropo",
+   "region": "Uthuria",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Hoch-Gryphonisch",
+   "region": "Uthuria",
+   "dialects": "keine",
+   "script": "Hoch-Gryphonisches Alphabet",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Khami",
+   "region": "Uthuria",
+   "dialects": "keine",
+   "script": "Khami-Hieroglyphen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Mahrisch",
+   "region": "Uthuria",
+   "dialects": "unterschiedliche Dialekte der mahrischen Völker",
+   "script": "Mahrische Glyphen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Nathani",
+   "region": "Uthuria",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "Zhayad-Zeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Petaya",
+   "region": "Uthuria",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Rssahh-Dra",
+   "region": "Uthuria",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "Rssahh-Dra besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Schwarz-Gryphonisch",
+   "region": "Uthuria",
+   "dialects": "keine",
+   "script": "Hoch-Gryphonisches Alphabet",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Uthurisch",
+   "region": "Uthuria",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Uthurisch besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Xoxota",
+   "region": "Uthuria",
+   "dialects": "regionale Dialekte",
+   "script": "Xo’Artal-Glyphen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Alt-Imperial (Alt-Güldenländisch, Aureliani)",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Alt-imperiale Buchstaben",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Alt-Neristal",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Anneristalya-Bilderschrift",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Archäisch (Bashurisch)",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "Arkanil",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Draydalanisch",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Draydalanische Schriftzeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Früh-Imperial",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Früh-imperiale Glyphen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Gemein-Amaunal (AhMa)",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "amaunische Kratzschrift",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Gemein-Imperial",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Imperiale Buchstaben",
+   "note": "Das Gemein-Imperial ist die Sprache des einfachen Volkes des myranischen Imperiums. Es ist mit Wörtern aus anderen Sprachen durchsetzt.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Grolmurisch",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "Grolmurische Silbenzeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Hiero-Amaunal (AhMaGao)",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "amaunische Kratzschrift",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Hiero-Imperial",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Alt-Imperiale Buchstaben",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Hjaldingsch (Saga-Thorwalsch)",
+   "region": "Myranor",
+   "dialects": "regionale Dialekte",
+   "script": "Imperiale Buchstaben / Hjaldingische Runen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Kerrishitisch",
+   "region": "Myranor",
+   "dialects": "unterschiedliche Inseldialekte",
+   "script": "Kerrishitische Silbenzeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Leonal (Khorrzu)",
+   "region": "Myranor",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "Khorrzu-Symbolzeichen",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Loualilisch",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Myranisch",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "Myranisch besitzt nur eine maximale Stufe von II.",
+   "maxLevel": 2
+  },
+  {
+   "name": "Neristal",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "Imperialen Buchstaben",
+   "note": "Neristal kann nur von Wesen mit vier oder mehr Armen mit einer Stufe von II oder III erlernt werden.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Pardiral (Bhagrach)",
+   "region": "Myranor",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "keine",
+   "note": "Neristal kann nur von Wesen mit vier oder mehr Armen mit einer Stufe von II oder III erlernt werden.",
+   "maxLevel": 3
+  },
+  {
+   "name": "Shingwanisch",
+   "region": "Myranor",
+   "dialects": "unterschiedliche Stammesdialekte",
+   "script": "Kalshinshi",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Shinoq",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "keine",
+   "note": "",
+   "maxLevel": 3
+  },
+  {
+   "name": "Vinshinisch",
+   "region": "Myranor",
+   "dialects": "keine",
+   "script": "Narkramarische Silbenzeichen",
+   "note": "",
+   "maxLevel": 3
+  }
+ ],
+ "scripts": [
+  {
+   "name": "Adorunu-Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Adorunu"
+  },
+  {
+   "name": "Altes Alaani",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Alaani"
+  },
+  {
+   "name": "Amulashtra-Glyphen, alt",
+   "region": "Aventurien",
+   "cost": 6,
+   "languages": "Ur-Tulamidya"
+  },
+  {
+   "name": "Amulashtra-Glyphen, modern",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Tulamidya"
+  },
+  {
+   "name": "Angram-Bilderschrift",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Angram"
+  },
+  {
+   "name": "Arkanil",
+   "region": "Aventurien",
+   "cost": 8,
+   "languages": "keine"
+  },
+  {
+   "name": "Chrmk",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Alaani, Kemi, Rssahh, Ur-Tulamidya, Zelemja"
+  },
+  {
+   "name": "Chuchas (Protozelemja, Yash-Hualay-Glyphen)",
+   "region": "Aventurien",
+   "cost": 6,
+   "languages": "frühes Rssahh"
+  },
+  {
+   "name": "Drakhard-Zinke",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Bosparano"
+  },
+  {
+   "name": "Drakned-Glyphen",
+   "region": "Aventurien",
+   "cost": 6,
+   "languages": "Drachisch (angeblich, aber ungewiss)"
+  },
+  {
+   "name": "Geheiligte Glyphen von Unau",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Tulamidya"
+  },
+  {
+   "name": "Gimaril",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Garethi"
+  },
+  {
+   "name": "Gjalsker Runen",
+   "region": "Aventurien",
+   "cost": 4,
+   "languages": "Gjalskisch"
+  },
+  {
+   "name": "Hjaldingsche Runen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Saga-Thorwalsch"
+  },
+  {
+   "name": "Imperiale Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Aureliani"
+  },
+  {
+   "name": "Isdira- und Asdharia-Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Isdira, Asdharia"
+  },
+  {
+   "name": "Kemi-Symbole",
+   "region": "Aventurien",
+   "cost": 6,
+   "languages": "Kemi"
+  },
+  {
+   "name": "Kusliker Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Garethi"
+  },
+  {
+   "name": "Mahrische Glyphen",
+   "region": "Aventurien",
+   "cost": 6,
+   "languages": "Mahrisch"
+  },
+  {
+   "name": "Nanduria-Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "keine zugeordnete Sprache (aber meist Garethi oder Bosparano)"
+  },
+  {
+   "name": "Rogolan-Runen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Rogolan"
+  },
+  {
+   "name": "Thorwalsche Runen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Thorwalsch"
+  },
+  {
+   "name": "Trollische Raumbilderschrift",
+   "region": "Aventurien",
+   "cost": 6,
+   "languages": "Trollisch"
+  },
+  {
+   "name": "Tulamidya-Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Tulamidya"
+  },
+  {
+   "name": "Ur-Tulamidya-Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Ur-Tulamidya"
+  },
+  {
+   "name": "Zhayad-Zeichen",
+   "region": "Aventurien",
+   "cost": 2,
+   "languages": "Zhayad"
+  },
+  {
+   "name": "Chuchas",
+   "region": "Uthuria",
+   "cost": 4,
+   "languages": "frühes Rssahh"
+  },
+  {
+   "name": "Hoch-Gryphonisches Alphabet",
+   "region": "Uthuria",
+   "cost": 8,
+   "languages": "Hoch-Gryphonisch, Schwarz-Gryphonisch"
+  },
+  {
+   "name": "Khami- Hieroglyphen",
+   "region": "Uthuria",
+   "cost": 6,
+   "languages": "Khami"
+  },
+  {
+   "name": "Mahrische Glyphen",
+   "region": "Uthuria",
+   "cost": 6,
+   "languages": "Mahrisch"
+  },
+  {
+   "name": "Xo’Artal-Glyphen",
+   "region": "Uthuria",
+   "cost": 4,
+   "languages": "Xoxota"
+  },
+  {
+   "name": "Alt-Imperiale Buchstaben",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Alt-Imperial"
+  },
+  {
+   "name": "Amaunische Kratzschrift",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Hiero-Amaunal, Gemein-Amaunal"
+  },
+  {
+   "name": "Anneristalya-Bilderschrift",
+   "region": "Myranor",
+   "cost": 6,
+   "languages": "Alt-Neristal"
+  },
+  {
+   "name": "Arkanil",
+   "region": "Myranor",
+   "cost": 8,
+   "languages": "Archäisch (Bashurisch)"
+  },
+  {
+   "name": "Draydalanische Schriftzeichen",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Draydalanisch"
+  },
+  {
+   "name": "Früh-Imperiale Glyphen",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Früh-Imperial"
+  },
+  {
+   "name": "Hjaldingsche Runen",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Hjaldingsch (Saga-Thorwalsch)"
+  },
+  {
+   "name": "Imperiale Buchstaben",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Hiero-Imperial, Gemein-Imperial, Hjaldingisch"
+  },
+  {
+   "name": "Kerrishitische Silbenzeichen",
+   "region": "Myranor",
+   "cost": 4,
+   "languages": "Kerrishitisch"
+  },
+  {
+   "name": "Khorrzu-Symbole",
+   "region": "Myranor",
+   "cost": 2,
+   "languages": "Leonal"
+  }
+ ]
+}

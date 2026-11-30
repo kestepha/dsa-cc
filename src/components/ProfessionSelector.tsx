@@ -1,24 +1,39 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
-import { PROFESSIONS } from '../data/professions';
-import type { Profession } from '../types/character';
+import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
+import type { ProfessionCategory } from '../types/character';
+import { canSelectProfession, getProfessionPackage } from '../utils/apCalculator';
+import ProfessionDetails from './ProfessionDetails';
 
-const CATEGORY_LABELS: Record<Profession['category'], { label: string; icon: string }> = {
+const CATEGORY_LABELS: Record<ProfessionCategory, { label: string; icon: string }> = {
   kämpfer: { label: 'Kämpfer', icon: '⚔' },
+  ordensleute: { label: 'Ordensleute', icon: '✠' },
   profane: { label: 'Profane', icon: '⚒' },
   zauberer: { label: 'Zauberer', icon: '✦' },
   geweihte: { label: 'Geweihte', icon: '☀' },
 };
+const CATEGORIES: (ProfessionCategory | 'all')[] = ['all', 'kämpfer', 'ordensleute', 'profane', 'zauberer', 'geweihte'];
 
 export default function ProfessionSelector() {
   const character = useCharacterStore(s => s.character);
   const setProfession = useCharacterStore(s => s.setProfession);
-  const [activeCategory, setActiveCategory] = useState<Profession['category'] | 'all'>('all');
+  const setProfessionVariant = useCharacterStore(s => s.setProfessionVariant);
+  const [category, setCategory] = useState<ProfessionCategory | 'all'>('all');
+  const [query, setQuery] = useState('');
+  const [previewId, setPreviewId] = useState('');
 
-  const speciesId = character.speciesChoice.speciesId;
-  const cultureId = character.cultureId;
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return PROFESSIONS.filter(p => (category === 'all' || p.category === category) && (!q || p.name.toLowerCase().includes(q)))
+      .map(p => ({ p, check: canSelectProfession(character, p.id) }))
+      .sort((a, b) => Number(b.check.allowed) - Number(a.check.allowed) || a.p.name.localeCompare(b.p.name, 'de'));
+  }, [category, query, character]);
 
-  if (!speciesId || !cultureId) {
+  useEffect(() => {
+    document.getElementById(`profession-${previewId}`)?.scrollIntoView({ block: 'nearest' });
+  }, [previewId]);
+
+  if (!character.speciesChoice.speciesId || !character.cultureId) {
     return (
       <div className="dark-panel opacity-60">
         <h3 className="section-title flex items-center gap-2">
@@ -29,18 +44,20 @@ export default function ProfessionSelector() {
     );
   }
 
-  // Filter professions by species/culture constraints
-  const availableProfessions = PROFESSIONS.filter(p => {
-    if (p.speciesConstraint && !p.speciesConstraint.includes(speciesId)) return false;
-    if (p.cultureConstraint && !p.cultureConstraint.includes(cultureId)) return false;
-    return true;
-  });
-
-  const filteredProfessions = activeCategory === 'all'
-    ? availableProfessions
-    : availableProfessions.filter(p => p.category === activeCategory);
-
-  const categories: (Profession['category'] | 'all')[] = ['all', 'kämpfer', 'profane', 'zauberer', 'geweihte'];
+  const pkg = getProfessionPackage(character);
+  const preview = PROFESSION_BY_ID.get(previewId) ?? pkg?.profession;
+  const showsSelected = !!pkg && preview?.id === pkg.profession.id;
+  const move = (e: React.KeyboardEvent) => {
+    const i = list.findIndex(x => x.p.id === previewId);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const next = list[Math.max(0, Math.min(list.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))];
+      if (next) setPreviewId(next.p.id);
+    } else if (e.key === 'Enter' && previewId) {
+      e.preventDefault();
+      setProfession(previewId);
+    }
+  };
 
   return (
     <div className="dark-panel">
@@ -48,20 +65,17 @@ export default function ProfessionSelector() {
         <span className="text-gold-400">⚒</span> Schritt 4: Profession wählen
       </h3>
       <p className="text-abyss-200 text-sm mb-4">
-        Die Profession bestimmt den Werdegang des Helden und kostet unterschiedlich viele AP.
-        Einige Professionen sind an bestimmte Spezies oder Kulturen gebunden.
+        Alle {PROFESSIONS.length} Professionen aus dem Regel-Wiki. Das Paket (Talente, Kampftechniken, Sonderfertigkeiten, Zauber/Liturgien, Sprachen-Budget)
+        wird beim Wählen eingerechnet; Mindestwerte der Eigenschaften werden angehoben, Voraussetzungen als Vor-/Nachteile bzw. SF eingetragen.
       </p>
 
-      {/* Category Tabs */}
-      <div className="flex flex-wrap gap-2 mb-4">
-        {categories.map(cat => (
+      <div className="flex flex-wrap gap-2 mb-3">
+        {CATEGORIES.map(cat => (
           <button
             key={cat}
-            onClick={() => setActiveCategory(cat)}
-            className={`px-4 py-2 rounded text-sm font-cinzel transition-all ${
-              activeCategory === cat
-                ? 'bg-gold-500/20 text-gold-300 border border-gold-400'
-                : 'bg-abyss-700/50 text-abyss-200 border border-abyss-400/30 hover:border-gold-500/50'
+            onClick={() => setCategory(cat)}
+            className={`px-3 py-1.5 rounded text-sm font-cinzel transition-all ${
+              category === cat ? 'bg-gold-500/20 text-gold-300 border border-gold-400' : 'bg-abyss-700/50 text-abyss-200 border border-abyss-400/30 hover:border-gold-500/50'
             }`}
           >
             {cat === 'all' ? 'Alle' : `${CATEGORY_LABELS[cat].icon} ${CATEGORY_LABELS[cat].label}`}
@@ -69,42 +83,73 @@ export default function ProfessionSelector() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-        {filteredProfessions.map(prof => {
-          const isActive = character.professionId === prof.id;
-          const catInfo = CATEGORY_LABELS[prof.category];
-          return (
-            <div
-              key={prof.id}
-              onClick={() => setProfession(prof.id)}
-              className={isActive ? 'selection-card-active' : 'selection-card'}
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <div className={`w-3 h-3 rounded-full border-2 ${isActive ? 'bg-gold-400 border-gold-400' : 'border-gold-500/50'}`} />
-                  <span className="font-cinzel font-bold text-gold-300">{prof.name}</span>
-                </div>
-                <span className="ap-badge">{prof.apCost} AP</span>
-              </div>
-              <p className="text-xs text-abyss-200 mb-2">{prof.description}</p>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-abyss-300">
-                  {catInfo.icon} {catInfo.label}
-                </span>
-                {prof.speciesConstraint && (
-                  <span className="text-xs text-amber-400/60 border border-amber-400/20 rounded px-1">
-                    Spezies-gebunden
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+        <div>
+          <input
+            type="text"
+            placeholder="Profession suchen …"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={move}
+            aria-controls="profession-list"
+            className="w-full mb-2 bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400"
+          />
+          <ul id="profession-list" role="listbox" aria-label="Profession" tabIndex={0} onKeyDown={move}
+            className="max-h-[28rem] overflow-y-auto rounded border border-gold-500/30 bg-abyss-800/60 focus:outline-none focus:border-gold-400">
+            {list.length === 0 && <li className="px-3 py-2 text-sm text-abyss-300 italic">Keine Treffer.</li>}
+            {list.map(({ p, check }) => {
+              const selected = p.id === character.professionId;
+              return (
+                <li
+                  key={p.id}
+                  id={`profession-${p.id}`}
+                  role="option"
+                  aria-selected={selected}
+                  aria-disabled={!check.allowed}
+                  onMouseEnter={() => setPreviewId(p.id)}
+                  onClick={() => check.allowed && setProfession(p.id)}
+                  className={`flex items-center justify-between gap-2 px-3 py-1.5 text-sm ${check.allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'} ${
+                    p.id === previewId ? 'bg-gold-500/20 text-gold-300' : selected ? 'text-gold-300' : 'text-abyss-100'
+                  }`}
+                >
+                  <span className="min-w-0">
+                    {selected ? '✓ ' : ''}{p.name}
+                    <span className="ml-1.5 text-[10px] text-abyss-300">{CATEGORY_LABELS[p.category].icon}</span>
+                    {!check.allowed && <span className="block text-[11px] text-abyss-300">{check.reason}</span>}
                   </span>
-                )}
-                {prof.cultureConstraint && (
-                  <span className="text-xs text-amber-400/60 border border-amber-400/20 rounded px-1">
-                    Kultur-gebunden
-                  </span>
-                )}
-              </div>
+                  <span className="text-xs text-gold-400/80 whitespace-nowrap">{p.apCost} AP</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        {preview ? (
+          <div className={showsSelected ? 'selection-card-active cursor-default' : 'selection-card cursor-default'} aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
+              <span className="font-cinzel font-bold text-gold-300">{preview.name}</span>
+              <span className="ap-badge whitespace-nowrap">{showsSelected ? pkg.apCost : preview.apCost} AP</span>
             </div>
-          );
-        })}
+            {showsSelected && preview.variants && (
+              <label className="flex flex-wrap items-center gap-2 mb-2 text-xs text-abyss-200">
+                Variante
+                <select value={character.professionVariant} onChange={e => setProfessionVariant(e.target.value)}
+                  className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100">
+                  <option value="">Grundprofession ({preview.apCost} AP)</option>
+                  {preview.variants.map(v => <option key={v.id} value={v.id}>{v.name} ({v.apCost} AP)</option>)}
+                </select>
+              </label>
+            )}
+            <ProfessionDetails profession={preview} variant={showsSelected ? pkg.variant : undefined} />
+            <div className="mt-2 text-xs">
+              {showsSelected
+                ? <span className="text-gold-400 border border-gold-500/30 rounded px-1.5 py-0.5">Ausgewählt</span>
+                : <span className="text-abyss-300 italic">Vorschau – klicken oder Enter zum Auswählen</span>}
+            </div>
+          </div>
+        ) : (
+          <p className="text-abyss-300 text-sm italic">Fahre über eine Profession, um ihr Paket zu sehen.</p>
+        )}
       </div>
     </div>
   );

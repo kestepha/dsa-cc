@@ -1,0 +1,194 @@
+[
+ {
+  "name": "Armbrüste",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Armbr%C3%BCste",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Blasrohre",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Blasrohre",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Bögen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=B%C3%B6gen",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Diskusse",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Diskusse",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Dolche",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Dolche",
+  "ranged": false,
+  "lead": [
+   "GE"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Fächer",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=F%C3%A4cher",
+  "ranged": false,
+  "lead": [
+   "GE"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Fechtwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Fechtwaffen",
+  "ranged": false,
+  "lead": [
+   "GE"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Feuerspeien",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Feuerspeien",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Hiebwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Hiebwaffen",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Kettenwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Kettenwaffen",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Lanzen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Lanzen",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Peitschen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Peitschen",
+  "ranged": false,
+  "lead": [
+   "FF"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Raufen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Raufen",
+  "ranged": false,
+  "lead": [
+   "GE",
+   "KK"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Schilde",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Schilde",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Schleudern",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Schleudern",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Schwerter",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Schwerter",
+  "ranged": false,
+  "lead": [
+   "GE",
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Spießwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Spie%C3%9Fwaffen",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Stangenwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Stangenwaffen",
+  "ranged": false,
+  "lead": [
+   "GE",
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Wurfwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Wurfwaffen",
+  "ranged": true,
+  "lead": [
+   "FF"
+  ],
+  "sf": "B"
+ },
+ {
+  "name": "Zweihandhiebwaffen",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Zweihandhiebwaffen",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "C"
+ },
+ {
+  "name": "Zweihandschwerter",
+  "url": "https://dsa.ulisses-regelwiki.de/kampftechnik.html?kampftechnik=Zweihandschwerter",
+  "ranged": false,
+  "lead": [
+   "KK"
+  ],
+  "sf": "C"
+ }
+]

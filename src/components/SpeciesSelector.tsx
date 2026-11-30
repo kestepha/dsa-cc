@@ -23,7 +23,7 @@ export default function SpeciesSelector() {
         Die AP-Kosten der Spezies beinhalten alle Modifikationen.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
         {SPECIES.map(sp => {
           const isActive = speciesId === sp.id;
           return (
@@ -32,12 +32,12 @@ export default function SpeciesSelector() {
               onClick={() => setSpecies(sp.id)}
               className={isActive ? 'selection-card-active' : 'selection-card'}
             >
-              <div className="flex items-center justify-between mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
                 <div className="flex items-center gap-2">
                   <div className={`w-3 h-3 rounded-full border-2 ${isActive ? 'bg-gold-400 border-gold-400' : 'border-gold-500/50'}`} />
                   <span className="font-cinzel font-bold text-gold-300">{sp.name}</span>
                 </div>
-                <span className="ap-badge">{sp.apCost} AP</span>
+                <span className="ap-badge whitespace-nowrap">{sp.apCost} AP</span>
               </div>
               <p className="text-xs text-abyss-200 mb-2">{sp.description}</p>
               <div className="space-y-1 text-xs">
@@ -49,14 +49,14 @@ export default function SpeciesSelector() {
                 </div>
                 <div className="text-abyss-100">
                   Eigenschaftsänderungen:
-                  {sp.propertyMods.map((mod, i) => (
-                    <span key={i} className="ml-1">
-                      {mod.property === 'CHOICE'
-                        ? `${mod.choices?.join('/')} ${mod.value > 0 ? '+' : ''}${mod.value}`
-                        : `${mod.property} ${mod.value > 0 ? '+' : ''}${mod.value}`}
-                      {i < sp.propertyMods.length - 1 ? ',' : ''}
-                    </span>
-                  ))}
+                  <div className="flex flex-wrap gap-1 mt-0.5">
+                    {sp.propertyMods.map((mod, i) => (
+                      <span key={i} className="px-1.5 py-0.5 rounded bg-abyss-600/40 break-words">
+                        {/* \u200B lets long choice lists like MU/KL/IN/… break after a slash */}
+                        {mod.property === 'CHOICE' ? mod.choices?.join('/\u200B') : mod.property} {mod.value > 0 ? '+' : ''}{mod.value}
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 {sp.automaticAdvantages.length > 0 && (
                   <div className="text-green-400/80">

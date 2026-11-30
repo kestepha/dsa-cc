@@ -1,9 +1,11 @@
 import { create } from 'zustand';
-import type { Character, CharacterProperties, PropertyKey, SpeciesChoice } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, PropertyKey, SpeciesChoice } from '../types/character';
+import { TRAIT_BY_ID } from '../data/traits';
+import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, calculateAPBreakdown, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey } from '../utils/apCalculator';
+import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -20,6 +22,13 @@ interface CharacterState {
   setSpeciesChoice: (choiceKey: string, property: PropertyKey) => void;
   setCultura: (cultureId: string) => void;
   setProfession: (professionId: string) => void;
+  setProfessionVariant: (variantId: string) => void;
+  setProfessionChoice: (key: string, options: string[]) => void;
+  setLanguage: (name: string, level: number) => void; // Stufe 0 entfernt
+  toggleScript: (name: string) => void;
+  addTrait: (id: string) => void;
+  updateTrait: (index: number, patch: Partial<ChosenTrait>) => void;
+  removeTrait: (index: number) => void;
   increaseProperty: (prop: PropertyKey) => void;
   decreaseProperty: (prop: PropertyKey) => void;
   setStep: (step: number) => void;
@@ -36,6 +45,11 @@ const createDefaultCharacter = (): Character => ({
   cultureId: '',
   professionId: '',
   properties: { ...DEFAULT_PROPERTIES },
+  traits: [],
+  professionVariant: '',
+  professionChoices: {},
+  languages: [],
+  scripts: [],
 });
 
 export const useCharacterStore = create<CharacterState>((set, get) => ({
@@ -49,9 +63,10 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     // Keep bought points unless they break the new level's caps
     const eg = ERFAHRUNGSGRADE.find(e => e.id === id);
     const props = s.character.properties;
-    const fits = eg && PROPERTY_KEYS.every(k => props[k] <= eg.maxProperty) && calculatePropertySum(props) <= eg.maxPropertySum;
     const { speciesId, propertyChoices } = s.character.speciesChoice;
-    const properties = fits ? props : applySpeciesMods(speciesId, propertyChoices);
+    const base = applySpeciesMods(speciesId, propertyChoices);
+    const fits = eg && PROPERTY_KEYS.every(k => props[k] <= getPropertyMax(eg.maxProperty, base[k])) && calculatePropertySum(props) <= eg.maxPropertySum;
+    const properties = fits ? props : base;
     return { character: { ...s.character, erfahrungsgradId: id, properties } };
   }),
 
@@ -79,6 +94,8 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
         properties: newProps,
         cultureId: '',
         professionId: '',
+        professionVariant: '',
+        professionChoices: {},
       },
     };
   }),
@@ -98,10 +115,46 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
 
   // Changing culture can drop the profession's cultureConstraint, so the profession is reset
   setCultura: (cultureId) => set(s => (
-    cultureId === s.character.cultureId ? s : { character: { ...s.character, cultureId, professionId: '' } }
+    cultureId === s.character.cultureId ? s : { character: { ...s.character, cultureId, professionId: '', professionVariant: '', professionChoices: {} } }
   )),
 
-  setProfession: (professionId) => set(s => ({ character: { ...s.character, professionId } })),
+  // Mindestwerte der Profession werden angehoben (kostet Eigenschafts-AP) und sind danach gesperrt
+  setProfession: (professionId) => set(s => {
+    if (professionId === s.character.professionId || !canSelectProfession(s.character, professionId).allowed) return s;
+    const character = { ...s.character, professionId, professionVariant: '', professionChoices: {} };
+    const min = getProfessionPackage(character)?.minProperties ?? {};
+    const properties = { ...character.properties };
+    for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], min[k] ?? 0);
+    return { character: { ...character, properties } };
+  }),
+
+  setProfessionVariant: (variantId) => set(s => ({ character: { ...s.character, professionVariant: variantId } })),
+
+  setProfessionChoice: (key, options) => set(s => ({
+    character: { ...s.character, professionChoices: { ...s.character.professionChoices, [key]: options } },
+  })),
+
+  setLanguage: (name, level) => set(s => {
+    const rest = s.character.languages.filter(l => l.name !== name);
+    return { character: { ...s.character, languages: level > 0 ? [...rest, { name, level }] : rest } };
+  }),
+
+  toggleScript: (name) => set(s => {
+    const has = s.character.scripts.includes(name);
+    return { character: { ...s.character, scripts: has ? s.character.scripts.filter(n => n !== name) : [...s.character.scripts, name] } };
+  }),
+
+  addTrait: (id) => set(s => {
+    if (!canAddTrait(s.character, id).allowed) return s;
+    const option = TRAIT_BY_ID.get(id)?.options?.[0].label;
+    return { character: { ...s.character, traits: [...s.character.traits, { id, level: 1, ...(option ? { option } : {}) }] } };
+  }),
+
+  updateTrait: (index, patch) => set(s => ({
+    character: { ...s.character, traits: s.character.traits.map((c, i) => (i === index ? { ...c, ...patch } : c)) },
+  })),
+
+  removeTrait: (index) => set(s => ({ character: { ...s.character, traits: s.character.traits.filter((_, i) => i !== index) } })),
 
   increaseProperty: (prop) => set(s => {
     if (!canIncreaseProperty(prop, s.character).allowed) return s;
@@ -110,7 +163,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
   }),
 
   decreaseProperty: (prop) => set(s => {
-    const check = canDecreaseProperty(prop, s.character.properties, s.character.speciesChoice.speciesId, s.character.speciesChoice.propertyChoices);
+    const check = canDecreaseProperty(prop, s.character);
     if (!check.allowed) return s;
 
     const newProps = { ...s.character.properties, [prop]: s.character.properties[prop] - 1 };
@@ -121,7 +174,18 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
 
   resetCharacter: () => set({ character: createDefaultCharacter(), currentStep: 0 }),
 
-  loadCharacter: (character) => set({ character, currentStep: 0 }),
+  // ältere Exporte haben noch keine Vor-/Nachteile und Sonderfertigkeiten
+  loadCharacter: (character) => set(() => {
+    const profession = PROFESSION_BY_ID.get(character.professionId);
+    const variant = profession?.variants?.some(v => v.id === character.professionVariant) ? character.professionVariant! : '';
+    return {
+      character: {
+        ...character, traits: character.traits ?? [], professionId: profession ? character.professionId : '', professionVariant: variant,
+        professionChoices: profession ? character.professionChoices ?? {} : {}, languages: character.languages ?? [], scripts: character.scripts ?? [],
+      },
+      currentStep: 0,
+    };
+  }),
 
   getAPBreakdown: () => calculateAPBreakdown(get().character),
 
