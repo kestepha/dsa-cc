@@ -5,6 +5,7 @@ import SpeciesSelector from './components/SpeciesSelector';
 import CultureSelector from './components/CultureSelector';
 import ProfessionSelector from './components/ProfessionSelector';
 import PropertyEditor from './components/PropertyEditor';
+import PropertyBar from './components/PropertyBar';
 import APCostSummary from './components/APCostSummary';
 import TalentList, { TalentGroups } from './components/TalentList';
 import DerivedValues from './components/DerivedValues';
@@ -115,6 +116,7 @@ function App() {
               </button>
             </div>
           </div>
+          <PropertyBar />
         </div>
       </header>
 
@@ -207,7 +209,7 @@ function App() {
 
           {/* Sidebar - AP Summary */}
           <div className="w-full lg:w-80 flex-shrink-0">
-            <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-4">
+            <div className="lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto space-y-4">
               <APCostSummary />
               <DerivedValues />
               <details className="dark-panel group">

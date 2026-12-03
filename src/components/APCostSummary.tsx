@@ -79,32 +79,42 @@ export default function APCostSummary() {
         <div className="gold-divider" />
 
         {/* Property costs detail */}
-        <div className="font-cinzel text-sm text-gold-400 mb-1">Eigenschaftskosten</div>
-        <div className="flex justify-between items-center pl-2">
-          <span className="text-abyss-100">
-            Startwerte ({PROPERTY_KEYS.length} × {BASE_PROPERTY_VALUE} = {START_PROPERTY_POINTS} Punkte)
-          </span>
-          <span className="ap-badge">0 AP</span>
-        </div>
-        {PROPERTY_KEYS.map(key => {
-          const baseVal = speciesBase[key];
-          const finalVal = character.properties[key];
-          const cost = getPropertyCost(finalVal, baseVal);
-          const diff = finalVal - baseVal;
-          return (
-            <div key={key} className="flex justify-between items-center pl-2">
+        <details className="group">
+          <summary className="cursor-pointer select-none flex justify-between items-center">
+            <span className="font-cinzel text-gold-400 flex items-center gap-1.5">
+              Eigenschaften
+              <span className="transition-transform group-open:rotate-180">▾</span>
+            </span>
+            <span className="ap-badge">{breakdown.properties} AP</span>
+          </summary>
+          <div className="mt-2 space-y-2">
+            <div className="flex justify-between items-center pl-2">
               <span className="text-abyss-100">
-                {PROPERTY_NAMES[key]} ({key})
-                {diff !== 0 && (
-                  <span className={`ml-1 text-xs ${diff > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                    ({diff > 0 ? '+' : ''}{diff} von Basis {baseVal})
-                  </span>
-                )}
+                Startwerte ({PROPERTY_KEYS.length} × {BASE_PROPERTY_VALUE} = {START_PROPERTY_POINTS} Punkte)
               </span>
-              <span className="ap-badge">{cost} AP</span>
+              <span className="ap-badge">0 AP</span>
             </div>
-          );
-        })}
+            {PROPERTY_KEYS.map(key => {
+              const baseVal = speciesBase[key];
+              const finalVal = character.properties[key];
+              const cost = getPropertyCost(finalVal, baseVal);
+              const diff = finalVal - baseVal;
+              return (
+                <div key={key} className="flex justify-between items-center pl-2">
+                  <span className="text-abyss-100">
+                    {PROPERTY_NAMES[key]} ({key})
+                    {diff !== 0 && (
+                      <span className={`ml-1 text-xs ${diff > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                        ({diff > 0 ? '+' : ''}{diff} von Basis {baseVal})
+                      </span>
+                    )}
+                  </span>
+                  <span className="ap-badge">{cost} AP</span>
+                </div>
+              );
+            })}
+          </div>
+        </details>
 
         <div className="gold-divider" />
 
