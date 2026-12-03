@@ -14,7 +14,7 @@ import Sonderfertigkeiten from './components/Sonderfertigkeiten';
 import CombatTechniques from './components/CombatTechniques';
 import Spells from './components/Spells';
 import Languages from './components/Languages';
-import { isValidCharacter } from './utils/apCalculator';
+import { canUseSpells, isValidCharacter } from './utils/apCalculator';
 
 const STEPS = [
   { title: 'Erfahrungsgrad', icon: '⚔' },
@@ -29,6 +29,8 @@ const STEPS = [
   { title: 'Vor- & Nachteile', icon: '⚖' },
   { title: 'Sonderfertigkeiten', icon: '✦' },
 ];
+
+const SPELLS_STEP = 7;
 
 function App() {
   const currentStep = useCharacterStore(s => s.currentStep);
@@ -46,6 +48,10 @@ function App() {
   const [importError, setImportError] = useState<string | null>(null);
 
   const breakdown = getAPBreakdown();
+  const showSpells = canUseSpells(character);
+  const visibleSteps = STEPS.map((_, i) => i).filter(i => i !== SPELLS_STEP || showSpells);
+  const previousStep = visibleSteps.filter(i => i < currentStep).pop();
+  const nextStep = visibleSteps.find(i => i > currentStep);
 
   const handleExport = () => {
     const data = JSON.stringify(character, null, 2);
@@ -187,7 +193,7 @@ function App() {
 
             {/* Step Navigation */}
             <div className="flex flex-wrap gap-2 mb-6">
-              {STEPS.map((step, i) => (
+              {STEPS.map((step, i) => visibleSteps.includes(i) && (
                 <button
                   key={i}
                   onClick={() => setStep(i)}
@@ -215,7 +221,7 @@ function App() {
               {currentStep === 4 && <PropertyEditor />}
               {currentStep === 5 && <TalentList />}
               {currentStep === 6 && <CombatTechniques />}
-              {currentStep === 7 && <Spells />}
+              {currentStep === SPELLS_STEP && <Spells />}
               {currentStep === 8 && <Languages />}
               {currentStep === 9 && <VorNachteile />}
               {currentStep === 10 && <Sonderfertigkeiten />}
@@ -224,16 +230,16 @@ function App() {
             {/* Navigation Buttons */}
             <div className="flex justify-between mt-6">
               <button
-                onClick={() => setStep(Math.max(0, currentStep - 1))}
-                disabled={currentStep === 0}
-                className={`fantasy-btn-outline ${currentStep === 0 ? 'opacity-30 cursor-not-allowed' : ''}`}
+                onClick={() => previousStep !== undefined && setStep(previousStep)}
+                disabled={previousStep === undefined}
+                className={`fantasy-btn-outline ${previousStep === undefined ? 'opacity-30 cursor-not-allowed' : ''}`}
               >
                 ← Zurück
               </button>
               <button
-                onClick={() => setStep(Math.min(STEPS.length - 1, currentStep + 1))}
-                disabled={currentStep === STEPS.length - 1}
-                className={`fantasy-btn ${currentStep === STEPS.length - 1 ? 'opacity-30 cursor-not-allowed' : ''}`}
+                onClick={() => nextStep !== undefined && setStep(nextStep)}
+                disabled={nextStep === undefined}
+                className={`fantasy-btn ${nextStep === undefined ? 'opacity-30 cursor-not-allowed' : ''}`}
               >
                 Weiter →
               </button>

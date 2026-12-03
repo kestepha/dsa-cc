@@ -74,6 +74,7 @@ export default function APCostSummary() {
         <CostLine label="Vorteile" cost={breakdown.advantages} />
         <CostLine label="Nachteile" cost={-breakdown.disadvantages} />
         <CostLine label="Sonderfertigkeiten" cost={breakdown.specialAbilities} />
+        <CostLine label="Talente" cost={breakdown.talents} />
         <CostLine label="Sprachen & Schriften" cost={breakdown.languages} />
 
         <div className="gold-divider" />

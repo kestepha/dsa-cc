@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, Talent, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
@@ -145,8 +145,9 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const advantages = getTraitKindAP(traits, ['vorteil']);
   const disadvantages = getTraitKindAP(traits, ['nachteil']);
   const specialAbilities = getTraitKindAP(traits, ['allgemein', 'kampf', 'magisch', 'karmal']);
+  const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0);
   const languages = getLanguageAP(character).charged;
-  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + languages;
+  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + languages;
   const maxAP = eg?.ap ?? 1100;
   const propertySum = calculatePropertySum(character.properties);
   const maxPropertySum = eg?.maxPropertySum ?? 100;
@@ -159,6 +160,7 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
     advantages,
     disadvantages,
     specialAbilities,
+    talents,
     languages,
     total,
     maxAP,
@@ -237,6 +239,8 @@ export function isValidCharacter(data: unknown): data is Character {
   if (c.professionVariant !== undefined && typeof c.professionVariant !== 'string') return false;
   if (c.professionChoices !== undefined && (typeof c.professionChoices !== 'object' || c.professionChoices === null
     || !Object.values(c.professionChoices).every(v => Array.isArray(v) && v.every(x => typeof x === 'string')))) return false;
+  if (c.talents !== undefined && (typeof c.talents !== 'object' || c.talents === null
+    || !Object.entries(c.talents).every(([name, n]) => TALENTS.some(t => t.name === name) && Number.isInteger(n) && n >= 0 && n <= 25))) return false;
   if (c.languages !== undefined && !(Array.isArray(c.languages) && c.languages.every(l => LANGUAGES.some(x => x.name === l?.name && Number.isInteger(l.level) && l.level >= 1 && l.level <= x.maxLevel)))) return false;
   if (c.scripts !== undefined && !(Array.isArray(c.scripts) && c.scripts.every(n => SCRIPTS.some(x => x.name === n)))) return false;
 
@@ -247,11 +251,46 @@ export function isValidCharacter(data: unknown): data is Character {
   });
 }
 
-// Talentwerte: alle Talente starten bei 0, Kultur- und Professionspaket werden addiert (wie in Blanco.pdf)
+// Talente: alle starten bei 0, Kultur- und Professionspaket werden addiert (wie in Blanco.pdf), dazu gekaufte Punkte.
+// Regeln: https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-8-steigerungen-vornehmen.html
+const SF_FACTOR = { A: 1, B: 2, C: 3, D: 4 };
+
+function getTalentPackageValue(character: Character, name: string): number {
+  return (CULTURE_DETAILS[character.cultureId]?.packageTalents[name] ?? 0) + (getProfessionPackage(character)?.talents[name] ?? 0);
+}
+
+export function getTalentMax(character: Character): number {
+  return ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)?.maxSkill ?? 0;
+}
+
+// Gekaufte Punkte, soweit sie unter dem Höchstwert liegen; sinkt er (z. B. andere Profession), kostet der Rest nichts
+export function getBoughtTalentPoints(character: Character, talent: Talent): number {
+  const room = getTalentMax(character) - getTalentPackageValue(character, talent.name);
+  return Math.max(0, Math.min(character.talents[talent.name] ?? 0, room));
+}
+
+// Kosten für den Schritt auf `value`: bis 12 einfach, danach 2-, 3-, 4-fach ...
+export function getTalentStepCost(talent: Talent, value: number): number {
+  return Math.max(1, value - 11) * SF_FACTOR[talent.sf];
+}
+
+export function getTalentAP(character: Character, talent: Talent): number {
+  const start = getTalentPackageValue(character, talent.name);
+  let cost = 0;
+  for (let i = 1; i <= getBoughtTalentPoints(character, talent); i++) cost += getTalentStepCost(talent, start + i);
+  return cost;
+}
+
 export function getTalentValues(character: Character): Record<string, number> {
-  const culture = CULTURE_DETAILS[character.cultureId]?.packageTalents ?? {};
-  const profession = getProfessionPackage(character)?.talents ?? {};
-  return Object.fromEntries(TALENTS.map(t => [t.name, (culture[t.name] ?? 0) + (profession[t.name] ?? 0)]));
+  return Object.fromEntries(TALENTS.map(t => [t.name, getTalentPackageValue(character, t.name) + getBoughtTalentPoints(character, t)]));
+}
+
+export function canIncreaseTalent(character: Character, talent: Talent): { allowed: boolean; reason?: string } {
+  const value = getTalentPackageValue(character, talent.name) + getBoughtTalentPoints(character, talent);
+  const max = getTalentMax(character);
+  if (value >= max) return { allowed: false, reason: `Höchstwert ${max} des Erfahrungsgrads erreicht` };
+  if (calculateAPBreakdown(character).remaining < getTalentStepCost(talent, value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  return { allowed: true };
 }
 
 // Basiswerte nach https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-12-basiswerte-berechnen.html
@@ -395,6 +434,13 @@ export function getProfessionPackage(character: Character): ProfessionPackage | 
 // Alle Vor-/Nachteile und SF: aus der Profession abgeleitete zuerst, dann die selbst gewählten
 export function getAllTraits(character: Character): ChosenTrait[] {
   return [...(getProfessionPackage(character)?.traits ?? []), ...character.traits];
+}
+
+// Zauberer oder Geweihter: gewählt, aus der Profession oder (Zauberer) automatisch durch die Spezies
+export function canUseSpells(character: Character): boolean {
+  const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
+  return !!species?.automaticAdvantages.includes('Zauberer')
+    || getAllTraits(character).some(t => t.id === 'vorteil:zauberer' || t.id === 'vorteil:geweihter');
 }
 
 // Wählbar, wenn Spezies/Kultur passen und die Mindestwerte innerhalb der Erfahrungsgrad-Grenzen liegen

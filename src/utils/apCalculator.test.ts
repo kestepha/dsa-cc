@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { calculateAPBreakdown, canAddTrait, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { calculateAPBreakdown, canAddTrait, canUseSpells, canIncreaseTalent, getTalentAP, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
+import { TALENTS } from '../data/talents';
 import type { Character } from '../types/character';
 
 const store = () => useCharacterStore.getState();
@@ -93,6 +94,60 @@ it('applies the Kulturpaket to the talents', () => {
   expect(Object.values(getTalentValues(store().character)).every(v => v === 0)).toBe(true);
 });
 
+describe('Talente steigern', () => {
+  const talent = (name: string) => TALENTS.find(t => t.name === name)!;
+  const raise = (name: string, times: number) => { for (let i = 0; i < times; i++) store().changeTalent(talent(name), 1); };
+  const value = (name: string) => getTalentValues(store().character)[name];
+
+  it('charges each step above the package by factor and refunds it', () => {
+    store().setCultura('andergaster');
+    const start = value('Holzbearbeitung'); // 2 aus dem Kulturpaket, Faktor B
+    const before = store().getAPBreakdown().total;
+    raise('Holzbearbeitung', 2);
+    expect(value('Holzbearbeitung')).toBe(start + 2);
+    expect(store().getAPBreakdown().total - before).toBe(2 * 2);
+    for (let i = 0; i < 5; i++) store().changeTalent(talent('Holzbearbeitung'), -1);
+    expect(value('Holzbearbeitung')).toBe(start); // nie unter das Paket
+    expect(store().getAPBreakdown().total).toBe(before);
+  });
+
+  it('follows the cost table above 12', () => {
+    const c: Character = { ...store().character, erfahrungsgradId: 'meisterlich' };
+    const cost = (points: number) => getTalentAP({ ...c, talents: { Klettern: points } }, talent('Klettern')); // Faktor B
+    expect([12, 13, 14, 15].map(cost)).toEqual([24, 28, 34, 42]);
+  });
+
+  it('stops at the Erfahrungsgrad limit and at 0 AP', () => {
+    raise('Klettern', 30);
+    expect(value('Klettern')).toBe(10); // Erfahren
+    for (const [eg, max] of [['kompetent', 13], ['meisterlich', 16]] as const) { // Höchstwert steigt mit, auch bei Eigenschaften 8
+      store().setErfahrungsgrad(eg);
+      raise('Klettern', 30);
+      raise('Fliegen', 30);
+      expect([value('Klettern'), value('Fliegen')]).toEqual([max, max]);
+    }
+    const broke: Character = { ...store().character, traits: [{ id: 'vorteil:zauberer', level: 1, ap: 0 }], erfahrungsgradId: 'unerfahren', properties: { MU: 14, KL: 14, IN: 14, CH: 14, FF: 14, GE: 14, KO: 14, KK: 14 }, cultureId: 'andergaster', professionId: 'kriegerin' };
+    expect(canIncreaseTalent(broke, talent('Schwimmen')).reason).toBe('Nicht genügend AP');
+  });
+
+  it('keeps bought points off the bill when a limit drops, and checks imports', () => {
+    store().setErfahrungsgrad('legendär');
+    raise('Klettern', 14);
+    expect(value('Klettern')).toBe(14);
+    store().setErfahrungsgrad('erfahren');
+    expect(value('Klettern')).toBe(10);
+    expect(store().getAPBreakdown().talents).toBe(20);
+    const c = store().character;
+    expect(isValidCharacter(c)).toBe(true);
+    expect(isValidCharacter({ ...c, talents: { Unsinn: 1 } })).toBe(false);
+    expect(isValidCharacter({ ...c, talents: { Klettern: -1 } })).toBe(false);
+    const { talents: _, ...old } = c;
+    expect(isValidCharacter(old)).toBe(true);
+    store().loadCharacter(old as Character);
+    expect(store().character.talents).toEqual({});
+  });
+});
+
 it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
   const c: Character = {
     ...store().character,
@@ -177,6 +232,17 @@ describe('Profession', () => {
     store().setProfession('borongeweihter');
     const b = calculateAPBreakdown(store().character);
     expect([b.advantages, b.disadvantages, b.specialAbilities]).toEqual([25, 40, 130]);
+  });
+
+  it('shows spells only for Zauberer or Geweihter', () => {
+    store().setProfession('kriegerin');
+    const c = store().character;
+    expect(canUseSpells(c)).toBe(false);
+    expect(canUseSpells({ ...c, traits: [{ id: 'vorteil:zauberer', level: 1 }] })).toBe(true);
+    expect(canUseSpells({ ...c, traits: [{ id: 'vorteil:blutzauberer', level: 1 }] })).toBe(false);
+    expect(canUseSpells({ ...c, professionId: '', speciesChoice: { speciesId: 'elf', propertyChoices: {} } })).toBe(true);
+    store().setProfession('borongeweihter');
+    expect(canUseSpells(store().character)).toBe(true);
   });
 
   it('applies combat technique choices and variants', () => {
