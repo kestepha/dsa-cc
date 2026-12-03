@@ -7,7 +7,7 @@ import ProfessionSelector from './components/ProfessionSelector';
 import PropertyEditor from './components/PropertyEditor';
 import PropertyBar from './components/PropertyBar';
 import APCostSummary from './components/APCostSummary';
-import TalentList, { TalentGroups } from './components/TalentList';
+import TalentList from './components/TalentList';
 import DerivedValues from './components/DerivedValues';
 import VorNachteile from './components/VorNachteile';
 import Sonderfertigkeiten from './components/Sonderfertigkeiten';
@@ -41,6 +41,8 @@ function App() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showExportModal, setShowExportModal] = useState(false);
+  const [showAPSummary, setShowAPSummary] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
 
   const breakdown = getAPBreakdown();
@@ -116,42 +118,73 @@ function App() {
               </button>
             </div>
           </div>
-          <PropertyBar />
+          <div className="relative flex flex-col sm:flex-row gap-1.5 mt-3">
+            <PropertyBar />
+            <button
+              onClick={() => setShowAPSummary(!showAPSummary)}
+              aria-expanded={showAPSummary}
+              aria-controls="ap-bilanz"
+              title={showAPSummary ? 'AP-Bilanz ausblenden' : 'AP-Bilanz anzeigen'}
+              className={`flex items-center justify-center gap-2 rounded border border-gold-500/50 px-3 py-1 font-cinzel text-sm font-semibold whitespace-nowrap hover:bg-gold-500/10 hover:border-gold-400 ${
+                breakdown.remaining < 0 ? 'text-red-400' : 'text-gold-400'
+              }`}
+            >
+              AP {breakdown.total}/{breakdown.maxAP}
+              <span aria-hidden="true" className={`transition-transform ${showAPSummary ? 'rotate-180' : ''}`}>▾</span>
+            </button>
+            <div
+              id="ap-bilanz"
+              hidden={!showAPSummary}
+              className="absolute right-0 top-full mt-5 w-80 max-w-full max-h-[calc(100vh-15rem)] sm:max-h-[calc(100vh-10rem)] overflow-y-auto rounded-lg bg-abyss-800"
+            >
+              <APCostSummary />
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Name Input */}
-      <div className="max-w-7xl mx-auto px-4 mt-4">
-        <div className="dark-panel flex flex-col sm:flex-row items-center gap-4">
-          <label className="font-cinzel text-gold-400 text-sm tracking-wide">Name des Helden:</label>
-          <input
-            type="text"
-            value={character.name}
-            onChange={e => setName(e.target.value)}
-            placeholder="Trage den Namen deines Helden ein..."
-            className="flex-1 bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400 focus:shadow-gold transition-all"
-          />
-          <div className="flex items-center gap-3">
-            <span className={`font-cinzel text-sm ${breakdown.remaining < 0 ? 'text-red-400' : 'text-gold-400'}`}>
-              AP: {breakdown.remaining}/{breakdown.maxAP}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Import Error */}
-      {importError && (
-        <div className="max-w-7xl mx-auto px-4 mt-2">
-          <div className="p-3 rounded-lg bg-red-900/20 border border-red-500/30 text-red-300 text-sm">
-            ⚠ Fehler beim Import: {importError}
-          </div>
-        </div>
-      )}
-
       <div className="max-w-7xl mx-auto px-4 py-4">
         <div className="flex flex-col lg:flex-row gap-6">
+          {/* Sidebar: left on large screens, toggleable on small ones */}
+          <div className="w-full lg:w-72 flex-shrink-0">
+            <div className="lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto space-y-4">
+              <div className="dark-panel">
+                <label htmlFor="held-name" className="subsection-title block">Name des Helden</label>
+                <input
+                  id="held-name"
+                  type="text"
+                  value={character.name}
+                  onChange={e => setName(e.target.value)}
+                  placeholder="Name eingeben..."
+                  className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400 focus:shadow-gold transition-all"
+                />
+              </div>
+              <button
+                onClick={() => setShowSidebar(!showSidebar)}
+                aria-expanded={showSidebar}
+                aria-controls="sidebar"
+                className="lg:hidden fantasy-btn-outline w-full"
+              >
+                Basiswerte <span aria-hidden="true" className={`inline-block transition-transform ${showSidebar ? 'rotate-180' : ''}`}>▾</span>
+              </button>
+              <div
+                id="sidebar"
+                className={`${showSidebar ? '' : 'hidden'} lg:block`}
+              >
+                <DerivedValues />
+              </div>
+            </div>
+          </div>
+
           {/* Main Content */}
           <div className="flex-1 min-w-0">
+            {/* Import Error */}
+            {importError && (
+              <div className="p-3 mb-4 rounded-lg bg-red-900/20 border border-red-500/30 text-red-300 text-sm">
+                ⚠ Fehler beim Import: {importError}
+              </div>
+            )}
+
             {/* Step Navigation */}
             <div className="flex flex-wrap gap-2 mb-6">
               {STEPS.map((step, i) => (
@@ -204,23 +237,6 @@ function App() {
               >
                 Weiter →
               </button>
-            </div>
-          </div>
-
-          {/* Sidebar - AP Summary */}
-          <div className="w-full lg:w-80 flex-shrink-0">
-            <div className="lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:overflow-y-auto space-y-4">
-              <APCostSummary />
-              <DerivedValues />
-              <details className="dark-panel group">
-                <summary className="font-cinzel text-gold-400 cursor-pointer select-none flex items-center justify-between">
-                  <span>📜 Talente</span>
-                  <span className="transition-transform group-open:rotate-180">▾</span>
-                </summary>
-                <div className="mt-3">
-                  <TalentGroups compact />
-                </div>
-              </details>
             </div>
           </div>
         </div>

@@ -5,7 +5,7 @@ export default function PropertyBar() {
   const properties = useCharacterStore(s => s.character.properties);
 
   return (
-    <dl aria-label="Eigenschaften" className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 mt-3">
+    <dl aria-label="Eigenschaften" className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 flex-1">
       {PROPERTY_KEYS.map(key => (
         <div
           key={key}
