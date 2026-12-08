@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, Talent, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Talent, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
@@ -146,8 +146,9 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const disadvantages = getTraitKindAP(traits, ['nachteil']);
   const specialAbilities = getTraitKindAP(traits, ['allgemein', 'kampf', 'magisch', 'karmal']);
   const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0);
+  const combatTechniques = COMBAT_TECHNIQUES.reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0);
   const languages = getLanguageAP(character).charged;
-  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + languages;
+  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + combatTechniques + languages;
   const maxAP = eg?.ap ?? 1100;
   const propertySum = calculatePropertySum(character.properties);
   const maxPropertySum = eg?.maxPropertySum ?? 100;
@@ -161,6 +162,7 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
     disadvantages,
     specialAbilities,
     talents,
+    combatTechniques,
     languages,
     total,
     maxAP,
@@ -241,6 +243,8 @@ export function isValidCharacter(data: unknown): data is Character {
     || !Object.values(c.professionChoices).every(v => Array.isArray(v) && v.every(x => typeof x === 'string')))) return false;
   if (c.talents !== undefined && (typeof c.talents !== 'object' || c.talents === null
     || !Object.entries(c.talents).every(([name, n]) => TALENTS.some(t => t.name === name) && Number.isInteger(n) && n >= 0 && n <= 25))) return false;
+  if (c.combatTechniques !== undefined && (typeof c.combatTechniques !== 'object' || c.combatTechniques === null
+    || !Object.entries(c.combatTechniques).every(([name, n]) => COMBAT_TECHNIQUES.some(kt => kt.name === name) && Number.isInteger(n) && n >= 0 && n <= 25))) return false;
   if (c.languages !== undefined && !(Array.isArray(c.languages) && c.languages.every(l => LANGUAGES.some(x => x.name === l?.name && Number.isInteger(l.level) && l.level >= 1 && l.level <= x.maxLevel)))) return false;
   if (c.scripts !== undefined && !(Array.isArray(c.scripts) && c.scripts.every(n => SCRIPTS.some(x => x.name === n)))) return false;
 
@@ -264,21 +268,25 @@ export function getTalentMax(character: Character): number {
 }
 
 // Gekaufte Punkte, soweit sie unter dem Höchstwert liegen; sinkt er (z. B. andere Profession), kostet der Rest nichts
-export function getBoughtTalentPoints(character: Character, talent: Talent): number {
-  const room = getTalentMax(character) - getTalentPackageValue(character, talent.name);
-  return Math.max(0, Math.min(character.talents[talent.name] ?? 0, room));
+const boughtPoints = (stored: number | undefined, start: number, max: number) => Math.max(0, Math.min(stored ?? 0, max - start));
+
+// Kostentabelle für Fertigkeiten und Kampftechniken: Schritt auf `value` kostet bis 12 einfach, danach 2-, 3-, 4-fach ...
+export function getStepCost(sf: Talent['sf'], value: number): number {
+  return Math.max(1, value - 11) * SF_FACTOR[sf];
 }
 
-// Kosten für den Schritt auf `value`: bis 12 einfach, danach 2-, 3-, 4-fach ...
-export function getTalentStepCost(talent: Talent, value: number): number {
-  return Math.max(1, value - 11) * SF_FACTOR[talent.sf];
+const stepsCost = (sf: Talent['sf'], start: number, bought: number) => {
+  let cost = 0;
+  for (let v = start + 1; v <= start + bought; v++) cost += getStepCost(sf, v);
+  return cost;
+};
+
+export function getBoughtTalentPoints(character: Character, talent: Talent): number {
+  return boughtPoints(character.talents[talent.name], getTalentPackageValue(character, talent.name), getTalentMax(character));
 }
 
 export function getTalentAP(character: Character, talent: Talent): number {
-  const start = getTalentPackageValue(character, talent.name);
-  let cost = 0;
-  for (let i = 1; i <= getBoughtTalentPoints(character, talent); i++) cost += getTalentStepCost(talent, start + i);
-  return cost;
+  return stepsCost(talent.sf, getTalentPackageValue(character, talent.name), getBoughtTalentPoints(character, talent));
 }
 
 export function getTalentValues(character: Character): Record<string, number> {
@@ -289,7 +297,7 @@ export function canIncreaseTalent(character: Character, talent: Talent): { allow
   const value = getTalentPackageValue(character, talent.name) + getBoughtTalentPoints(character, talent);
   const max = getTalentMax(character);
   if (value >= max) return { allowed: false, reason: `Höchstwert ${max} des Erfahrungsgrads erreicht` };
-  if (calculateAPBreakdown(character).remaining < getTalentStepCost(talent, value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  if (calculateAPBreakdown(character).remaining < getStepCost(talent.sf, value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
   return { allowed: true };
 }
 
@@ -461,11 +469,35 @@ export function canSelectProfession(character: Character, id: string): { allowed
 export const COMBAT_TECHNIQUE_START = 6;
 const bonus = (v: number) => Math.max(0, Math.floor((v - 8) / 3)); // je 3 volle Punkte über 8
 
+// Startwert 6 oder Paketwert; gekaufte Punkte nach der Kostentabelle bis `maxCombatTechnique` des Erfahrungsgrads
+function getCombatTechniquePackageValue(character: Character, name: string): number {
+  return Math.max(COMBAT_TECHNIQUE_START, getProfessionPackage(character)?.combatTechniques[name] ?? 0);
+}
+
+export function getCombatTechniqueMax(character: Character): number {
+  return ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)?.maxCombatTechnique ?? 0;
+}
+
+export function getBoughtCombatTechniquePoints(character: Character, kt: CombatTechnique): number {
+  return boughtPoints(character.combatTechniques[kt.name], getCombatTechniquePackageValue(character, kt.name), getCombatTechniqueMax(character));
+}
+
+export function getCombatTechniqueAP(character: Character, kt: CombatTechnique): number {
+  return stepsCost(kt.sf, getCombatTechniquePackageValue(character, kt.name), getBoughtCombatTechniquePoints(character, kt));
+}
+
+export function canIncreaseCombatTechnique(character: Character, kt: CombatTechnique): { allowed: boolean; reason?: string } {
+  const value = getCombatTechniquePackageValue(character, kt.name) + getBoughtCombatTechniquePoints(character, kt);
+  const max = getCombatTechniqueMax(character);
+  if (value >= max) return { allowed: false, reason: `Höchstwert ${max} des Erfahrungsgrads erreicht` };
+  if (calculateAPBreakdown(character).remaining < getStepCost(kt.sf, value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  return { allowed: true };
+}
+
 export function getCombatTechniqueValues(character: Character): { name: string; value: number; at: number; pa: number | null }[] {
-  const pkg = getProfessionPackage(character)?.combatTechniques ?? {};
   const p = character.properties;
   return COMBAT_TECHNIQUES.map(kt => {
-    const value = Math.max(COMBAT_TECHNIQUE_START, pkg[kt.name] ?? 0);
+    const value = getCombatTechniquePackageValue(character, kt.name) + getBoughtCombatTechniquePoints(character, kt);
     const lead = Math.max(...kt.lead.map(k => p[k]));
     return kt.ranged
       ? { name: kt.name, value, at: value + bonus(p.FF), pa: null } // Fernkampf: FK statt AT, keine Parade

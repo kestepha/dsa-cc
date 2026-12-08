@@ -226,6 +226,7 @@ export interface Character {
   professionId: string;
   properties: CharacterProperties;
   talents: Record<string, number>; // gekaufte Punkte je Talent, ohne Pakete
+  combatTechniques: Record<string, number>; // gekaufte Punkte je Kampftechnik, ohne Paket
   traits: ChosenTrait[];
   professionVariant: string; // '' = Grundprofession
   professionChoices: Record<string, string[]>; // 'kt:0' / 'spell:0' -> gewählte Optionen
@@ -242,6 +243,7 @@ export interface APCostBreakdown {
   disadvantages: number; // Gutschrift aus Nachteilen (positiv)
   specialAbilities: number;
   talents: number;
+  combatTechniques: number;
   languages: number; // Sprachen & Schriften über dem Paket-Budget
   total: number;
   maxAP: number;

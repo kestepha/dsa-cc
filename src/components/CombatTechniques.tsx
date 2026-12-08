@@ -1,11 +1,12 @@
 import { useCharacterStore } from '../store/characterStore';
 import { COMBAT_TECHNIQUES } from '../data/reference';
-import { COMBAT_TECHNIQUE_START, getCombatTechniqueValues, getProfessionPackage } from '../utils/apCalculator';
+import { COMBAT_TECHNIQUE_START, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, getCombatTechniqueAP, getCombatTechniqueValues, getProfessionPackage, getStepCost } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
 export default function CombatTechniques() {
   const character = useCharacterStore(s => s.character);
   const pkg = getProfessionPackage(character);
+  const changeCombatTechnique = useCharacterStore(s => s.changeCombatTechnique);
   const values = getCombatTechniqueValues(character);
 
   return (
@@ -15,6 +16,7 @@ export default function CombatTechniques() {
       </h3>
       <p className="text-abyss-200 text-sm mb-4">
         Jede Kampftechnik startet mit {COMBAT_TECHNIQUE_START}; die Werte des Professionspakets sind eingerechnet (hervorgehoben).
+        Mit + und − kaufst du Punkte mit AP, bis zum Höchstwert des Erfahrungsgrads.
         AT = KtW + 1 je 3 volle Punkte MU über 8, PA = KtW/2 (aufgerundet) + Bonus der Leiteigenschaft, FK = KtW + Bonus aus FF.
       </p>
       {pkg?.profession.combatChoices && (
@@ -32,8 +34,9 @@ export default function CombatTechniques() {
               <thead>
                 <tr className="font-cinzel text-xs text-gold-400 text-left border-b border-gold-500/30">
                   <th className="p-2">Kampftechnik</th><th className="p-2">Leiteig.</th><th className="p-2 text-center">SF</th>
-                  <th className="p-2 text-right">KtW</th><th className="p-2 text-right">{ranged ? 'FK' : 'AT'}</th>
+                  <th className="p-2 text-center">KtW</th><th className="p-2 text-right">{ranged ? 'FK' : 'AT'}</th>
                   {!ranged && <th className="p-2 text-right">PA</th>}
+                  <th className="p-2 text-right">AP</th>
                 </tr>
               </thead>
               <tbody>
@@ -41,6 +44,8 @@ export default function CombatTechniques() {
                   if (kt.ranged !== ranged) return null;
                   const v = values[i];
                   const raised = v.value > COMBAT_TECHNIQUE_START;
+                  const bought = getBoughtCombatTechniquePoints(character, kt);
+                  const increase = canIncreaseCombatTechnique(character, kt);
                   return (
                     <tr key={kt.name} className="border-b border-gold-500/10">
                       <td className="p-2">
@@ -48,9 +53,32 @@ export default function CombatTechniques() {
                       </td>
                       <td className="p-2 text-abyss-300">{kt.lead.join('/')}</td>
                       <td className="p-2 text-center text-abyss-300">{kt.sf}</td>
-                      <td className={`p-2 text-right font-semibold ${raised ? 'text-gold-400' : 'text-abyss-300'}`}>{v.value}</td>
+                      <td className="p-2">
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            onClick={() => changeCombatTechnique(kt, -1)}
+                            disabled={bought === 0}
+                            aria-label={`${kt.name} senken`}
+                            title={bought === 0 ? 'Keine gekauften Punkte' : `Senken (gibt ${getStepCost(kt.sf, v.value)} AP)`}
+                            className="property-btn-decrease !w-6 !h-6 !text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            −
+                          </button>
+                          <span className={`w-6 text-center font-semibold ${raised ? 'text-gold-400' : 'text-abyss-300'}`}>{v.value}</span>
+                          <button
+                            onClick={() => changeCombatTechnique(kt, 1)}
+                            disabled={!increase.allowed}
+                            aria-label={`${kt.name} steigern`}
+                            title={increase.reason ?? `Steigern (kostet ${getStepCost(kt.sf, v.value + 1)} AP)`}
+                            className="property-btn-increase !w-6 !h-6 !text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </td>
                       <td className="p-2 text-right">{v.at}</td>
                       {!ranged && <td className="p-2 text-right">{v.pa ?? '–'}</td>}
+                      <td className="p-2 text-right text-xs text-abyss-300 whitespace-nowrap">{bought > 0 && `${getCombatTechniqueAP(character, kt)} AP`}</td>
                     </tr>
                   );
                 })}

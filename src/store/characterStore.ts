@@ -1,11 +1,11 @@
 import { create } from 'zustand';
-import type { Character, CharacterProperties, ChosenTrait, PropertyKey, SpeciesChoice, Talent } from '../types/character';
+import type { Character, CharacterProperties, CombatTechnique, ChosenTrait, PropertyKey, SpeciesChoice, Talent } from '../types/character';
 import { TRAIT_BY_ID } from '../data/traits';
 import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -32,6 +32,7 @@ interface CharacterState {
   increaseProperty: (prop: PropertyKey) => void;
   decreaseProperty: (prop: PropertyKey) => void;
   changeTalent: (talent: Talent, delta: 1 | -1) => void;
+  changeCombatTechnique: (kt: CombatTechnique, delta: 1 | -1) => void;
   setStep: (step: number) => void;
   resetCharacter: () => void;
   loadCharacter: (character: Character) => void;
@@ -47,6 +48,7 @@ const createDefaultCharacter = (): Character => ({
   professionId: '',
   properties: { ...DEFAULT_PROPERTIES },
   talents: {},
+  combatTechniques: {},
   traits: [],
   professionVariant: '',
   professionChoices: {},
@@ -178,6 +180,12 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     return { character: { ...s.character, talents: { ...s.character.talents, [talent.name]: bought + delta } } };
   }),
 
+  changeCombatTechnique: (kt, delta) => set(s => {
+    const bought = getBoughtCombatTechniquePoints(s.character, kt);
+    if (delta > 0 ? !canIncreaseCombatTechnique(s.character, kt).allowed : bought === 0) return s;
+    return { character: { ...s.character, combatTechniques: { ...s.character.combatTechniques, [kt.name]: bought + delta } } };
+  }),
+
   setStep: (step) => set({ currentStep: step }),
 
   resetCharacter: () => set({ character: createDefaultCharacter(), currentStep: 0 }),
@@ -188,7 +196,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const variant = profession?.variants?.some(v => v.id === character.professionVariant) ? character.professionVariant! : '';
     return {
       character: {
-        ...character, talents: character.talents ?? {}, traits: character.traits ?? [], professionId: profession ? character.professionId : '', professionVariant: variant,
+        ...character, talents: character.talents ?? {}, combatTechniques: character.combatTechniques ?? {}, traits: character.traits ?? [], professionId: profession ? character.professionId : '', professionVariant: variant,
         professionChoices: profession ? character.professionChoices ?? {} : {}, languages: character.languages ?? [], scripts: character.scripts ?? [],
       },
       currentStep: 0,

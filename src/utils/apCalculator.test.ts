@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { calculateAPBreakdown, canAddTrait, canUseSpells, canIncreaseTalent, getTalentAP, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { calculateAPBreakdown, canAddTrait, canUseSpells, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { TALENTS } from '../data/talents';
+import { COMBAT_TECHNIQUES } from '../data/reference';
 import type { Character } from '../types/character';
 
 const store = () => useCharacterStore.getState();
@@ -145,6 +146,46 @@ describe('Talente steigern', () => {
     expect(isValidCharacter(old)).toBe(true);
     store().loadCharacter(old as Character);
     expect(store().character.talents).toEqual({});
+  });
+});
+
+describe('Kampftechniken steigern', () => {
+  const kt = (name: string) => COMBAT_TECHNIQUES.find(k => k.name === name)!;
+  const raise = (name: string, times: number) => { for (let i = 0; i < times; i++) store().changeCombatTechnique(kt(name), 1); };
+  const value = (name: string) => getCombatTechniqueValues(store().character).find(v => v.name === name)!.value;
+
+  it('charges each step above 6 by factor, refunds it and stops at the Erfahrungsgrad limit', () => {
+    raise('Dolche', 30); // Faktor B, Erfahren: 12
+    expect(value('Dolche')).toBe(12);
+    expect(store().getAPBreakdown().combatTechniques).toBe(6 * 2);
+    expect(canIncreaseCombatTechnique(store().character, kt('Dolche')).reason).toBe('Höchstwert 12 des Erfahrungsgrads erreicht');
+    store().changeCombatTechnique(kt('Dolche'), -1);
+    expect([value('Dolche'), store().getAPBreakdown().combatTechniques]).toEqual([11, 10]);
+    for (let i = 0; i < 10; i++) store().changeCombatTechnique(kt('Dolche'), -1);
+    expect([value('Dolche'), store().getAPBreakdown().total]).toEqual([6, 0]);
+  });
+
+  it('follows the cost table above 12 and starts at the package value', () => {
+    const c: Character = { ...store().character, erfahrungsgradId: 'legendär' };
+    const cost = (points: number) => getCombatTechniqueAP({ ...c, combatTechniques: { Schwerter: points } }, kt('Schwerter')); // Faktor C
+    expect([6, 7, 8, 9].map(cost)).toEqual([18, 24, 33, 45]); // 12, 13, 14, 15
+    store().setProfession('kriegerin');
+    store().setProfessionChoice('kt:0', ['Schwerter']); // Paket: 12
+    raise('Schwerter', 1);
+    expect([value('Schwerter'), store().getAPBreakdown().combatTechniques]).toEqual([12, 0]); // schon am Höchstwert
+  });
+
+  it('keeps bought points off the bill when the limit drops, and checks imports', () => {
+    store().setErfahrungsgrad('meisterlich');
+    raise('Bögen', 10); // bis 16
+    store().setErfahrungsgrad('unerfahren'); // 8
+    expect([value('Bögen'), store().getAPBreakdown().combatTechniques]).toEqual([8, 6]);
+    const c = store().character;
+    expect(isValidCharacter(c)).toBe(true);
+    expect(isValidCharacter({ ...c, combatTechniques: { Unsinn: 1 } })).toBe(false);
+    const { combatTechniques: _, ...old } = c;
+    store().loadCharacter(old as Character);
+    expect(store().character.combatTechniques).toEqual({});
   });
 });
 

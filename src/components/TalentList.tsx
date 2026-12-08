@@ -1,7 +1,7 @@
 import { useCharacterStore } from '../store/characterStore';
 import { TALENTS } from '../data/talents';
 import { CULTURES } from '../data/cultures';
-import { canIncreaseTalent, getBoughtTalentPoints, getProfessionPackage, getTalentAP, getTalentStepCost, getTalentValues } from '../utils/apCalculator';
+import { canIncreaseTalent, getBoughtTalentPoints, getProfessionPackage, getStepCost, getTalentAP, getTalentValues } from '../utils/apCalculator';
 import type { TalentGroup } from '../types/character';
 
 const GROUPS: TalentGroup[] = ['Körpertalente', 'Gesellschaftstalente', 'Naturtalente', 'Wissenstalente', 'Handwerkstalente'];
@@ -32,7 +32,7 @@ function TalentGroups() {
                       onClick={() => changeTalent(t, -1)}
                       disabled={bought === 0}
                       aria-label={`${t.name} senken`}
-                      title={bought === 0 ? 'Keine gekauften Punkte' : `Senken (gibt ${getTalentStepCost(t, values[t.name])} AP)`}
+                      title={bought === 0 ? 'Keine gekauften Punkte' : `Senken (gibt ${getStepCost(t.sf, values[t.name])} AP)`}
                       className="property-btn-decrease !w-6 !h-6 !text-sm disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       −
@@ -44,7 +44,7 @@ function TalentGroups() {
                       onClick={() => changeTalent(t, 1)}
                       disabled={!increase.allowed}
                       aria-label={`${t.name} steigern`}
-                      title={increase.reason ?? `Steigern (kostet ${getTalentStepCost(t, values[t.name] + 1)} AP)`}
+                      title={increase.reason ?? `Steigern (kostet ${getStepCost(t.sf, values[t.name] + 1)} AP)`}
                       className="property-btn-increase !w-6 !h-6 !text-sm disabled:opacity-30 disabled:cursor-not-allowed"
                     >
                       +
