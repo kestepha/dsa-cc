@@ -3,8 +3,8 @@ import { useCharacterStore } from '../store/characterStore';
 import { SPELLS } from '../data/reference';
 import type { Spell, SpellKind } from '../types/character';
 import {
-  MAX_SPELL_FW, canLearnSpell, getCalling, canRaiseSpell, getCurseAP, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
-  getSpellLearnCost, getSpellMax, getSpellsTitle, getStepCost, getTraditions, isMandatorySpell, isOwnSchool, isOwnSpell,
+  MAX_SPELL_FW, canLearnSpell, getCalling, canRaiseSpell, getCurseAP, getPatronAnimal, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
+  getSpellLearnCost, getSpellsTitle, getTalentMax, getStepCost, getTraditions, isLearnableAction, isMandatorySpell, isOwnSpell,
 } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
@@ -14,6 +14,9 @@ const PAGE = 24;
 const ownOnlyKinds: SpellKind[] = ['Magische Handlung', 'Segnung'];
 const tags = (s: Spell) => s.kind === 'Segnung' ? [] : (s.feature ?? (s.spread ?? '').split(',').map(x => x.split('(')[0].trim()).join(','))
   .split(',').map(f => f.trim()).filter(Boolean);
+
+// Einträge je Tierart teilen sich eine Karte mit Auswahl
+const cardName = (s: Spell) => s.animal ? s.name.replace(`(${s.animal})`, '(Tierart)') : s.name;
 
 // Zauberbuch bzw. Vademecum (was der Held kann) und Bibliothek (alles Lernbare, mit Suche und Filtern statt einer langen Liste)
 export default function Spells() {
@@ -34,13 +37,14 @@ export default function Spells() {
   const entries = getSpellEntries(character);
   const counts = getSpellCounts(character);
   const curses = getCurseAP(character);
-  const max = getSpellMax(character);
+  const max = getTalentMax(character);
 
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<SpellKind | ''>('');
   const [feature, setFeature] = useState('');
   const [ownOnly, setOwnOnly] = useState(traditions.length > 0);
   const [limit, setLimit] = useState(PAGE);
+  const [animal, setAnimal] = useState(''); // gilt für alle Karten: der Held hat nur einen primären Tierpatron
   const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(PAGE); };
 
   const bought = Object.keys(character.spells).length;
@@ -50,12 +54,15 @@ export default function Spells() {
 
   const known = new Set(entries.map(e => e.name));
   const pool = SPELLS.filter(s => kinds.includes(s.kind) && !known.has(s.name) && (!kind || s.kind === kind)
-    && (!ownOnlyKinds.includes(s.kind) || (isOwnSpell(s, traditions) && isOwnSchool(character, s))));
+    && (!ownOnlyKinds.includes(s.kind) || isLearnableAction(character, s)));
   const featureOptions = [...new Set(pool.flatMap(tags))].sort((a, b) => a.localeCompare(b, 'de'));
   const q = query.trim().toLowerCase();
   const hits = pool.filter(s => (!feature || tags(s).includes(feature))
-    && (!ownOnly || isOwnSpell(s, traditions))
+    && (!ownOnly || ownOnlyKinds.includes(s.kind) || isOwnSpell(s, traditions))
     && (!q || s.name.toLowerCase().includes(q) || (s.spread ?? '').toLowerCase().includes(q)));
+
+  const cards = [...hits.reduce((map, s) => map.set(cardName(s), [...(map.get(cardName(s)) ?? []), s]), new Map<string, Spell[]>())];
+  const patron = animal || getPatronAnimal(entries);
 
   return (
     <div className="dark-panel">
@@ -64,7 +71,7 @@ export default function Spells() {
       </h3>
       <p className="text-abyss-200 text-sm mb-4">
         Was zum Paket gehört, ist im AP-Wert der Profession enthalten; senkst oder entfernst du es, bekommst du die AP zurück. Alles Neue kostet zum Aktivieren 1× seinen Steigerungsfaktor
-        und steigt dann nach der Kostentabelle{flat && `; ${flat} kosten 1 AP`}. Höchstwert {max} (Erfahrungsgrad, ohne {magic ? 'Merkmalskenntnis' : 'Aspektkenntnis'} höchstens {MAX_SPELL_FW}).
+        und steigt dann nach der Kostentabelle{flat && `; ${flat} kosten 1 AP`}. Höchstwert {max} (Erfahrungsgrad){max > MAX_SPELL_FW && `, über ${MAX_SPELL_FW} nur mit passender ${[magic && 'Merkmalskenntnis', karma && 'Aspektkenntnis'].filter(Boolean).join(' bzw. ')} (Sonderfertigkeit)`}.
       </p>
 
       <div className="flex flex-wrap gap-2 mb-4 text-xs">
@@ -127,7 +134,7 @@ export default function Spells() {
                         {e.spell ? <a href={e.spell.url} target="_blank" rel="noreferrer" className="text-gold-300 underline decoration-gold-500/30">{e.name}</a> : e.name}
                         {e.base !== null && <span className="ml-1.5 text-[10px] text-abyss-300">Paket</span>}
                         {e.removed && <span className="ml-1.5 text-[10px] text-red-400">entfernt</span>}
-                        {e.foreign && !e.removed && <span className="ml-1.5 text-[10px] text-red-400">Fremd</span>}
+                        {e.foreign && !e.removed && !ownOnlyKinds.includes(e.kind as SpellKind) && <span className="ml-1.5 text-[10px] text-red-400">Fremd</span>}
                         {e.problem && <span className="block text-[10px] text-red-400">⚠ {e.problem}</span>}
                         <span className="block sm:hidden text-[10px] text-abyss-300">
                           {[e.kind, e.spell?.probe?.join('/'), e.spell?.sf && `SF\u00a0${e.spell.sf}`, e.ap !== 0 && `${e.ap}\u00a0AP`].filter(Boolean).join(' · ')}
@@ -233,23 +240,24 @@ export default function Spells() {
               <input type="checkbox" checked={ownOnly} onChange={e => filter(setOwnOnly)(e.target.checked)} className="accent-gold-500" />
               nur eigene Tradition
             </label>
-            <span className="text-abyss-300 text-xs ml-auto">{hits.length} Treffer</span>
+            <span className="text-abyss-300 text-xs ml-auto">{cards.length} Treffer</span>
           </div>
         </div>
 
         {kinds.length === 0 ? (
           <p className="text-abyss-300 text-sm italic">Diese Tradition lernt keine Zauber und keine Zaubertricks.</p>
-        ) : hits.length === 0 ? (
+        ) : cards.length === 0 ? (
           <p className="text-abyss-300 text-sm italic">Keine Treffer. Lockere die Filter, z. B. „nur eigene Tradition“.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {hits.slice(0, limit).map(s => {
+            {cards.slice(0, limit).map(([card, variants]) => {
+              const s = variants.find(v => v.animal === patron) ?? variants[0];
               const learn = canLearnSpell(character, s);
-              const own = isOwnSpell(s, traditions);
+              const own = ownOnlyKinds.includes(s.kind) || isOwnSpell(s, traditions);
               return (
-                <article key={s.name} className="flex flex-col gap-1.5 p-3 rounded-lg bg-abyss-700/40 border border-gold-500/20 hover:border-gold-500/50 transition-all">
+                <article key={card} className="flex flex-col gap-1.5 p-3 rounded-lg bg-abyss-700/40 border border-gold-500/20 hover:border-gold-500/50 transition-all">
                   <div className="flex items-start justify-between gap-2">
-                    <a href={s.url} target="_blank" rel="noreferrer" className="font-cinzel font-bold text-gold-300 underline decoration-gold-500/30">{s.name}</a>
+                    <a href={s.url} target="_blank" rel="noreferrer" className="font-cinzel font-bold text-gold-300 underline decoration-gold-500/30">{card}</a>
                     {!own && <span className="text-[10px] text-red-400 whitespace-nowrap">Fremd</span>}
                   </div>
                   <div className="text-xs text-abyss-200">
@@ -258,6 +266,17 @@ export default function Spells() {
                   <div className="text-xs text-abyss-300">
                     {s.probe ? `Probe ${s.probe.join('/')}` : 'ohne Probe'}{s.sf && ` · SF ${s.sf}`}
                   </div>
+                  {s.animal && (
+                    <select
+                      value={s.animal}
+                      onChange={e => setAnimal(e.target.value)}
+                      aria-label={`${card}: Tierart`}
+                      className="w-full bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-xs text-parchment-100"
+                    >
+                      {variants.map(v => <option key={v.name} value={v.animal}>{v.animal} · SF {v.sf} · {v.asp}</option>)}
+                    </select>
+                  )}
+                  {s.needs && <div className="text-xs text-abyss-300">Voraussetzung: {s.needs} FW 10</div>}
                   {s.spread && <div className="text-xs text-abyss-400 line-clamp-2" title={s.spread}>{s.spread}</div>}
                   <button
                     onClick={() => learnSpell(s)}
@@ -273,9 +292,9 @@ export default function Spells() {
             })}
           </div>
         )}
-        {hits.length > limit && (
+        {cards.length > limit && (
           <button onClick={() => setLimit(limit + PAGE)} className="fantasy-btn-outline w-full mt-4">
-            Mehr anzeigen ({hits.length - limit} weitere)
+            Mehr anzeigen ({cards.length - limit} weitere)
           </button>
         )}
       </section>

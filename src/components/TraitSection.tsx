@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
 import { TRAITS, TRAIT_BY_ID } from '../data/traits';
-import { canAddTrait, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
+import { canAddTrait, getProfessionPackage, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
 import type { ChosenTrait, Trait, TraitKind } from '../types/character';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -17,7 +17,7 @@ export default function TraitSection({ kind, title }: { kind: TraitKind; title: 
   const character = useCharacterStore(s => s.character);
   const chosen = character.traits.map((c, index) => ({ c, index, t: TRAIT_BY_ID.get(c.id)! })).filter(x => x.t?.kind === kind);
   const fromProfession = (getProfessionPackage(character)?.traits ?? []).filter(c => TRAIT_BY_ID.get(c.id)?.kind === kind);
-  const sum = [...fromProfession, ...chosen.map(x => x.c)].reduce((a, c) => a + getTraitCost(c), 0);
+  const sum = getTraitKindAP([...fromProfession, ...chosen.map(x => x.c)], [kind]);
 
   return (
     <section className="mb-6">
@@ -170,6 +170,27 @@ function ProfessionRow({ c }: { c: ChosenTrait }) {
   );
 }
 
+// Merkmals-/Aspektkenntnis: Auswahl statt Freitext, noch nicht erfüllte Merkmale sind gesperrt
+function ThemeSelect({ index }: { index: number }) {
+  const character = useCharacterStore(s => s.character);
+  const updateTrait = useCharacterStore(s => s.updateTrait);
+  const { id, spec } = character.traits[index];
+  const themes = getKnowledgeThemes(character, id).filter(t => !t.taken || t.theme === spec);
+  return (
+    <label className="flex items-center gap-1 text-abyss-200">
+      {getThemeLabel(id)}
+      <select
+        value={themes.some(t => t.theme === spec) ? spec : ''}
+        onChange={e => updateTrait(index, { spec: e.target.value })}
+        className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100"
+      >
+        <option value="" disabled>bitte wählen</option>
+        {themes.map(t => <option key={t.theme} value={t.theme} disabled={!t.ready && t.theme !== spec}>{t.theme} ({t.count} auf FW 10)</option>)}
+      </select>
+    </label>
+  );
+}
+
 function ChosenRow({ index }: { index: number }) {
   const character = useCharacterStore(s => s.character);
   const updateTrait = useCharacterStore(s => s.updateTrait);
@@ -190,7 +211,7 @@ function ChosenRow({ index }: { index: number }) {
           {rec.unsuitable.map(s => <span key={s} className="text-[10px] text-red-400/80 border border-red-400/20 rounded px-1">ungeeignet ({s})</span>)}
         </span>
         <span className="flex items-center gap-2">
-          <span className="ap-badge whitespace-nowrap">{t.kind === 'nachteil' ? '+' : ''}{getTraitCost(c)} AP</span>
+          <span className="ap-badge whitespace-nowrap">{t.kind === 'nachteil' ? '+' : ''}{getTraitCost(c, character.traits)} AP</span>
           <button type="button" onClick={() => removeTrait(index)} aria-label={`${t.name} entfernen`} className="text-abyss-300 hover:text-red-400 px-1">✕</button>
         </span>
       </div>
@@ -218,14 +239,14 @@ function ChosenRow({ index }: { index: number }) {
             <input type="number" min={0} value={c.ap ?? ''} onChange={e => updateTrait(index, { ap: Math.max(0, Number(e.target.value) || 0) })} className="w-16 bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100" />
           </label>
         )}
-        <input
+        {t.ranked ? <ThemeSelect index={index} /> : <input
           type="text"
           placeholder="Spezifikation (optional)"
           value={c.spec ?? ''}
           onChange={e => updateTrait(index, { spec: e.target.value || undefined })}
           aria-label={`${t.name}: Spezifikation`}
           className="flex-1 min-w-[10rem] bg-abyss-900/60 border border-gold-500/30 rounded px-2 py-0.5 text-parchment-100 placeholder-abyss-400"
-        />
+        />}
       </div>
 
       {!t.costs && !t.options && <p className="mt-1 text-xs text-abyss-300">Wiki: {t.apText || 'keine AP-Angabe'}</p>}

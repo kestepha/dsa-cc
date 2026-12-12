@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
 import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
 import type { ProfessionCategory } from '../types/character';
-import { canSelectProfession, getProfessionPackage } from '../utils/apCalculator';
+import { canSelectProfession, getGradeVariant, getProfessionPackage, isGraded } from '../utils/apCalculator';
 import ProfessionDetails from './ProfessionDetails';
 
 const CATEGORY_LABELS: Record<ProfessionCategory, { label: string; icon: string }> = {
@@ -46,6 +46,8 @@ export default function ProfessionSelector() {
 
   const pkg = getProfessionPackage(character);
   const preview = PROFESSION_BY_ID.get(previewId) ?? pkg?.profession;
+  const graded = !!preview && isGraded(preview);
+  const variant = graded ? getGradeVariant(character, preview) : undefined;
   const showsSelected = !!pkg && preview?.id === pkg.profession.id;
   const move = (e: React.KeyboardEvent) => {
     const i = list.findIndex(x => x.p.id === previewId);
@@ -117,7 +119,7 @@ export default function ProfessionSelector() {
                     <span className="ml-1.5 text-[10px] text-abyss-300">{CATEGORY_LABELS[p.category].icon}</span>
                     {!check.allowed && <span className="block text-[11px] text-abyss-300">{check.reason}</span>}
                   </span>
-                  <span className="text-xs text-gold-400/80 whitespace-nowrap">{p.apCost} AP</span>
+                  <span className="text-xs text-gold-400/80 whitespace-nowrap">{(isGraded(p) && getGradeVariant(character, p)?.apCost) || p.apCost} AP</span>
                 </li>
               );
             })}
@@ -128,9 +130,15 @@ export default function ProfessionSelector() {
           <div className={showsSelected ? 'selection-card-active cursor-default' : 'selection-card cursor-default'} aria-live="polite">
             <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
               <span className="font-cinzel font-bold text-gold-300">{preview.name}</span>
-              <span className="ap-badge whitespace-nowrap">{showsSelected ? pkg.apCost : preview.apCost} AP</span>
+              <span className="ap-badge whitespace-nowrap">{showsSelected ? pkg.apCost : variant?.apCost ?? preview.apCost} AP</span>
             </div>
-            {showsSelected && preview.variants && (
+            {graded && (
+              <p className="mb-2 text-xs text-abyss-200">
+                Paket: <span className="text-gold-400">{variant?.name ?? 'Erfahren'}</span> – richtet sich nach dem Erfahrungsgrad
+                ({[`Erfahren ${preview.apCost}`, ...preview.variants!.map(v => `${v.name} ${v.apCost}`)].join(', ')} AP).
+              </p>
+            )}
+            {showsSelected && preview.variants && !graded && (
               <label className="flex flex-wrap items-center gap-2 mb-2 text-xs text-abyss-200">
                 Variante
                 <select value={character.professionVariant} onChange={e => setProfessionVariant(e.target.value)}
@@ -140,7 +148,7 @@ export default function ProfessionSelector() {
                 </select>
               </label>
             )}
-            <ProfessionDetails profession={preview} variant={showsSelected ? pkg.variant : undefined} />
+            <ProfessionDetails profession={preview} variant={showsSelected ? pkg.variant : variant} />
             <div className="mt-2 text-xs">
               {showsSelected
                 ? <span className="text-gold-400 border border-gold-500/30 rounded px-1.5 py-0.5">Ausgewählt</span>

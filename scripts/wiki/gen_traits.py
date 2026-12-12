@@ -58,6 +58,8 @@ def parse_cost(text, max_level):
     if m: return {'costs': num(m.group(2))}
     m = re.match(r'^(\d+) Abenteuerpunkte?(?: pro Stufe)? \(Stufe.*usw\.?\)$', t)
     if m: return {'costs': [int(m.group(1))] * max_level}
+    # Merkmals-/Aspektkenntnis: der Preis hängt davon ab, die wievielte es ist
+    if re.search(r'für die erste', t) and 'kenntnis' in t: return {'costs': num(t), 'ranked': True}
     lv = re.findall(r'(\d+) Abenteuerpunkte? für Stufe [IVX]+|Stufe [IVX]+\s*:\s*(\d+)', t)
     if len(lv) >= 2 and not re.match(r'^Stufe I\s*:', t): return {'costs': [int(a or b) for a, b in lv]}
     m = re.match(r'^([^:\d]+?/[^:\d]+?)\s*:?\s*([\d/ ]+)\s*Abenteuerpunkte?$', t)
@@ -104,7 +106,7 @@ for p, info in idx.items():
     ap_text = field(lines, 'AP-Wert')
     prereq = field(lines, 'Voraussetzungen') or field(lines, 'Voraussetzung')
     cost = parse_cost(ap_text, max_level) if ap_text else {}
-    if 'costs' in cost and len(cost['costs']) != max_level:
+    if 'costs' in cost and not cost.get('ranked') and len(cost['costs']) != max_level:
         if len(cost['costs']) == 1: cost['costs'] = cost['costs'] * max_level
         else: report.append(f'level mismatch {title}: {ap_text}'); max_level = len(cost['costs'])
     if not cost: report.append(f'manual cost [{kind}] {title}: {ap_text!r}')
@@ -117,6 +119,8 @@ for p, info in idx.items():
          'apText': ap_text, 'prerequisites': prereq,
          'reqs': parse_prereq(prereq, max_level)}
     t.update(cost)
+    lead = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH'}.get(field(lines, 'Leiteigenschaft'))
+    if lead and name.startswith('Tradition ('): t['lead'] = lead
     traits.append(t)
 
 # resolve prerequisite segments to checks
@@ -222,6 +226,8 @@ for t in traits:
     if t.get('costs'): r['costs'] = t['costs']
     if t.get('options'): r['options'] = t['options']
     if t.get('perUnit'): r['perUnit'] = True
+    if t.get('ranked'): r['ranked'] = True
+    if t.get('lead'): r['lead'] = t['lead']
     checks = [{k: (fix(v) if k == 'trait' else v) for k, v in c.items() if k != 'text'} for c in t['checks'] if c['type'] != 'text']
     if checks: r['checks'] = checks
     rows.append(r)

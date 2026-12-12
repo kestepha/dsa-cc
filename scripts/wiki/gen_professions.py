@@ -19,7 +19,18 @@ COUNT = {'ein': 1, 'eine': 1, 'einen': 1, 'einer': 1, 'zwei': 2, 'drei': 3, 'vie
 SUBGROUPS = {'Pro_K%C3%A4mpfer.html': 'kämpfer', 'Pro_Ordensleute.html': 'ordensleute', 'Pro_Profane.html': 'profane',
              'Pro_Zauberer.html': 'zauberer', 'Pro_Geweihte.html': 'geweihte'}
 TALENT_FIELDS = ['Körper', 'Gesellschaft', 'Natur', 'Wissen', 'Handwerk']
-SPELL_FIELDS = ['Zauber', 'Zauber/Magische Handlungen', 'Zauber/Rituale', 'Zaubersprüche', 'Zaubertänze', 'Zaubermelodien', 'Zaubermelodie', 'Herrschaftsritual', 'Zauberrunen', 'Animistenkräfte', 'Liturgien', 'Ein Zaubertrick aus folgender Liste']
+SPELL_FIELDS = ['Zauber', 'Zauber/Magische Handlungen', 'Zauber/Rituale', 'Rituale', 'Zaubersprüche', 'Zaubertänze', 'Zaubermelodien', 'Zaubermelodie', 'Herrschaftsritual', 'Zauberrunen', 'Animistenkräfte', 'Liturgien', 'Ein Zaubertrick aus folgender Liste']
+# Professionen mit drei Paketen (erfahren/kompetent/meisterlich) auf einer Seite: höhere Stufen werden Varianten.
+# Dazu je Seite, was vor dem Auswerten ersetzt wird: Kurznamen und fehlende Trennzeichen
+GRADE_SUFFIX = ' (erfahren/kompetent/meisterlich)'
+GRADED = {
+    'Geisterbeschwörer' + GRADE_SUFFIX: {
+        'Bindung (Geister) niedere und mittlere': 'Bindung (Geister) [niedere], Bindung (Geister) [mittlere]', 'Rudelbeschwörung I ': 'Rudelbeschwörung I (Geister) ',
+        'Rudelbeschwörung II': 'Rudelbeschwörung II (Geister)', 'Zirkelmeister': 'Zirkelmeister (Geister)'},
+    'Elementarist' + GRADE_SUFFIX: {'I+II': 'II'},
+    'Nekromantin' + GRADE_SUFFIX: {'I+II': 'II', 'Alchimie 5/6/11 ': 'Alchimie 5/6/11, '},
+    'Feenritter': {'10Gesellschaft:': '10\nGesellschaft:', 'Finte II und Wuchtschlag II': 'Finte II, Wuchtschlag II'},
+}
 SPELL_LABEL = rf'^({"|".join(map(re.escape, SPELL_FIELDS))})\s*:\s*'
 # Schreibweise auf den Professionsseiten -> Name der Tradition-SF
 TRADITIONS = {'Hexe': 'Hexen', 'Elf': 'Elfen', 'Druide': 'Druiden', 'Schelm': 'Schelme', 'Namenloser': 'Namenloser Kult', 'Tairachkult': 'Tairachschamane'}
@@ -80,10 +91,11 @@ def match_trait(text, kinds):
     return None
 
 
-def package_trait(m):
+def package_trait(m, option=None):
     t = next(x for x in traits if x['id'] == m['id'])
     if t.get('options'):
-        m['option'] = t['options'][0]['label']
+        labels = [o['label'] for o in t['options']]
+        m['option'] = option if option in labels else labels[0]
     return m
 
 
@@ -281,9 +293,10 @@ def parse_sf(text, pid):
         if m:
             curses = int(m.group(1))
             continue
-        hit = match_trait(seg, SF_KINDS)
+        hit = match_trait(seg, SF_KINDS) if seg != 'Zirkelmeister (Untote)' else None  # gibt es im Wiki nicht, nur für Dämonen, Geister …
         if hit:
-            traits_.append(package_trait(hit))
+            option = re.search(r'\[(.*)\]$', seg)
+            traits_.append(package_trait(hit, option and option.group(1)))
         else:
             notes.append(seg)
             report.append(f'{pid}: SF nicht erkannt: {seg!r}')
@@ -321,6 +334,98 @@ def parse_variant(line, base, pid):
     return v
 
 
+def grade_lines(lines, i, fixes):
+    """Werte je Erfahrungsgrad ('7 / 10 / 12') und Listen je Stufe auf die Stufe i (0 = erfahren) festlegen."""
+    text = '\n'.join(lines)
+    for old, new in fixes.items():
+        if old not in text:
+            report.append(f'{lines[0]}: {old!r} steht nicht mehr auf der Seite')
+        text = text.replace(old, new)
+    out = []
+    for l in text.split('\n'):
+        l = re.sub(r'(\d+|–\*?) ?/ ?(\d+) ?/ ?(\d+)', lambda m: m.group(i + 1), l)
+        l = re.sub(r'(?<=[:,;]) [^:,;]+ –\*?(?:,|$)', '', l)  # '–': auf dieser Stufe nicht im Paket
+        if re.match(r'Sonderfertigkeiten|Voraussetzungen', l):
+            label, rest = l.split(': ', 1)
+            parts = rest.split(' / ')
+            rest = parts[0]
+            for part in parts[1:i + 1]:  # 'zusätzlich …' ergänzt die Stufe davor, sonst steht dort die ganze Liste
+                rest = f'{rest}, {part[len("zusätzlich "):]}' if part.startswith('zusätzlich ') else part
+            l = f'{label}: {rest}'
+        out.append(l)
+    return out
+
+
+def grade_variant(base, p, grade):
+    """Abweichungen der höheren Stufe als Variante; die App nimmt sie automatisch ab diesem Erfahrungsgrad."""
+    assert {t['id'] for t in base['packageTraits']} <= {t['id'] for t in p['packageTraits']}, 'höhere Stufe ohne SF der niedrigeren'
+    assert base.get('requiredTraits') == p.get('requiredTraits')
+    v = {'id': slug(grade), 'name': grade, 'apCost': p['apCost'], 'erfahrungsgradId': slug(grade)}
+    own = {s['name']: s.get('value') for s in base.get('spells', [])}
+    for key, val in [('minProperties', p.get('minProperties')),
+                     ('talents', {k: x for k, x in p['talents'].items() if base['talents'].get(k) != x}),
+                     ('combatTechniques', {k: x for k, x in p['combatTechniques'].items() if base['combatTechniques'].get(k) != x}),
+                     ('spells', {s['name']: s['value'] for s in p.get('spells', []) if own.get(s['name']) != s.get('value')}),
+                     ('combatChoices', p.get('combatChoices') if p.get('combatChoices') != base.get('combatChoices') else None),
+                     # je SF nur die höchste Stufe ('Rudelbeschwörung I … / zusätzlich Rudelbeschwörung II')
+                     ('addTraits', list({(t['id'], t.get('option')): t for t in p['packageTraits'] if t not in base['packageTraits']}.values())),
+                     ('notes', [n for n in p.get('notes', []) if n not in base.get('notes', [])])]:
+        if val:
+            v[key] = val
+    return v
+
+
+def parse_profession(lines, pid, title, page, category):
+    ap = re.search(r'(\d+)', field(lines, 'AP-Wert')) or next((m for l in lines for m in [re.match(r'^AP-Wert\s*(\d+)', l)] if m), None)  # Gladiatorin: ohne Doppelpunkt
+    p = {'id': pid, 'name': title, 'url': BASE + page, 'category': category,
+         'apCost': int(ap.group(1)) if ap else 0, 'prerequisites': field(lines, 'Voraussetzungen')}
+    i = next((i for i, l in enumerate(lines) if l.startswith('Voraussetzungen')), len(lines)) + 1
+    while p['prerequisites'] and not p['prerequisites'].endswith((')', '.')) and i < len(lines) and not re.match(r'^[A-ZÄÖÜ][^,;()]*:', lines[i]):
+        p['prerequisites'] += ' ' + lines[i]  # Zeilenumbruch mitten im Feld
+        i += 1
+    p['prerequisites'] = re.sub(r'^(Spezies \w+) (?=Vorteil )', r'\1, ', p['prerequisites'])  # fehlendes Komma
+    p.update(parse_prerequisites(p['prerequisites'], pid))
+    for t in p.get('requiredTraits', []):
+        wiki = re.search(r'Tradition \([^)]*\)\s*\((\d+) AP\)', p['prerequisites'])
+        costs = next(x for x in traits if x['id'] == t['id']).get('costs')
+        if ':tradition-' in t['id'] and wiki and costs != [int(wiki.group(1))]:
+            report.append(f'{pid}: Tradition kostet laut Profession {wiki.group(1)} AP, laut SF {costs}')
+    sf, sf_notes, lang, curses = parse_sf(field(lines, 'Sonderfertigkeiten'), pid)
+    if sf: p['packageTraits'] = sf
+    if lang: p['languageAP'] = lang
+    if curses: p['curseAP'] = curses
+    kt, kt_choices, kt_notes = parse_valued(field(lines, 'Kampftechniken'), kt_names, 'kt')
+    if kt: p['combatTechniques'] = kt
+    if kt_choices: p['combatChoices'] = kt_choices
+    talents, notes = {}, sf_notes + kt_notes
+    for f in TALENT_FIELDS:
+        fx, ch, nt = parse_valued(field(lines, f), None, 'talent')
+        talents.update(fx)
+        notes += nt + [f'{f}: Auswahl {c}' for c in ch]
+    if talents: p['talents'] = talents
+    sp, sp_choices = [], []
+    for text in spell_fields(lines):
+        fx, ch, nt = parse_valued(text, None, 'spell')
+        notes += nt
+        fx = {n: v for name, v in fx.items() for n in blessings(name) or [name]}
+        sp += [e for e in (spell_entry(n, v) for n, v in fx.items()) if e['name'] not in {x['name'] for x in sp}]
+        sp_choices += [{**c, 'options': [spell_entry(o, None) for o in c['options']]} for c in ch]
+    if sp: p['spells'] = sp
+    if sp_choices: p['spellChoices'] = sp_choices
+    start = next((i for i, l in enumerate(lines) if re.match(r'^Varianten?\b', l)), None)
+    variants = []
+    for l in (lines[start + 1:] if start is not None else []):
+        if re.match(r'^Publikation|^Errata|^Anmerkung', l):
+            break
+        v = parse_variant(l, p, pid)
+        if v: variants.append(v)
+    if variants: p['variants'] = variants
+    if notes:
+        p['notes'] = p.get('notes', []) + notes
+        report.append(f'{pid}: als Text: {notes}')
+    return p
+
+
 def main():
     index = json.load(open(os.path.join(CACHE, 'professions.json')))
     cat = categories(index)
@@ -332,53 +437,14 @@ def main():
         seen[pid] += 1
         if seen[pid] > 1:
             pid = f'{pid}-{seen[pid]}'
-        ap = re.search(r'(\d+)', field(lines, 'AP-Wert')) or next((m for l in lines for m in [re.match(r'^AP-Wert\s*(\d+)', l)] if m), None)  # Gladiatorin: ohne Doppelpunkt
-        p = {'id': pid, 'name': title, 'url': BASE + page, 'category': cat.get(page, 'profane' if info['root'] == 'Pro_Weltlich.html' else SUBGROUPS[info['root']]),
-             'apCost': int(ap.group(1)) if ap else 0, 'prerequisites': field(lines, 'Voraussetzungen')}
-        i = next((i for i, l in enumerate(lines) if l.startswith('Voraussetzungen')), len(lines)) + 1
-        while p['prerequisites'] and not p['prerequisites'].endswith((')', '.')) and i < len(lines) and not re.match(r'^[A-ZÄÖÜ][^,;()]*:', lines[i]):
-            p['prerequisites'] += ' ' + lines[i]  # Zeilenumbruch mitten im Feld
-            i += 1
-        p['prerequisites'] = re.sub(r'^(Spezies \w+) (?=Vorteil )', r'\1, ', p['prerequisites'])  # fehlendes Komma
-        p.update(parse_prerequisites(p['prerequisites'], pid))
-        for t in p.get('requiredTraits', []):
-            wiki = re.search(r'Tradition \([^)]*\)\s*\((\d+) AP\)', p['prerequisites'])
-            costs = next(x for x in traits if x['id'] == t['id']).get('costs')
-            if ':tradition-' in t['id'] and wiki and costs != [int(wiki.group(1))]:
-                report.append(f'{pid}: Tradition kostet laut Profession {wiki.group(1)} AP, laut SF {costs}')
-        sf, sf_notes, lang, curses = parse_sf(field(lines, 'Sonderfertigkeiten'), pid)
-        if sf: p['packageTraits'] = sf
-        if lang: p['languageAP'] = lang
-        if curses: p['curseAP'] = curses
-        kt, kt_choices, kt_notes = parse_valued(field(lines, 'Kampftechniken'), kt_names, 'kt')
-        if kt: p['combatTechniques'] = kt
-        if kt_choices: p['combatChoices'] = kt_choices
-        talents, notes = {}, sf_notes + kt_notes
-        for f in TALENT_FIELDS:
-            fx, ch, nt = parse_valued(field(lines, f), None, 'talent')
-            talents.update(fx)
-            notes += nt + [f'{f}: Auswahl {c}' for c in ch]
-        if talents: p['talents'] = talents
-        sp, sp_choices = [], []
-        for text in spell_fields(lines):
-            fx, ch, nt = parse_valued(text, None, 'spell')
-            notes += nt
-            fx = {n: v for name, v in fx.items() for n in blessings(name) or [name]}
-            sp += [e for e in (spell_entry(n, v) for n, v in fx.items()) if e['name'] not in {x['name'] for x in sp}]
-            sp_choices += [{**c, 'options': [spell_entry(o, None) for o in c['options']]} for c in ch]
-        if sp: p['spells'] = sp
-        if sp_choices: p['spellChoices'] = sp_choices
-        start = next((i for i, l in enumerate(lines) if re.match(r'^Varianten?\b', l)), None)
-        variants = []
-        for l in (lines[start + 1:] if start is not None else []):
-            if re.match(r'^Publikation|^Errata|^Anmerkung', l):
-                break
-            v = parse_variant(l, p, pid)
-            if v: variants.append(v)
-        if variants: p['variants'] = variants
-        if notes:
-            p['notes'] = p.get('notes', []) + notes
-            report.append(f'{pid}: als Text: {notes}')
+        category = cat.get(page, 'profane' if info['root'] == 'Pro_Weltlich.html' else SUBGROUPS[info['root']])
+        p = parse_profession(grade_lines(lines, 0, GRADED[title]) if title in GRADED else lines, pid, title, page, category)
+        if title in GRADED:
+            p['name'] = title.replace(GRADE_SUFFIX, '')
+            p['notes'] = p.get('notes', []) + [l for l in lines if l.startswith('*)')]  # AP-Guthaben des Elementaristen
+            if not p['notes']:
+                del p['notes']
+            p['variants'] = [grade_variant(p, parse_profession(grade_lines(lines, i, GRADED[title]), pid, title, page, category), g) for i, g in ((1, 'Kompetent'), (2, 'Meisterlich'))]
         out.append(p)
     out.sort(key=lambda p: p['name'].lower())
     open(os.path.join(OUT, 'professions.json'), 'w').write('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False, separators=(',', ':')) for p in out) + '\n]\n')

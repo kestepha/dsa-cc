@@ -5,7 +5,7 @@ import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { applySpeciesMods, getKnowledgeThemes, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -63,6 +63,16 @@ const createDefaultCharacter = (): Character => ({
   scripts: [],
 });
 
+// Eigenschaften auf die Mindestwerte der Profession anheben, höchstens bis zum Maximum des Erfahrungsgrads
+function withMinProperties(character: Character): Character {
+  const min = getProfessionPackage(character)?.minProperties ?? {};
+  const maxProperty = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)?.maxProperty ?? 0;
+  const base = applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
+  const properties = { ...character.properties };
+  for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], Math.min(min[k] ?? 0, getPropertyMax(maxProperty, base[k])));
+  return { ...character, properties };
+}
+
 // FW eines Zaubers setzen: unter dem Paketwert in `spellCuts`, sonst in `spells`; -1 entfernt, ohne FW gilt wieder das Paket
 function withSpell(character: Character, name: string, fw?: number): Character {
   const { [name]: _, ...spells } = character.spells;
@@ -88,7 +98,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const base = applySpeciesMods(speciesId, propertyChoices);
     const fits = eg && PROPERTY_KEYS.every(k => props[k] <= getPropertyMax(eg.maxProperty, base[k])) && calculatePropertySum(props) <= eg.maxPropertySum;
     const properties = fits ? props : base;
-    return { character: { ...s.character, erfahrungsgradId: id, properties } };
+    return { character: withMinProperties({ ...s.character, erfahrungsgradId: id, properties }) }; // das Paket kann mit dem Erfahrungsgrad wechseln
   }),
 
   setSpecies: (speciesId) => set(s => {
@@ -143,11 +153,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
   // Mindestwerte der Profession werden angehoben (kostet Eigenschafts-AP) und sind danach gesperrt
   setProfession: (professionId) => set(s => {
     if (professionId === s.character.professionId || !canSelectProfession(s.character, professionId).allowed) return s;
-    const character = { ...s.character, professionId, professionVariant: '', professionChoices: {}, spellCuts: {} };
-    const min = getProfessionPackage(character)?.minProperties ?? {};
-    const properties = { ...character.properties };
-    for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], min[k] ?? 0);
-    return { character: { ...character, properties } };
+    return { character: withMinProperties({ ...s.character, professionId, professionVariant: '', professionChoices: {}, spellCuts: {} }) };
   }),
 
   setProfessionVariant: (variantId) => set(s => ({ character: { ...s.character, professionVariant: variantId } })),
@@ -168,8 +174,10 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
 
   addTrait: (id) => set(s => {
     if (!canAddTrait(s.character, id).allowed) return s;
-    const option = TRAIT_BY_ID.get(id)?.options?.[0].label;
-    return { character: { ...s.character, traits: [...s.character.traits, { id, level: 1, ...(option ? { option } : {}) }] } };
+    const t = TRAIT_BY_ID.get(id);
+    const option = t?.options?.[0].label;
+    const spec = t?.ranked && getKnowledgeThemes(s.character, id).find(x => x.ready && !x.taken)?.theme;
+    return { character: { ...s.character, traits: [...s.character.traits, { id, level: 1, ...(option ? { option } : {}), ...(spec ? { spec } : {}) }] } };
   }),
 
   updateTrait: (index, patch) => set(s => ({
@@ -234,10 +242,10 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const profession = PROFESSION_BY_ID.get(character.professionId);
     const variant = profession?.variants?.some(v => v.id === character.professionVariant) ? character.professionVariant! : '';
     return {
-      character: {
+      character: withMinProperties({
         ...character, talents: character.talents ?? {}, combatTechniques: character.combatTechniques ?? {}, spells: character.spells ?? {}, spellCuts: character.spellCuts ?? {}, traits: character.traits ?? [], professionId: profession ? character.professionId : '', professionVariant: variant,
         professionChoices: profession ? character.professionChoices ?? {} : {}, languages: character.languages ?? [], scripts: character.scripts ?? [],
-      },
+      }),
       currentStep: 0,
     };
   }),

@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
@@ -334,23 +334,25 @@ const isNum = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
 function isValidChosenTrait(c: ChosenTrait): boolean {
   const t = typeof c === 'object' && c !== null ? TRAIT_BY_ID.get(c.id) : undefined;
   return !!t && Number.isInteger(c.level) && c.level >= 1 && c.level <= t.maxLevel
-    && (c.option === undefined || !!t.options?.some(o => o.label === c.option))
+    && (c.option === undefined || !t.options || t.options.some(o => o.label === c.option))
     && (c.spec === undefined || typeof c.spec === 'string') && (c.ap === undefined || isNum(c.ap));
 }
 
 // --- Vorteile, Nachteile, Sonderfertigkeiten
 
 // AP eines gewählten Eintrags (für Nachteile der Betrag der Gutschrift)
-export function getTraitCost(chosen: ChosenTrait): number {
+// among: Liste, aus der `chosen` stammt; nur für Einträge nötig, deren Preis mit jeder weiteren Wahl steigt
+export function getTraitCost(chosen: ChosenTrait, among: ChosenTrait[] = []): number {
   const t = TRAIT_BY_ID.get(chosen.id);
   if (!t || chosen.free) return 0;
+  if (t.ranked && t.costs) return t.costs[Math.min(Math.max(0, among.filter(c => c.id === chosen.id).indexOf(chosen)), t.costs.length - 1)];
   if (t.costs) return t.costs.slice(0, chosen.level).reduce((a, b) => a + b, 0);
   if (t.options) return t.options.find(o => o.label === chosen.option)?.cost ?? t.options[0].cost;
   return Math.max(0, chosen.ap ?? 0);
 }
 
 export function getTraitKindAP(traits: ChosenTrait[], kinds: TraitKind[]): number {
-  return traits.filter(c => kinds.includes(TRAIT_BY_ID.get(c.id)?.kind as TraitKind)).reduce((sum, c) => sum + getTraitCost(c), 0);
+  return traits.filter(c => kinds.includes(TRAIT_BY_ID.get(c.id)?.kind as TraitKind)).reduce((sum, c) => sum + getTraitCost(c, traits), 0);
 }
 
 // Woher eine Empfehlung kommt (Kultur/Profession), getrennt nach empfohlen und untypisch/ungeeignet
@@ -384,6 +386,7 @@ export function getUnmetPrerequisites(character: Character, id: string, level: n
     if (c.type === 'trait' && levelOf(c.trait) < c.min) unmet.push(label);
     if (c.type === 'forbid' && levelOf(c.trait) > 0) unmet.push(`kein ${label}`);
   }
+  if (t?.ranked) unmet.push(...getKnowledgeProblems(character, id, character.traits[ignoreIndex]));
   return unmet;
 }
 
@@ -391,9 +394,10 @@ export function getUnmetPrerequisites(character: Character, id: string, level: n
 export function canAddTrait(character: Character, id: string): { allowed: boolean; reason?: string } {
   const t = TRAIT_BY_ID.get(id);
   if (!t) return { allowed: false, reason: 'Unbekannter Eintrag' };
-  const repeatable = t.perUnit || !!t.options || (!t.costs && !t.options);
+  const repeatable = t.perUnit || t.ranked || !!t.options || (!t.costs && !t.options);
   const all = getAllTraits(character);
   if (!repeatable && all.some(c => c.id === id)) return { allowed: false, reason: 'Bereits gewählt' };
+  if (t.ranked && all.filter(c => c.id === id).length >= t.costs!.length) return { allowed: false, reason: `Höchstens ${t.costs!.length}-mal wählbar` };
   const unmet = getUnmetPrerequisites(character, id, 1);
   if (unmet.length) return { allowed: false, reason: `Voraussetzung fehlt: ${unmet.join(', ')}` };
   const cost = getTraitCost({ id, level: 1, option: t.options?.[0].label });
@@ -416,6 +420,20 @@ export interface ProfessionPackage {
   languageAP: { ap: number; scripts: boolean } | null;
 }
 
+// Professionen mit Paketen je Erfahrungsgrad (erfahren/kompetent/meisterlich): das höchste passende, darunter und bei „Erfahren“ das Grundpaket
+export const isGraded = (p: Profession) => !!p.variants?.some(v => v.erfahrungsgradId);
+export function getGradeVariant(character: Character, p: Profession): ProfessionVariant | undefined {
+  const ap = (id?: string) => ERFAHRUNGSGRADE.find(e => e.id === id)?.ap ?? Infinity;
+  return p.variants?.filter(v => ap(v.erfahrungsgradId) <= ap(character.erfahrungsgradId)).pop(); // aufsteigend sortiert
+}
+
+// Paket-SF mit Variante; eine höhere Stufe ersetzt die niedrigere (Finte I -> Finte II)
+export function getPackageTraits(p: Profession, variant?: ProfessionVariant): PackageTrait[] {
+  const added = variant?.addTraits ?? [];
+  return [...(p.packageTraits ?? []).filter(t => !added.some(a => a.id === t.id && a.level > t.level)), ...added]
+    .filter(t => !variant?.removeTraits?.includes(t.id));
+}
+
 // Gewählte Optionen einer Auswahl, auf gültige Optionen und die erlaubte Anzahl begrenzt
 export function getChoice(character: Character, key: string, options: string[], count: number): string[] {
   return (character.professionChoices[key] ?? []).filter(o => options.includes(o)).slice(0, count);
@@ -424,24 +442,24 @@ export function getChoice(character: Character, key: string, options: string[], 
 export function getProfessionPackage(character: Character): ProfessionPackage | null {
   const p = PROFESSION_BY_ID.get(character.professionId);
   if (!p) return null;
-  const variant = p.variants?.find(v => v.id === character.professionVariant);
+  const variant = isGraded(p) ? getGradeVariant(character, p) : p.variants?.find(v => v.id === character.professionVariant);
   const combatTechniques = { ...p.combatTechniques };
-  p.combatChoices?.forEach((c, i) => {
+  (variant?.combatChoices ?? p.combatChoices)?.forEach((c, i) => {
     for (const name of getChoice(character, `kt:${i}`, c.options, c.count)) combatTechniques[name] = Math.max(combatTechniques[name] ?? 0, c.value ?? 0);
   });
   Object.assign(combatTechniques, variant?.combatTechniques);
   const spells = (p.spells ?? []).map(sp => (variant?.spells?.[sp.name] !== undefined ? { ...sp, value: variant.spells[sp.name] } : sp));
+  for (const [name, value] of Object.entries(variant?.spells ?? {})) if (!spells.some(sp => sp.name === name)) spells.push({ name, value });
   p.spellChoices?.forEach((c, i) => {
     const chosen = getChoice(character, `spell:${i}`, c.options.map(o => o.name), c.count);
     spells.push(...c.options.filter(o => chosen.includes(o.name)).map(o => ({ ...o, ...(c.value !== null ? { value: c.value } : {}) })));
   });
-  const removed = new Set(variant?.removeTraits);
   const traits: ChosenTrait[] = [
     ...(p.requiredTraits ?? []).map(t => ({ ...t, source: 'profession' as const })),
-    ...[...(p.packageTraits ?? []), ...(variant?.addTraits ?? [])].filter(t => !removed.has(t.id)).map(t => ({ ...t, source: 'profession' as const, free: true })),
+    ...getPackageTraits(p, variant).map(t => ({ ...t, source: 'profession' as const, free: true })),
   ];
   return {
-    profession: p, variant, apCost: variant?.apCost ?? p.apCost, minProperties: p.minProperties ?? {}, traits,
+    profession: p, variant, apCost: variant?.apCost ?? p.apCost, minProperties: { ...p.minProperties, ...variant?.minProperties }, traits,
     talents: { ...p.talents, ...variant?.talents }, combatTechniques, spells, languageAP: p.languageAP ?? null,
   };
 }
@@ -474,8 +492,7 @@ const isMagicKind = (kind: SpellKind) => isSpell(kind) || kind === 'Zaubertrick'
 // Arten, die Vorteil und Tradition zu lernen erlauben
 export function getSpellKinds(character: Character): SpellKind[] {
   const { magic, karma } = getCalling(character);
-  const traditions = getTraditions(character);
-  const has = (kind: SpellKind) => SPELLS.some(s => s.kind === kind && isOwnSpell(s, traditions));
+  const has = (kind: SpellKind) => SPELLS.some(s => s.kind === kind && isLearnableAction(character, s));
   const rules = getTraditionRules(character);
   const allows = (check: (r: TraditionRule) => boolean) => rules.length === 0 || rules.some(check);
   const kinds: [SpellKind, boolean][] = [
@@ -539,11 +556,31 @@ const SCHOOLS: Record<string, Record<string, string[]>> = {
 };
 
 // shortcut: passt weder Kultur noch Profession zu einer Teiltradition, ist alles erlaubt (außer bei Animisten, die ihre Kultur brauchen); Auswahl anbieten, falls Spieler sie vermissen
-export function isOwnSchool(character: Character, spell: Spell): boolean {
+function isOwnSchool(character: Character, spell: Spell): boolean {
   const needed = spell.kind === 'Magische Handlung' && spell.spread?.match(/(\S+) \((.*)\)/);
   if (!needed) return true;
   const own = Object.entries(SCHOOLS[needed[1]] ?? {}).filter(([, ids]) => ids.includes(character.cultureId) || ids.includes(character.professionId)).map(([name]) => name);
   return own.length ? needed[2].split(', ').some(s => own.includes(s)) : needed[1] !== 'Animisten';
+}
+
+// Animistenkräfte, die auf anderen aufbauen bzw. nur für das Tier des primären Patrons gelten
+const NEEDED_FW = 10;
+export const getPatronAnimal = (entries: SpellEntry[]) => entries.find(e => e.spell?.animal && !e.removed)?.spell?.animal;
+function getPowerProblem(spell: Spell, entries: SpellEntry[]): string | undefined {
+  if (spell.needs && (entries.find(e => e.name === spell.needs)?.value ?? 0) < NEEDED_FW) return `Braucht ${spell.needs} mit FW ${NEEDED_FW}`;
+  const patron = getPatronAnimal(entries);
+  return spell.animal && patron && spell.animal !== patron ? `Nur für das Tier des primären Patrons (${patron})` : undefined;
+}
+
+// SF Bannzeichnungskunde: bis zu 3 Bannzeichen für Druiden, Elfen, Gildenmagier und Hexen
+const MAX_BANNZEICHEN = 3;
+const isBannzeichen = (spell?: Spell) => spell?.kind === 'Magische Handlung' && spell.spread === 'Bannzeichner';
+const hasBannzeichnungskunde = (character: Character) => getAllTraits(character).some(t => t.id === 'magisch:bannzeichnungskunde')
+  && getTraditions(character, 'magisch').some(t => ['Druiden', 'Elfen', 'Gildenmagier', 'Hexen'].includes(t));
+
+// Handlungen und Segnungen, die der Held grundsätzlich lernen darf; andere sind auch nicht als Fremdzauber möglich
+export function isLearnableAction(character: Character, spell: Spell): boolean {
+  return (isOwnSpell(spell, getTraditions(character)) && isOwnSchool(character, spell)) || (isBannzeichen(spell) && hasBannzeichnungskunde(character));
 }
 
 // Hexenflüche: das Professionspaket mancher Hexen enthält ein AP-Budget dafür
@@ -562,6 +599,8 @@ function canPaySpell(character: Character, spell: Spell, cost: number): boolean 
 // Warum die Tradition den Eintrag nicht zulässt; `others` sind die schon gelernten. Bei mehreren Traditionen genügt eine
 function getSpellProblem(character: Character, spell: Spell, others: SpellEntry[]): string | undefined {
   const own = isOwnSpell(spell, getTraditions(character));
+  if (!own && isBannzeichen(spell) && hasBannzeichnungskunde(character))
+    return others.filter(e => isBannzeichen(e.spell) && !e.removed).length < MAX_BANNZEICHEN ? undefined : `Bannzeichnungskunde: höchstens ${MAX_BANNZEICHEN} Bannzeichen`;
   if (spell.kind === 'Segnung' || spell.kind === 'Magische Handlung') return !own ? 'Nur mit passender Tradition' : isOwnSchool(character, spell) ? undefined : `Nur für ${spell.spread}`;
   if (spell.kind === 'Liturgie' || spell.kind === 'Zeremonie') return own ? undefined : 'Nur allgemeine Liturgien und die der eigenen Kirche';
   const known = others.filter(e => isSpell(e.kind) && !e.removed);
@@ -603,8 +642,52 @@ export function isOwnSpell(spell: Spell, traditions: string[]): boolean {
     || traditions.some(t => s.startsWith(t) || s.split('(')[0].trim().endsWith(` ${t}`))); // 'Ysilische Bannzeichner'
 }
 
-export function getSpellMax(character: Character): number {
-  return Math.min(MAX_SPELL_FW, ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)?.maxSkill ?? 0);
+// Höchstwert des Erfahrungsgrads, höchstens 14 ohne passende Merkmals- bzw. Aspektkenntnis
+export function getSpellMax(character: Character, spell?: Spell): number {
+  const max = getTalentMax(character);
+  if (max <= MAX_SPELL_FW || !spell) return Math.min(MAX_SPELL_FW, max);
+  const themes = getSpellThemes(spell, getTraditions(character));
+  return getAllTraits(character).some(t => t.id === getKnowledgeId(spell) && themes.includes(t.spec ?? '')) ? max : MAX_SPELL_FW;
+}
+
+// --- Merkmalskenntnis (Zauber) und Aspektkenntnis (Liturgien): das gewählte Merkmal bzw. der Aspekt steht in `spec`
+const KNOWLEDGE_SPELLS = 3;
+const KNOWLEDGE_FW = 10;
+const KNOWLEDGE_LEAD = 15;
+const MAGIC_KNOWLEDGE = 'magisch:merkmalskenntnis';
+const getKnowledgeId = (spell: Spell) => (isMagicKind(spell.kind) ? MAGIC_KNOWLEDGE : 'karmal:aspektkenntnis');
+export const getThemeLabel = (id: string) => (id === MAGIC_KNOWLEDGE ? 'Merkmal' : 'Aspekt');
+
+// Merkmal eines Zaubers bzw. Aspekte einer Liturgie, nur die der eigenen Kirche: 'Boron (Tod), Praios (Ordnung)' -> Tod
+function getSpellThemes(spell: Spell, traditions: string[]): string[] {
+  if (isMagicKind(spell.kind)) return spell.feature ? [spell.feature] : [];
+  return (spell.spread ?? '').split(',').map(s => s.trim()).filter(s => isOwnSpell({ ...spell, spread: s }, traditions))
+    .map(s => (s.startsWith('Allgemein') ? 'Allgemein' : s.match(/\((.*)\)/)?.[1] ?? s));
+}
+
+// Wählbare Merkmale/Aspekte mit der Zahl der Zauber bzw. Liturgien und Zeremonien auf FW 10
+export function getKnowledgeThemes(character: Character, id: string): { theme: string; count: number; ready: boolean; taken: boolean }[] {
+  const traditions = getTraditions(character);
+  const counted = (kind?: string) => (id === MAGIC_KNOWLEDGE ? isSpell(kind) : kind === 'Liturgie' || kind === 'Zeremonie');
+  const trained = getSpellEntries(character).filter(e => e.spell && counted(e.kind) && (e.value ?? 0) >= KNOWLEDGE_FW).map(e => getSpellThemes(e.spell!, traditions));
+  const all = getAllTraits(character);
+  return [...new Set(SPELLS.filter(s => counted(s.kind)).flatMap(s => getSpellThemes(s, traditions)))].sort((a, b) => a.localeCompare(b, 'de')).map(theme => {
+    const count = trained.filter(t => t.includes(theme)).length;
+    return { theme, count, ready: count >= KNOWLEDGE_SPELLS, taken: all.some(t => t.id === id && t.spec === theme) };
+  });
+}
+
+// Voraussetzungen laut Wiki: Leiteigenschaft 15 und drei Zauber auf 10; ohne `chosen` genügt ein noch freies Merkmal
+function getKnowledgeProblems(character: Character, id: string, chosen?: ChosenTrait): string[] {
+  const leads = getAllTraits(character).filter(t => t.id.startsWith(`${id.split(':')[0]}:tradition-`)).flatMap(t => TRAIT_BY_ID.get(t.id)?.lead ?? []);
+  const problems = leads.some(k => character.properties[k] >= KNOWLEDGE_LEAD) ? [] : [`Leiteigenschaft ${leads.join('/') || 'der Tradition'} ${KNOWLEDGE_LEAD}`];
+  const themes = getKnowledgeThemes(character, id);
+  const label = getThemeLabel(id);
+  const needed = `${KNOWLEDGE_SPELLS} ${id === MAGIC_KNOWLEDGE ? 'Zauber' : 'Liturgien/Zeremonien'}`;
+  if (!chosen) return themes.some(t => t.ready && !t.taken) ? problems : [...problems, `${needed} mit gleichem ${label} auf FW ${KNOWLEDGE_FW}`];
+  const own = themes.find(t => t.theme === chosen.spec);
+  if (!own) return [...problems, `${label} wählen`];
+  return own.ready ? problems : [...problems, `${needed} mit ${label} ${own.theme} auf FW ${KNOWLEDGE_FW} (bisher ${own.count})`];
 }
 
 // Geweihte der Zwölfgötter müssen die Zwölf Segnungen beherrschen (Schritt 6b)
@@ -628,7 +711,6 @@ export interface SpellEntry {
 export function getSpellEntries(character: Character): SpellEntry[] {
   const { magic, karma } = getCalling(character);
   const traditions = getTraditions(character);
-  const max = getSpellMax(character);
   const entries: SpellEntry[] = (getProfessionPackage(character)?.spells ?? []).filter((p, i, all) => all.findIndex(x => x.name === p.name) === i).map(p => {
     const spell = SPELL_BY_NAME.get(p.name);
     const base = p.value ?? 0;
@@ -637,7 +719,7 @@ export function getSpellEntries(character: Character): SpellEntry[] {
     const removed = cut === -1 && !isMandatorySpell(p.name, traditions);
     const value = trick || removed ? null
       : cut >= 0 ? Math.min(base, cut)
-      : Math.max(base, Math.min(character.spells[p.name] ?? base, max));
+      : Math.max(base, Math.min(character.spells[p.name] ?? base, getSpellMax(character, spell)));
     // Ohne Wiki-Eintrag ist der Faktor unbekannt: keine Gutschrift
     const ap = !spell ? 0
       : removed ? -(getSpellLearnCost(spell) + (spell.sf ? stepsCost(spell.sf, 0, base) : 0))
@@ -650,10 +732,12 @@ export function getSpellEntries(character: Character): SpellEntry[] {
     const spell = SPELL_BY_NAME.get(name);
     if (!spell || inPackage.has(name) || !(isMagicKind(spell.kind) ? magic : karma)) continue;
     const trick = isFlat(spell.kind);
-    const value = trick ? null : Math.min(stored, max);
+    const value = trick ? null : Math.min(stored, getSpellMax(character, spell));
     const ap = trick ? 1 : SF_FACTOR[spell.sf ?? 'A'] + stepsCost(spell.sf ?? 'A', 0, value ?? 0);
     entries.push({ name, spell, kind: spell.kind, base: null, value, ap, foreign: !isOwnSpell(spell, traditions), problem: getSpellProblem(character, spell, entries) });
   }
+  // erst jetzt, weil die Reihenfolge des Lernens hier keine Rolle spielt
+  for (const e of entries) if (e.base === null && e.spell) e.problem ??= getPowerProblem(e.spell, entries);
   return entries;
 }
 
@@ -672,7 +756,7 @@ export function canLearnSpell(character: Character, spell: Spell): { allowed: bo
   if (!(isMagicKind(spell.kind) ? magic : karma)) return { allowed: false, reason: `${spell.kind} braucht den Vorteil ${isMagicKind(spell.kind) ? 'Zauberer' : 'Geweihter'}` };
   const entries = getSpellEntries(character);
   if (entries.some(e => e.name === spell.name)) return { allowed: false, reason: 'Bereits gelernt' };
-  const problem = getSpellProblem(character, spell, entries);
+  const problem = getSpellProblem(character, spell, entries) ?? getPowerProblem(spell, entries);
   if (problem) return { allowed: false, reason: problem };
   if (!isFlat(spell.kind)) {
     if (!spell.sf) return { allowed: false, reason: 'Steigerungsfaktor unbekannt' };
@@ -691,8 +775,14 @@ export function getSpellLearnCost(spell: Spell): number {
 export function canRaiseSpell(character: Character, entry: SpellEntry): { allowed: boolean; reason?: string } {
   if (entry.removed) return { allowed: false, reason: 'Entfernt: zuerst mit ↺ zurückholen' };
   if (entry.value === null || !entry.spell?.sf) return { allowed: false, reason: 'Kein Fertigkeitswert' };
-  const max = getSpellMax(character);
-  if (entry.value >= max) return { allowed: false, reason: `Höchstwert ${max} erreicht (Erfahrungsgrad, ohne Merkmalskenntnis höchstens ${MAX_SPELL_FW})` };
+  const max = getSpellMax(character, entry.spell);
+  if (entry.value >= max) {
+    const knowledge = `${TRAIT_BY_ID.get(getKnowledgeId(entry.spell))!.name} (${getSpellThemes(entry.spell, getTraditions(character)).join(' oder ')})`;
+    return { allowed: false, reason: max < getTalentMax(character) ? `Höchstwert ${max} erreicht, darüber nur mit ${knowledge}` : `Höchstwert ${max} des Erfahrungsgrads erreicht` };
+  }
+  // „Der FW in Tierkräfte II kann niemals höher als der von Tierkräfte I sein“; gilt nur zwischen Stufen derselben Kraft
+  const { needs, name } = entry.spell;
+  if (needs && needs.split(' I')[0] === name.split(' I')[0] && entry.value >= (getSpellEntries(character).find(e => e.name === needs)?.value ?? 0)) return { allowed: false, reason: `Nicht höher als ${needs}` };
   if (!canPaySpell(character, entry.spell, getStepCost(entry.spell.sf, entry.value + 1))) return { allowed: false, reason: 'Nicht genügend AP' };
   return { allowed: true };
 }
@@ -705,8 +795,9 @@ export function canSelectProfession(character: Character, id: string): { allowed
   if (p.cultureConstraint?.length && !p.cultureConstraint.includes(character.cultureId)) return { allowed: false, reason: 'Andere Kultur nötig' };
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
   const base = applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
-  const tooHigh = PROPERTY_KEYS.filter(k => eg && (p.minProperties?.[k] ?? 0) > getPropertyMax(eg.maxProperty, base[k]));
-  if (tooHigh.length) return { allowed: false, reason: `Mindestwert über dem Maximum: ${tooHigh.map(k => `${k} ${p.minProperties![k]}`).join(', ')}` };
+  const min = { ...p.minProperties, ...(isGraded(p) && getGradeVariant(character, p)?.minProperties) };
+  const tooHigh = PROPERTY_KEYS.filter(k => eg && (min[k] ?? 0) > getPropertyMax(eg.maxProperty, base[k]));
+  if (tooHigh.length) return { allowed: false, reason: `Mindestwert über dem Maximum: ${tooHigh.map(k => `${k} ${min[k]}`).join(', ')}` };
   return { allowed: true };
 }
 

@@ -105,6 +105,8 @@ export interface Trait {
   costs?: number[]; // AP je Stufe (Stufe I = Index 0)
   options?: { label: string; cost: number }[]; // z. B. A-/B-/C-/D-Fertigkeit
   perUnit?: boolean; // mehrfach wählbar (pro Talent, pro Giftart, …)
+  ranked?: boolean; // Merkmals-/Aspektkenntnis: `costs` gelten für die erste, zweite, dritte Wahl
+  lead?: PropertyKey; // Leiteigenschaft einer Tradition; fehlt, wenn sie keine hat
   checks?: TraitCheck[];
 }
 
@@ -139,6 +141,9 @@ export interface Spell {
   sf?: 'A' | 'B' | 'C' | 'D';
   feature?: string; // Merkmal (Zauber) bzw. Aspekt (Liturgie)
   spread?: string; // Verbreitung: Traditionen bzw. Gottheiten
+  animal?: string; // Animistenkraft je Tierart: ein Eintrag pro Tier
+  asp?: string; // AsP-Kosten, nur bei `animal`
+  needs?: string; // Animistenkraft, die vorher auf FW 10 sein muss
 }
 
 export interface PackageSpell {
@@ -159,9 +164,12 @@ export interface ProfessionVariant {
   id: string;
   name: string;
   apCost: number;
+  erfahrungsgradId?: string; // höheres Paket derselben Profession: gilt automatisch ab diesem Erfahrungsgrad
+  minProperties?: Partial<Record<PropertyKey, number>>;
   talents?: Record<string, number>; // ersetzt den Paketwert
   combatTechniques?: Record<string, number>;
-  spells?: Record<string, number>;
+  combatChoices?: PackageChoice<string>[];
+  spells?: Record<string, number>; // ersetzt den Paketwert oder kommt dazu
   addTraits?: PackageTrait[];
   removeTraits?: string[];
   notes?: string[];

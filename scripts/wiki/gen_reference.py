@@ -23,6 +23,9 @@ ACTION_LISTS = {'animistenkraftauswahl.html': 'Animisten', 'elfenliedauswahl.htm
 ACTION_SF = {'hexenfluchauswahl.html': 'B', 'herrschaftsritualauswahl.html': 'B', 'geodenritualauswahl.html': 'B'}
 # Diese Listen verlinken ihre Einträge als eigene Seiten mit diesem Anfang statt als zauber.html?zauber=Name
 ACTION_PAGES = {'MH_Goblinrituale.html': 'MH_Goblinritual_', 'Z_MH_Bannzeichen.html': 'Z_MH_Bannzeichen_'}
+# Animistenkräfte mit Stufen bzw. je Tierart: Kraft, die vorher auf FW 10 sein muss (Feld 'Voraussetzung'); höhere Stufen brauchen die vorige
+FIRST_NEEDS = {'Mächtiger Patronruf': 'Patronruf', 'Tierverwandlung': 'Tierkräfte III'}
+LEVELS = {'I/II': ['I', 'II'], 'I-III': ['I', 'II', 'III']}
 # Diese Geweihten dürfen alle zwölf Segnungen lernen, auch wo das Wiki nur 'allgemein' nennt (GR_Segen-Regeln.html)
 ALL_BLESSINGS = ['Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja',
                  'Namenloser', 'Angrosch', 'H’Szint', 'Zsahh']
@@ -37,6 +40,27 @@ def query_links(page):
 def action_links(page):
     hrefs = [h for h in nav_links(fetch(page)) if h.startswith(ACTION_PAGES[page])]
     return [(h, page_lines(fetch(h))[0]) for h in dict.fromkeys(hrefs)]
+
+
+def split_levels(s, page):
+    """'Mächtiger Patronruf (Tierart) I/II' -> je Stufe und Tier ein Eintrag; Faktor und AsP je Tier stehen in der Tabelle der Seite."""
+    stem, by_animal, levels = re.match(r'^(.*?)( \(Tierart\))?(?: (I/II|I-III))?$', s['name']).groups()
+    if not by_animal and not levels:
+        return [s]
+    rows = [[clean(c) for c in re.findall(r'<td[^>]*>(.*?)</td>', r, re.S)] for r in re.findall(r'<tr.*?</tr>', page, re.S)]
+    animals = [r for r in rows if len(r) == 3 and r[2] in ('A', 'B', 'C', 'D')] if by_animal else [None]
+    out = []
+    for a in animals:
+        suffix, needs = f' ({a[0]})' if a else '', FIRST_NEEDS.get(stem)
+        for level in LEVELS.get(levels, ['']):
+            e = {**s, 'name': f'{stem} {level}'.strip() + suffix}
+            if a:
+                e.update(animal=a[0], asp=a[1], sf=a[2])
+            if needs:
+                e['needs'] = needs
+            needs = e['name']
+            out.append(e)
+    return out
 
 
 def combat_techniques():
@@ -98,6 +122,9 @@ def spells():
                 school = re.match(r'\[Anhänger der Geoden-Schule:\] (.+)', field(lines, 'Voraussetzungen'))
                 part = school.group(1) if school else part
                 s['spread'] = ACTION_LISTS[page] + (f' ({part})' if part and part != 'Allgemein' else '')
+            if kind == 'Magische Handlung' and len(split := split_levels(s, fetch(href))) > 1:
+                out += split
+                continue
             if kind not in ('Zaubertrick', 'Segnung') and ('sf' not in s or 'probe' not in s):
                 print(f'Zauber/Liturgie unvollständig: {name}', file=sys.stderr)
             if '(Wesenheit)' in name:  # 'A (Spinnen), B (gegen …, Untote …) und C (gegen Dämonen)': je Wesenheit eine eigene Fertigkeit; bei der Schutzrune steht es in der Anmerkung

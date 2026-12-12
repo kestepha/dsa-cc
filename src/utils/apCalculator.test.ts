@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
@@ -274,7 +274,7 @@ describe('Zauber & Liturgien lernen', () => {
     const hero = (professionId: string, cultureId = '', spells = {}): Character => ({ ...store().character, erfahrungsgradId: 'legendär', professionId, cultureId, spells });
     const why = (c: Character, name: string) => canLearnSpell(c, spell(name)).reason;
     const withTradition = (id: string, cultureId = ''): Character => ({ ...hero('', cultureId), traits: [{ id: 'vorteil:zauberer', level: 1 }, { id: `magisch:tradition-${id}`, level: 1 }] });
-    expect(SPELLS.filter(s => s.kind === 'Magische Handlung' && (!s.sf || s.probe?.length !== 3)).map(s => s.name)).toEqual(['Mächtiger Patronruf (Tierart) I/II', 'Tierverwandlung (Tierart)']); // Faktor je nach Tierart
+    expect(SPELLS.filter(s => s.kind === 'Magische Handlung' && (!s.sf || s.probe?.length !== 3)).map(s => s.name)).toEqual([]);
     expect(['Geister', 'Elementare'].map(x => spell(`Schutzrune vor ${x}`).sf)).toEqual(['B', 'C']);
     expect([why(hero('katzenhexe'), 'Hexenschuss'), why(withTradition('darna'), 'Hexenschuss'), why(withTradition('druiden'), 'Wurzel des Blutes'),
       why(withTradition('goblinzauberinnen'), 'Goblin-Hauch'), why(withTradition('bannzeichner'), 'Bannzeichen wider Spinnen'), why(withTradition('brobim-geoden'), 'Gestalt aus Rauch')])
@@ -296,6 +296,77 @@ describe('Zauber & Liturgien lernen', () => {
     // Fluch-Budget der Eulenhexe (12 AP): FW 3 kostet 2 + 3 × 2 = 8, zwei Flüche 16
     const spells = (s: Record<string, number>) => calculateAPBreakdown(hero('eulenhexe', '', s)).spells;
     expect([spells({ Hexenschuss: 3 }), spells({ Hexenschuss: 3, 'Schlaf rauben': 3 })]).toEqual([0, 4]);
+  });
+
+  it('offers Animistenkräfte per animal, bound to one Tierpatron and to their prerequisite', () => {
+    const hero = (spells: Record<string, number>): Character => ({
+      ...store().character, erfahrungsgradId: 'legendär', cultureId: 'gjalsker', spells, traits: [{ id: 'vorteil:zauberer', level: 1 }, { id: 'magisch:tradition-animisten', level: 1 }],
+    });
+    const why = (c: Character, name: string) => canLearnSpell(c, spell(name)).reason;
+    const problem = (c: Character, name: string) => getSpellEntries(c).find(e => e.name === name)?.problem;
+    expect(SPELLS.filter(s => s.animal)).toHaveLength(27 * 3);
+    expect(['Bär', 'Wolf', 'Mammut'].map(a => [spell(`Mächtiger Patronruf I (${a})`).sf, spell(`Mächtiger Patronruf I (${a})`).asp])).toEqual([['C', '12 AsP'], ['B', '8 AsP'], ['D', '16 AsP']]);
+
+    expect(why(hero({ Patronruf: 9 }), 'Mächtiger Patronruf I (Bär)')).toBe('Braucht Patronruf mit FW 10');
+    expect(why(hero({ Patronruf: 10 }), 'Mächtiger Patronruf I (Bär)')).toBeUndefined();
+    expect(why(hero({ 'Tierkräfte II': 10 }), 'Tierverwandlung (Bär)')).toBe('Braucht Tierkräfte III mit FW 10');
+
+    // ein primärer Patron; Reihenfolge im Speicher egal
+    const bear = hero({ 'Mächtiger Patronruf I (Bär)': 10, 'Mächtiger Patronruf II (Bär)': 10, Patronruf: 10 });
+    expect([problem(bear, 'Mächtiger Patronruf I (Bär)'), problem(bear, 'Mächtiger Patronruf II (Bär)')]).toEqual([undefined, undefined]);
+    expect(why(bear, 'Mächtiger Patronruf I (Wolf)')).toBe('Nur für das Tier des primären Patrons (Bär)');
+    expect(problem({ ...bear, spells: { ...bear.spells, Patronruf: 5 } }, 'Mächtiger Patronruf I (Bär)')).toBe('Braucht Patronruf mit FW 10');
+    expect(calculateAPBreakdown(hero({ Patronruf: 10, 'Mächtiger Patronruf I (Bär)': 2 })).spells - calculateAPBreakdown(hero({ Patronruf: 10 })).spells).toBe(3 + 2 * 3); // SF C
+
+    const raise = (c: Character, name: string) => canRaiseSpell(c, getSpellEntries(c).find(e => e.name === name)!).reason;
+    expect(raise(bear, 'Mächtiger Patronruf II (Bär)')).toBe('Nicht höher als Mächtiger Patronruf I (Bär)');
+    expect(raise(bear, 'Mächtiger Patronruf I (Bär)')).toBeUndefined(); // Patronruf ist keine Stufe davon
+  });
+
+  it('lets Druiden, Elfen, Gildenmagier and Hexen learn three Bannzeichen with Bannzeichnungskunde', () => {
+    const hero = (tradition: string, spells: Record<string, number> = {}, kunde = true): Character => ({
+      ...store().character, spells, traits: ['vorteil:zauberer', `magisch:tradition-${tradition}`, ...(kunde ? ['magisch:bannzeichnungskunde'] : [])].map(id => ({ id, level: 1 })),
+    });
+    const why = (c: Character, name = 'Bannzeichen wider Gift') => canLearnSpell(c, spell(name)).reason;
+    expect([why(hero('gildenmagier')), why(hero('gildenmagier', {}, false)), why(hero('schelme'))]).toEqual([undefined, 'Nur mit passender Tradition', 'Nur mit passender Tradition']);
+    const three = { 'Bannzeichen wider Geister': 0, 'Bannzeichen wider Feen': 0, 'Siegel der Seelenruhe': 0 };
+    expect(why(hero('gildenmagier', three))).toBe('Bannzeichnungskunde: höchstens 3 Bannzeichen');
+    expect([why(hero('bannzeichner', three, false)), getSpellCounts(hero('gildenmagier', three)).foreign]).toEqual([undefined, 0]);
+    expect([getSpellKinds(hero('gildenmagier')).includes('Magische Handlung'), getSpellKinds(hero('gildenmagier', {}, false)).includes('Magische Handlung')]).toEqual([true, false]);
+  });
+
+  it('gives the Geisterbeschwörer his rituals per Erfahrungsgrad', () => {
+    const id = 'geisterbeschwoerer-erfahren-kompetent-meisterlich';
+    const values = () => ['Geisterruf', 'Geisterbeschwörung'].map(n => getSpellEntries(store().character).find(e => e.name === n)?.value);
+    const rudel = () => getAllTraits(store().character).filter(t => t.id === 'magisch:rudelbeschwoerung-geister').map(t => t.level);
+    store().setSpecies('mensch');
+    store().setCultura('mittelreicher');
+    store().setProfession(id);
+    expect([values(), rudel()]).toEqual([[10, undefined], []]);
+    const at = (eg: string) => {
+      store().setErfahrungsgrad(eg);
+      return [values(), rudel(), store().character.properties.MU, getProfessionPackage(store().character)?.apCost];
+    };
+    expect(at('kompetent')).toEqual([[12, 8], [1], 13, 480]);
+    expect(at('meisterlich')).toEqual([[12, 12], [2], 16, 680]);
+    expect(at('legendär').slice(0, 2)).toEqual([[12, 12], [2]]); // darüber gilt weiter „Meisterlich“
+    expect([at('unerfahren')[0], at('unerfahren')[3]]).toEqual([[10, undefined], 380]); // darunter „Erfahren“
+    expect(isValidCharacter(store().character)).toBe(true);
+  });
+
+  it('takes the package of the Erfahrungsgrad for Feenritter, Elementarist and Nekromantin', () => {
+    const pkg = (professionId: string, erfahrungsgradId: string) => getProfessionPackage({ ...store().character, professionId, erfahrungsgradId, professionChoices: { 'kt:0': ['Hiebwaffen'] } })!;
+    const levels = (p: ReturnType<typeof pkg>, id: string) => p.traits.filter(t => t.id === id).map(t => t.level);
+    const grades = ['erfahren', 'kompetent', 'meisterlich'];
+    const ritter = grades.map(g => pkg('feenritter', g));
+    expect(ritter.map(p => [p.apCost, p.minProperties.KO, p.minProperties.GE, p.combatTechniques.Schwerter, p.combatTechniques.Hiebwaffen, p.talents.Etikette]))
+      .toEqual([[287, 13, 13, 11, 10, 6], [421, 15, 13, 14, 11, 8], [634, 15, 15, 16, 11, 12]]);
+    expect(ritter.map(p => ['kampf:finte', 'kampf:belastungsgewoehnung', 'kampf:wuchtschlag'].map(id => levels(p, id)))) // jede SF nur einmal
+      .toEqual([[[1], [1], [1]], [[1], [2], [1]], [[2], [2], [2]]]);
+    const spells = (id: string, name: string) => grades.map(g => pkg(id, g).spells.find(s => s.name === name)?.value);
+    expect(spells('elementarist-erfahren-kompetent-meisterlich', 'Dschinnenruf')).toEqual([undefined, 10, 14]);
+    expect(spells('nekromantin-erfahren-kompetent-meisterlich', 'Skelettarius')).toEqual([10, 12, 14]);
+    expect(grades.map(g => pkg('nekromantin-erfahren-kompetent-meisterlich', g)).map(p => [levels(p, 'magisch:rudelerschaffung'), p.talents.Alchimie])).toEqual([[[], 5], [[1], 6], [[2], 11]]);
   });
 
   it('keeps package spells free, raises them above the package value, refunds AP below it and ignores spells the hero cannot cast', () => {
@@ -350,6 +421,59 @@ it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
     AW: 8, INI: 15, GS: 8, WS: 7, SchiP: 3, // 7.5, 14.5, 6.5 round up
   });
   expect(getDerivedValues({ ...c, speciesChoice: { speciesId: '', propertyChoices: {} } }).LE).toBeNull();
+});
+
+describe('Merkmals- und Aspektkenntnis', () => {
+  const props = { MU: 12, KL: 15, IN: 12, CH: 12, FF: 8, GE: 8, KO: 8, KK: 8 };
+  const names = (f: (s: (typeof SPELLS)[number]) => boolean) => SPELLS.filter(f).map(s => s.name);
+  const healing = names(s => s.kind === 'Zauber' && s.feature === 'Heilung');
+  const influence = names(s => s.kind === 'Zauber' && s.feature === 'Einfluss');
+  const mage = (patch: Partial<Character> = {}): Character => ({
+    ...store().character, erfahrungsgradId: 'brillant', properties: props,
+    traits: [{ id: 'vorteil:zauberer', level: 1 }, { id: 'magisch:tradition-gildenmagier', level: 1 }],
+    spells: Object.fromEntries([...healing.slice(0, 3), ...influence.slice(0, 3)].map(n => [n, 19])), ...patch,
+  });
+  const ID = 'magisch:merkmalskenntnis';
+  const value = (c: Character, name: string) => getSpellEntries(c).find(e => e.name === name)!;
+
+  it('keeps 14 as the limit and lifts it only for the chosen Merkmal', () => {
+    const c = mage();
+    expect([value(c, healing[0]).value, value(c, influence[0]).value]).toEqual([14, 14]);
+    expect(canRaiseSpell(c, value(c, healing[0])).reason).toContain('Merkmalskenntnis (Heilung)');
+    const k = mage({ traits: [...c.traits, { id: ID, level: 1, spec: 'Heilung' }] });
+    expect([value(k, healing[0]).value, value(k, influence[0]).value]).toEqual([19, 14]);
+    const erfahren = { ...k, erfahrungsgradId: 'erfahren' }; // die Grenze des Erfahrungsgrads bleibt
+    expect(value(erfahren, healing[0]).value).toBe(10);
+  });
+
+  it('needs the Leiteigenschaft at 15 and three spells at 10', () => {
+    expect(canAddTrait(mage(), ID).allowed).toBe(true);
+    expect(canAddTrait(mage({ properties: { ...props, KL: 14 } }), ID).reason).toContain('Leiteigenschaft KL 15');
+    expect(canAddTrait(mage({ spells: { [healing[0]]: 10, [healing[1]]: 10, [healing[2]]: 9 } }), ID).allowed).toBe(false);
+  });
+
+  it('costs 10, 20 and 40 AP in order and allows three', () => {
+    const base = mage().traits;
+    const known = (...specs: string[]) => mage({ traits: [...base, ...specs.map(spec => ({ id: ID, level: 1, spec }))] });
+    const cost = (c: Character) => calculateAPBreakdown(c).specialAbilities - calculateAPBreakdown(mage()).specialAbilities;
+    expect([known('Heilung'), known('Heilung', 'Einfluss'), known('Heilung', 'Einfluss', 'Objekt')].map(cost)).toEqual([10, 30, 70]);
+    expect(canAddTrait(known('Heilung', 'Einfluss', 'Objekt'), ID).reason).toBe('Höchstens 3-mal wählbar');
+    expect(canAddTrait(known('Heilung', 'Einfluss'), ID).allowed).toBe(false); // kein drittes Merkmal mit drei Zaubern
+    store().loadCharacter(mage());
+    store().addTrait(ID); store().addTrait(ID);
+    expect(store().character.traits.slice(-2).map(t => t.spec)).toEqual(['Einfluss', 'Heilung']);
+  });
+
+  it('uses the aspects of the own church', () => {
+    const c = mage({ spells: {}, traits: [{ id: 'vorteil:geweihter', level: 1 }, { id: 'karmal:tradition-boronkirche', level: 1 }, { id: 'karmal:aspektkenntnis', level: 1, spec: 'Tod' }] });
+    expect(getKnowledgeThemes(c, 'karmal:aspektkenntnis').map(t => t.theme)).toEqual(['Allgemein', 'Tod', 'Traum']);
+    const max = (spread: string) => getSpellMax(c, SPELLS.find(s => s.kind !== 'Segnung' && s.spread === spread)!);
+    expect([max('Boron (Tod)'), max('Boron (Traum)'), max('Allgemein')]).toEqual([19, 14, 14]);
+  });
+
+  it('still loads files that saved the old Aspektkenntnis variants', () => {
+    expect(isValidCharacter({ ...store().character, traits: [{ id: 'karmal:aspektkenntnis', level: 1, option: 'für die zweite' }] })).toBe(true);
+  });
 });
 
 describe('Vorteile, Nachteile, Sonderfertigkeiten', () => {

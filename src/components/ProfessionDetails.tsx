@@ -3,7 +3,7 @@ import { TALENTS } from '../data/talents';
 import { SPECIES } from '../data/species';
 import { CULTURES } from '../data/cultures';
 import type { PackageTrait, Profession, ProfessionVariant } from '../types/character';
-import { getTraitCost } from '../utils/apCalculator';
+import { getPackageTraits, getTraitCost } from '../utils/apCalculator';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const GROUP_SHORT: Record<string, string> = {
@@ -27,20 +27,22 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 // Komplettes Professionspaket laut Wiki; mit `variant` werden die Abweichungen der Variante eingerechnet
 export default function ProfessionDetails({ profession: p, variant }: { profession: Profession; variant?: ProfessionVariant }) {
-  const removed = new Set(variant?.removeTraits);
-  const sf = [...(p.packageTraits ?? []), ...(variant?.addTraits ?? [])].filter(t => !removed.has(t.id));
+  const sf = getPackageTraits(p, variant);
+  const combatChoices = variant?.combatChoices ?? p.combatChoices;
   const talents = { ...p.talents, ...variant?.talents };
   const kt = { ...p.combatTechniques, ...variant?.combatTechniques };
   const required = p.requiredTraits ?? [];
+  const minProperties = { ...p.minProperties, ...variant?.minProperties };
+  const spells = { ...Object.fromEntries((p.spells ?? []).map(s => [s.name, s.value])), ...variant?.spells };
 
   return (
     <dl className="space-y-1.5 text-xs">
-      {(p.minProperties || required.length > 0 || p.speciesConstraint || p.cultureConstraint) ? (
+      {(Object.keys(minProperties).length > 0 || required.length > 0 || p.speciesConstraint || p.cultureConstraint) ? (
         <Row label="Voraussetzungen">
           {[
             ...(p.speciesConstraint ?? []).map(id => `Spezies ${SPECIES.find(s => s.id === id)?.name ?? id}`),
             ...(p.cultureConstraint ?? []).map(id => `Kultur ${CULTURES.find(c => c.id === id)?.name ?? id}`),
-            ...Object.entries(p.minProperties ?? {}).map(([k, v]) => `${k} ${v}`),
+            ...Object.entries(minProperties).map(([k, v]) => `${k} ${v}`),
             ...required.map(t => `${traitLabel(t)} (${TRAIT_BY_ID.get(t.id)?.kind === 'nachteil' ? '−' : ''}${getTraitCost(t)} AP)`),
           ].join(', ')}
           {required.length > 0 && <span className="block text-abyss-300">Werden automatisch eingetragen und zusätzlich verrechnet.</span>}
@@ -57,11 +59,11 @@ export default function ProfessionDetails({ profession: p, variant }: { professi
           ].join(', ')}
         </Row>
       )}
-      {(Object.keys(kt).length > 0 || p.combatChoices) && (
+      {(Object.keys(kt).length > 0 || combatChoices) && (
         <Row label="Kampftechniken">
           {[
             ...Object.entries(kt).map(([n, v]) => `${n} ${v}`),
-            ...(p.combatChoices ?? []).map(c => `${c.count === 1 ? 'eine' : c.count} der folgenden ${c.value ?? ''}: ${c.options.join(', ')}`),
+            ...(combatChoices ?? []).map(c => `${c.count === 1 ? 'eine' : c.count} der folgenden ${c.value ?? ''}: ${c.options.join(', ')}`),
           ].join('; ')}
         </Row>
       )}
@@ -76,7 +78,7 @@ export default function ProfessionDetails({ profession: p, variant }: { professi
       {(p.spells || p.spellChoices) && (
         <Row label="Zauber / Liturgien">
           {[
-            ...(p.spells ?? []).map(s => `${s.name}${(variant?.spells?.[s.name] ?? s.value) !== undefined ? ` ${variant?.spells?.[s.name] ?? s.value}` : ''}`),
+            ...Object.entries(spells).map(([n, v]) => `${n}${v !== undefined ? ` ${v}` : ''}`),
             ...(p.spellChoices ?? []).map(c => `${c.count === 1 ? 'eine' : c.count} Auswahl${c.value !== null ? ` auf ${c.value}` : ''}: ${c.options.map(o => o.name).join(', ')}`),
           ].join('; ')}
         </Row>
