@@ -5,7 +5,7 @@ import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -219,7 +219,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     return { character: withSpell(s.character, name, (entry.value ?? 0) - 1) };
   }),
 
-  removeSpell: (name) => set(s => (isMandatorySpell(name) ? s : { character: withSpell(s.character, name, -1) })),
+  removeSpell: (name) => set(s => (isMandatorySpell(name, getTraditions(s.character)) ? s : { character: withSpell(s.character, name, -1) })),
 
   resetSpell: (name) => set(s => ({ character: withSpell(s.character, name) })),
 

@@ -11,7 +11,17 @@ from wikilib import BASE, DATA, clean, fetch, field, main_html, page_lines
 PROP = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH', 'Fingerfertigkeit': 'FF', 'Gewandtheit': 'GE', 'Gewandheit': 'GE', 'Konstitution': 'KO', 'Körperkraft': 'KK'}
 # Listenseite -> Art; Einträge sind Links der Form zauber.html?zauber=Name
 SPELL_LISTS = {'zauberauswahl.html': 'Zauber', 'ritualauswahl.html': 'Ritual', 'zaubertrickauswahl.html': 'Zaubertrick',
-               'liturgieauswahl.html': 'Liturgie', 'zeremonieauswahl.html': 'Zeremonie'}
+               'liturgieauswahl.html': 'Liturgie', 'zeremonieauswahl.html': 'Zeremonie', 'segenauswahl.html': 'Segnung'}
+# Magische Handlungen: Listenseite -> Tradition, die sie als einzige lernen kann. Hexenflüche, Herrschafts- und
+# Geodenrituale fehlen, weil das Wiki für sie keinen Steigerungsfaktor nennt.
+ACTION_LISTS = {'animistenkraftauswahl.html': 'Animisten', 'elfenliedauswahl.html': 'Elfen', 'verzerrte_elfenliedauswahl.html': 'Nachtalben',
+                'schelmenstreichauswahl.html': 'Schelme', 'zaubermelodieauswahl.html': 'Zauberbarden', 'zauberruneauswahl.html': 'Runenschöpfer',
+                'zaubertanzauswahl.html': 'Zaubertänzer', 'zibiljaritualauswahl.html': 'Zibilja'}
+# Diese Geweihten dürfen alle zwölf Segnungen lernen, auch wo das Wiki nur 'allgemein' nennt (GR_Segen-Regeln.html)
+ALL_BLESSINGS = ['Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja',
+                 'Namenloser', 'Angrosch', 'H’Szint', 'Zsahh']
+# Gravesh steht in den Segen-Regeln auch dort, die Tradition-SF verbietet aber die übrigen sechs
+GRAVESH_BLESSINGS = ['Eidsegen', 'Feuersegen', 'Glückssegen', 'Harmoniesegen', 'Stärkungssegen', 'Weisheitssegen']
 
 
 def query_links(page):
@@ -54,7 +64,7 @@ def languages():
 def spells():
     """Name, Art und Link aus den Listen; Probe, Steigerungsfaktor, Merkmal/Aspekt und Verbreitung von der Seite des Eintrags."""
     out = []
-    for page, kind in SPELL_LISTS.items():
+    for page, kind in [*SPELL_LISTS.items(), *((p, 'Magische Handlung') for p in ACTION_LISTS)]:
         for href, name in query_links(fetch(page)):
             _, lines = page_lines(fetch(href))
             s = {'name': name, 'kind': kind, 'url': BASE + href}
@@ -67,9 +77,21 @@ def spells():
             for key, label in (('feature', 'Merkmal'), ('feature', 'Aspekt'), ('spread', 'Verbreitung')):
                 if field(lines, label) and key not in s:
                     s[key] = field(lines, label)
-            if kind not in ('Zaubertrick',) and ('sf' not in s or 'probe' not in s):
+            if kind == 'Segnung':
+                named = [g.strip() for g in field(lines, 'Anmerkung').split(':')[-1].split(',')]
+                if named[0] != 'allgemein':
+                    print(f'Segnung ohne Verbreitung: {name}', file=sys.stderr)
+                s['spread'] = ', '.join(dict.fromkeys(named[1:] + ALL_BLESSINGS + ['Gravesh'] * (name in GRAVESH_BLESSINGS)))
+            if kind == 'Magische Handlung':
+                part = field(lines, 'Stammestradition') or field(lines, 'Musiktradition')
+                s['spread'] = ACTION_LISTS[page] + (f' ({part})' if part and part != 'Allgemein' else '')
+            if kind not in ('Zaubertrick', 'Segnung') and ('sf' not in s or 'probe' not in s):
                 print(f'Zauber/Liturgie unvollständig: {name}', file=sys.stderr)
             out.append(s)
+    last = {s['name']: s for s in out}
+    for s in out:  # Namen sind Schlüssel: 'Windhose' gibt es als Zauber und als Liturgie
+        if last[s['name']] is not s:
+            s['name'] += f' ({s["kind"]})'
     return out
 
 

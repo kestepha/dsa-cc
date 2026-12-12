@@ -3,14 +3,16 @@ import { useCharacterStore } from '../store/characterStore';
 import { SPELLS } from '../data/reference';
 import type { Spell, SpellKind } from '../types/character';
 import {
-  MAX_SPELL_FW, canLearnSpell, canRaiseSpell, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
+  MAX_SPELL_FW, canLearnSpell, getCalling, canRaiseSpell, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
   getSpellLearnCost, getSpellMax, getSpellsTitle, getStepCost, getTraditions, isMandatorySpell, isOwnSpell,
 } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
 const PAGE = 24;
 // Filter: Merkmal bei Zaubern, Gottheit bzw. Schamanentradition (aus der Verbreitung) bei Liturgien
-const tags = (s: Spell) => (s.feature ?? (s.spread ?? '').split(',').map(x => x.split('(')[0].trim()).join(','))
+// Magische Handlungen und Segnungen anderer Traditionen sind nicht lernbar und werden nicht gezeigt
+const ownOnlyKinds: SpellKind[] = ['Magische Handlung', 'Segnung'];
+const tags = (s: Spell) => s.kind === 'Segnung' ? [] : (s.feature ?? (s.spread ?? '').split(',').map(x => x.split('(')[0].trim()).join(','))
   .split(',').map(f => f.trim()).filter(Boolean);
 
 // Zauberbuch bzw. Vademecum (was der Held kann) und Bibliothek (alles Lernbare, mit Suche und Filtern statt einer langen Liste)
@@ -24,9 +26,11 @@ export default function Spells() {
   const pkg = getProfessionPackage(character);
   const kinds = getSpellKinds(character);
   const title = getSpellsTitle(character);
-  const magic = kinds.includes('Zauber');
-  const book = [magic && 'Zauberbuch', kinds.includes('Liturgie') && 'Vademecum'].filter(Boolean).join(' & ');
+  const { magic, karma } = getCalling(character);
+  const book = [magic && 'Zauberbuch', karma && 'Vademecum'].filter(Boolean).join(' & ');
+  const flat = [kinds.includes('Zaubertrick') && 'Zaubertricks', kinds.includes('Segnung') && 'Segnungen'].filter(Boolean).join(' und ');
   const traditions = getTraditions(character);
+  const missing = [magic && !getTraditions(character, 'magisch').length && 'magische', karma && !getTraditions(character, 'karmal').length && 'karmale'].filter(Boolean).join(' und keine ');
   const entries = getSpellEntries(character);
   const counts = getSpellCounts(character);
   const max = getSpellMax(character);
@@ -38,8 +42,14 @@ export default function Spells() {
   const [limit, setLimit] = useState(PAGE);
   const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(PAGE); };
 
+  const bought = Object.keys(character.spells).length;
+  const reset = () => {
+    if (bought === 0 || window.confirm(`Auf das Paket zurücksetzen? Selbst Gelerntes und gekaufte Punkte (${bought} ${bought === 1 ? 'Eintrag' : 'Einträge'}) gehen verloren.`)) resetSpells();
+  };
+
   const known = new Set(entries.map(e => e.name));
-  const pool = SPELLS.filter(s => kinds.includes(s.kind) && !known.has(s.name) && (!kind || s.kind === kind));
+  const pool = SPELLS.filter(s => kinds.includes(s.kind) && !known.has(s.name) && (!kind || s.kind === kind)
+    && (!ownOnlyKinds.includes(s.kind) || isOwnSpell(s, traditions)));
   const featureOptions = [...new Set(pool.flatMap(tags))].sort((a, b) => a.localeCompare(b, 'de'));
   const q = query.trim().toLowerCase();
   const hits = pool.filter(s => (!feature || tags(s).includes(feature))
@@ -53,14 +63,19 @@ export default function Spells() {
       </h3>
       <p className="text-abyss-200 text-sm mb-4">
         Was zum Paket gehört, ist im AP-Wert der Profession enthalten; senkst oder entfernst du es, bekommst du die AP zurück. Alles Neue kostet zum Aktivieren 1× seinen Steigerungsfaktor
-        und steigt dann nach der Kostentabelle{magic && '; Zaubertricks kosten 1 AP'}. Höchstwert {max} (Erfahrungsgrad, ohne {magic ? 'Merkmalskenntnis' : 'Aspektkenntnis'} höchstens {MAX_SPELL_FW}).
+        und steigt dann nach der Kostentabelle{flat && `; ${flat} kosten 1 AP`}. Höchstwert {max} (Erfahrungsgrad, ohne {magic ? 'Merkmalskenntnis' : 'Aspektkenntnis'} höchstens {MAX_SPELL_FW}).
       </p>
 
       <div className="flex flex-wrap gap-2 mb-4 text-xs">
         <span className={counts.active > counts.maxActive ? 'ap-badge-danger' : 'ap-badge'}>{title} {counts.active} / {counts.maxActive}</span>
-        <span className={counts.foreign > counts.maxForeign ? 'ap-badge-danger' : 'ap-badge'}>Fremdzauber {counts.foreign} / {counts.maxForeign}</span>
-        <span className="ap-badge">{traditions.length ? `Tradition: ${traditions.join(', ')}` : 'Keine Tradition: nur „Allgemein“ gilt als eigen'}</span>
+        {kinds.includes('Zauber') && <span className={counts.foreign > counts.maxForeign ? 'ap-badge-danger' : 'ap-badge'}>Fremdzauber {counts.foreign} / {counts.maxForeign}</span>}
+        {traditions.length > 0 && <span className="ap-badge">Tradition: {traditions.join(', ')}</span>}
       </div>
+      {missing && (
+        <p className="p-3 mb-4 rounded-lg bg-gold-500/10 border border-gold-500/30 text-gold-300 text-sm">
+          Noch keine {missing} Tradition: Wähle eine unter Sonderfertigkeiten. Bis dahin gilt nur „Allgemein“ als eigene Tradition.
+        </p>
+      )}
 
       {pkg?.profession.spellChoices && (
         <div className="space-y-2 mb-4">
@@ -74,7 +89,7 @@ export default function Spells() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h4 className="subsection-title">📖 Mein {book}</h4>
           <button
-            onClick={resetSpells}
+            onClick={reset}
             disabled={Object.keys({ ...character.spells, ...character.spellCuts }).length === 0}
             title="Alles selbst Gelernte vergessen und das Paket auf seine Paketwerte setzen"
             className="fantasy-btn-outline !px-3 !py-1 !text-xs disabled:opacity-30 disabled:cursor-not-allowed"
@@ -89,8 +104,8 @@ export default function Spells() {
             <table className="w-full text-sm text-abyss-100">
               <thead>
                 <tr className="font-cinzel text-xs text-gold-400 text-left border-b border-gold-500/30">
-                  <th className="p-2">Name</th><th className="p-2">Art</th><th className="p-2">Probe</th><th className="p-2 text-center">SF</th>
-                  <th className="p-2 text-center">FW</th><th className="p-2 text-right">AP</th><th className="p-2"><span className="sr-only">Entfernen</span></th>
+                  <th className="px-1 sm:px-2 py-2">Name</th><th className="hidden sm:table-cell p-2">Art</th><th className="hidden sm:table-cell p-2">Probe</th><th className="hidden sm:table-cell p-2 text-center">SF</th>
+                  <th className="px-1 sm:px-2 py-2 text-center">FW</th><th className="hidden sm:table-cell p-2 text-right">AP</th><th className="px-1 sm:px-2 py-2"><span className="sr-only">Entfernen</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -99,24 +114,28 @@ export default function Spells() {
                   const removable = (e.value ?? 0) === 0; // − entfernt den Eintrag
                   const lower = e.base === null || (e.value !== null && !!e.spell?.sf);
                   const changed = e.base !== null && (e.ap !== 0 || e.name in character.spellCuts);
-                  const mandatory = isMandatorySpell(e.name);
+                  const mandatory = isMandatorySpell(e.name, traditions);
                   // Was das Entfernen gegenüber jetzt gutschreibt
                   let refund = e.spell ? getSpellLearnCost(e.spell) : 0;
                   for (let v = 1; e.spell?.sf && v <= (e.value ?? 0); v++) refund += getStepCost(e.spell.sf, v);
                   const refundText = e.spell ? `gibt ${refund} AP` : 'keine Gutschrift: AP im Wiki nicht gefunden';
                   return (
                     <tr key={e.name} className={`border-b border-gold-500/10 ${e.removed ? 'opacity-60' : ''}`}>
-                      <td className="p-2">
+                      <td className="px-1 sm:px-2 py-2">
                         {e.spell ? <a href={e.spell.url} target="_blank" rel="noreferrer" className="text-gold-300 underline decoration-gold-500/30">{e.name}</a> : e.name}
                         {e.base !== null && <span className="ml-1.5 text-[10px] text-abyss-300">Paket</span>}
                         {e.removed && <span className="ml-1.5 text-[10px] text-red-400">entfernt</span>}
                         {e.foreign && !e.removed && <span className="ml-1.5 text-[10px] text-red-400">Fremd</span>}
+                        {e.problem && <span className="block text-[10px] text-red-400">⚠ {e.problem}</span>}
+                        <span className="block sm:hidden text-[10px] text-abyss-300">
+                          {[e.kind, e.spell?.probe?.join('/'), e.spell?.sf && `SF\u00a0${e.spell.sf}`, e.ap !== 0 && `${e.ap}\u00a0AP`].filter(Boolean).join(' · ')}
+                        </span>
                       </td>
-                      <td className="p-2 text-abyss-300">{e.kind ?? '–'}</td>
-                      <td className="p-2 text-abyss-300 whitespace-nowrap">{e.spell?.probe?.join('/') ?? '–'}</td>
-                      <td className="p-2 text-center text-abyss-300">{e.spell?.sf ?? '–'}</td>
-                      <td className="p-2">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="hidden sm:table-cell p-2 text-abyss-300">{e.kind ?? '–'}</td>
+                      <td className="hidden sm:table-cell p-2 text-abyss-300 whitespace-nowrap">{e.spell?.probe?.join('/') ?? '–'}</td>
+                      <td className="hidden sm:table-cell p-2 text-center text-abyss-300">{e.spell?.sf ?? '–'}</td>
+                      <td className="px-1 sm:px-2 py-2">
+                        <div className="flex items-center justify-center gap-1 sm:gap-2">
                           <button
                             onClick={() => changeSpell(e.name, -1)}
                             disabled={!lower}
@@ -138,9 +157,9 @@ export default function Spells() {
                           </button>
                         </div>
                       </td>
-                      <td className="p-2 text-right text-xs text-abyss-300 whitespace-nowrap">{e.ap !== 0 && `${e.ap} AP`}</td>
-                      <td className="p-2 text-center">
-                        <div className="flex justify-end gap-1">
+                      <td className="hidden sm:table-cell p-2 text-right text-xs text-abyss-300 whitespace-nowrap">{e.ap !== 0 && `${e.ap} AP`}</td>
+                      <td className="px-1 sm:px-2 py-2 text-center">
+                        <div className="flex flex-col sm:flex-row items-end sm:justify-end gap-1">
                           {changed && (
                             <button
                               onClick={() => resetSpell(e.name)}
@@ -198,7 +217,7 @@ export default function Spells() {
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <label className="flex items-center gap-2 text-abyss-200">
-              {kinds.some(k => k.startsWith('Z')) && kinds.some(k => k.startsWith('L')) ? 'Merkmal/Gottheit' : kinds[0]?.startsWith('L') ? 'Gottheit' : 'Merkmal'}
+              {magic && karma ? 'Merkmal/Gottheit' : karma ? 'Gottheit' : 'Merkmal'}
               <select
                 value={feature}
                 onChange={e => filter(setFeature)(e.target.value)}
@@ -217,7 +236,7 @@ export default function Spells() {
         </div>
 
         {kinds.length === 0 ? (
-          <p className="text-abyss-300 text-sm italic">Ohne Vorteil Zauberer oder Geweihter gibt es nichts zu lernen.</p>
+          <p className="text-abyss-300 text-sm italic">Diese Tradition lernt keine Zauber und keine Zaubertricks.</p>
         ) : hits.length === 0 ? (
           <p className="text-abyss-300 text-sm italic">Keine Treffer. Lockere die Filter, z. B. „nur eigene Tradition“.</p>
         ) : (

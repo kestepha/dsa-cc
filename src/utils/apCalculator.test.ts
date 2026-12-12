@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, getSpellCounts, getSpellEntries, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
+import { PROFESSIONS } from '../data/professions';
 import { TALENTS } from '../data/talents';
 import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
 import type { Character } from '../types/character';
@@ -218,6 +219,57 @@ describe('Zauber & Liturgien lernen', () => {
     expect(canLearnSpell(store().character, foreign[2]).reason).toBe('Höchstens 2 Fremdzauber beim Erfahrungsgrad');
   });
 
+  it('offers Segnungen and magische Handlungen only to the matching tradition', () => {
+    const hero = (professionId: string): Character => ({ ...store().character, professionId });
+    const count = (id: string, kind: string) => getSpellEntries(hero(id)).filter(e => e.kind === kind).length;
+    expect([count('borongeweihter', 'Segnung'), count('avesgeweihte', 'Segnung'), count('numinorupriester', 'Segnung')]).toEqual([12, 9, 6]);
+    expect(canLearnSpell(hero('avesgeweihte'), spell('Grabsegen')).allowed).toBe(false); // Verbreitung ohne Aves
+    expect(canLearnSpell(hero('zsahh-priesterin'), spell('Grabsegen')).allowed).toBe(true);
+    expect(getSpellKinds(hero('achazschamane'))).not.toContain('Segnung');
+
+    const dance = getSpellEntries(hero('sharisad')).find(e => e.name === 'Tanz der Bilder')!;
+    expect([dance.kind, dance.value, dance.foreign, dance.spell?.sf]).toEqual(['Magische Handlung', 5, false, expect.any(String)]);
+    expect(canLearnSpell(hero('sharisad'), spell('Patronruf')).reason).toBe('Nur mit passender Tradition');
+    const meister = { ...store().character, professionId: '', traits: [{ id: 'vorteil:zauberer', level: 1 }, { id: 'magisch:tradition-meistertalentierte', level: 1 }] };
+    expect([getSpellKinds(meister), getSpellsTitle(meister)]).toEqual([[], 'Zauber & Rituale']);
+    expect(getSpellKinds(hero('belhankaner-magierin'))).not.toContain('Magische Handlung');
+    expect(new Set(SPELLS.map(s => s.name)).size).toBe(SPELLS.length); // Namen sind Schlüssel
+
+    // Segnungen: 1 AP, zählen nicht zur Höchstzahl
+    const c = { ...hero('zsahh-priesterin'), spells: { Grabsegen: 0 } };
+    expect([calculateAPBreakdown(c).spells, getSpellCounts(c).active]).toEqual([1, getSpellCounts(hero('zsahh-priesterin')).active]);
+    expect(calculateAPBreakdown({ ...hero('zsahh-priesterin'), spellCuts: { Tranksegen: -1 } }).spells).toBe(-1);
+  });
+
+  it('applies the learning rules of the traditions', () => {
+    const hero = (professionId: string, spells = {}, spellCuts = {}): Character => ({ ...store().character, erfahrungsgradId: 'legendär', professionId, spells, spellCuts });
+    const why = (c: Character, name: string) => canLearnSpell(c, spell(name)).reason;
+    // Geweihte: nur allgemeine und eigene Liturgien
+    const praios = SPELLS.find(s => s.kind === 'Liturgie' && /^Praios \([^,]*$/.test(s.spread ?? ''))!;
+    expect(why(hero('borongeweihter'), praios.name)).toBe('Nur allgemeine Liturgien und die der eigenen Kirche');
+    expect(getSpellEntries(hero('borongeweihter', { [praios.name]: 2 })).find(e => e.name === praios.name)?.problem).toBeTruthy(); // bleibt, wird markiert
+    // Animisten: 3 Zauber jeder Tradition, Faktor höchstens B und einmal C, keine Rituale
+    const nuan = 'nuan-nivesisches-wolfskind'; // Paket: Adlerauge, Axxeleratus, Firnlauf
+    const cut = { Adlerauge: -1 };
+    expect(getSpellCounts(hero(nuan)).foreign).toBe(0);
+    expect(why(hero(nuan), 'Motoricus')).toBe('Animisten: höchstens 3 Zauber');
+    expect(why(hero(nuan, {}, cut), 'Motoricus')).toBeUndefined();
+    expect(why(hero(nuan, {}, cut), 'Ignisphaero')).toBe('Animisten: höchstens Faktor B, ein Zauber mit C');
+    expect(getSpellKinds(hero(nuan))).toEqual(['Zauber', 'Zaubertrick', 'Magische Handlung']);
+    // Barden und Tänzer: nur Handlungen und Tricks; Schelme Zauber nur mit Imitationszauberei
+    expect(getSpellKinds(hero('sharisad'))).toEqual(['Zaubertrick', 'Magische Handlung']);
+    const schelm = hero('schelmin');
+    expect(why(schelm, 'Motoricus')).toBe('Schelme: nur mit SF Imitationszauberei');
+    const mimic = { ...schelm, traits: [{ id: 'magisch:imitationszauberei', level: 1 }] };
+    expect([why(mimic, 'Motoricus'), why({ ...mimic, spells: { Motoricus: 0 } }, 'Odem Arcanum')]).toEqual([undefined, 'Schelme: höchstens 1 Zauber']);
+    const petro = { ...store().character, professionId: '', traits: [{ id: 'vorteil:zauberer', level: 1 }, { id: 'magisch:tradition-petromantierer', level: 1 }] };
+    const temporal = SPELLS.find(s => s.kind === 'Zauber' && s.feature === 'Temporal' && !s.spread?.includes('Petromantierer'))!;
+    expect(why(petro, temporal.name)).toMatch(/^Petromantierer: kein Merkmal/);
+    // gleichgestellte Traditionen
+    expect(getSpellCounts(hero('qabaloth-der-nachtwinde')).foreign).toBeLessThan(2);
+    expect(why(hero('adoru-magier-dorukha-goetterblut'), 'Schlangenruf (Zauber)')).toBe('Adoru-Magier: keine Zauber fremder Traditionen');
+  });
+
   it('keeps package spells free, raises them above the package value, refunds AP below it and ignores spells the hero cannot cast', () => {
     store().setProfession('borongeweihter');
     const pkg = getSpellEntries(store().character).find(e => e.spell?.sf && e.value !== null)!;
@@ -240,7 +292,7 @@ describe('Zauber & Liturgien lernen', () => {
     store().resetSpell(pkg.name);
     expect([entry(pkg.name)?.value, total()]).toEqual([pkg.value, start]);
 
-    store().removeSpell('Die Zwölf Segnungen'); // Pflicht für Geweihte der Zwölfgötter
+    store().removeSpell('Grabsegen'); // Pflicht für Geweihte der Zwölfgötter
     expect(store().character.spellCuts).toEqual({});
     store().removeSpell(pkg.name);
     store().setProfession('kriegerin'); // anderes Paket: alte Kürzungen gelten nicht weiter
@@ -340,6 +392,21 @@ describe('Profession', () => {
     store().setProfession('borongeweihter');
     const b = calculateAPBreakdown(store().character);
     expect([b.advantages, b.disadvantages, b.specialAbilities]).toEqual([25, 40, 130]);
+  });
+
+  it('matches profession traditions and spells to the wiki entries', () => {
+    const hero = (professionId: string): Character => ({ ...store().character, professionId }); // ohne Spezies-/Kulturprüfung
+    const tradition = (id: string) => getAllTraits(hero(id)).filter(t => t.id.includes(':tradition-')).map(t => [t.id, getTraitCost(t)]);
+    const spells = (id: string) => Object.fromEntries(getSpellEntries(hero(id)).map(e => [e.name, e]));
+    expect(tradition('katzenhexe')).toEqual([['magisch:tradition-hexen', 135]]);
+    expect(Object.values(spells('katzenhexe')).filter(e => e.foreign)).toEqual([]);
+    expect(spells('katzenhexe')['Odem Arcanum']).toMatchObject({ value: 4, kind: 'Zauber' }); // im Paket nur 'Odem'
+    expect(tradition('tairachschamane')).toEqual([['karmal:tradition-tairachschamane', 135]]);
+    expect(tradition('graumagier-kampfseminar-andergast')).toEqual([['magisch:tradition-gildenmagier', 155]]);
+    expect(spells('graumagier-kampfseminar-andergast').Armatrutz.value).toBe(5); // stand hinter der Trickliste
+    expect(getSpellsTitle(hero('zsahh-priesterin'))).toBe('Liturgien & Zeremonien');
+    const lost = PROFESSIONS.flatMap(p => (p.spellChoices ?? []).filter(c => c.options.length === 0).map(() => p.id));
+    expect(lost).toEqual([]);
   });
 
   it('shows spells only for Zauberer or Geweihter', () => {

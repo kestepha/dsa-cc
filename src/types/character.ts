@@ -128,7 +128,7 @@ export interface PackageTrait {
   option?: string;
 }
 
-export type SpellKind = 'Zauber' | 'Ritual' | 'Zaubertrick' | 'Liturgie' | 'Zeremonie';
+export type SpellKind = 'Zauber' | 'Ritual' | 'Zaubertrick' | 'Liturgie' | 'Zeremonie' | 'Segnung' | 'Magische Handlung';
 
 // Eintrag aus spells.json (gen_reference.py)
 export interface Spell {
@@ -144,7 +144,7 @@ export interface Spell {
 export interface PackageSpell {
   name: string;
   value?: number;
-  kind?: string; // Zauber, Ritual, Zaubertrick, Liturgie, Zeremonie
+  kind?: string; // SpellKind; fehlt ohne Eintrag in spells.json
   url?: string;
 }
 

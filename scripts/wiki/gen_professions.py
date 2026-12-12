@@ -19,14 +19,28 @@ COUNT = {'ein': 1, 'eine': 1, 'einen': 1, 'einer': 1, 'zwei': 2, 'drei': 3, 'vie
 SUBGROUPS = {'Pro_K%C3%A4mpfer.html': 'kämpfer', 'Pro_Ordensleute.html': 'ordensleute', 'Pro_Profane.html': 'profane',
              'Pro_Zauberer.html': 'zauberer', 'Pro_Geweihte.html': 'geweihte'}
 TALENT_FIELDS = ['Körper', 'Gesellschaft', 'Natur', 'Wissen', 'Handwerk']
-SPELL_FIELDS = ['Zauber', 'Zauber/Magische Handlungen', 'Zaubersprüche', 'Zaubertänze', 'Animistenkräfte', 'Liturgien', 'Ein Zaubertrick aus folgender Liste']
+SPELL_FIELDS = ['Zauber', 'Zauber/Magische Handlungen', 'Zauber/Rituale', 'Zaubersprüche', 'Zaubertänze', 'Zaubermelodien', 'Zauberrunen', 'Animistenkräfte', 'Liturgien', 'Ein Zaubertrick aus folgender Liste']
+SPELL_LABEL = rf'^({"|".join(map(re.escape, SPELL_FIELDS))})\s*:\s*'
+# Schreibweise auf den Professionsseiten -> Name der Tradition-SF
+TRADITIONS = {'Hexe': 'Hexen', 'Elf': 'Elfen', 'Druide': 'Druiden', 'Schelm': 'Schelme', 'Namenloser': 'Namenloser Kult', 'Tairachkult': 'Tairachschamane'}
+# Kurznamen und Tippfehler auf den Professionsseiten -> Name in spells.json
+SPELL_ALIASES = {
+    'Analys': 'Analys Arkanstruktur', 'Balsam': 'Balsam Salabunde', 'Blitz': 'Blitz dich find', 'Odem': 'Odem Arcanum',
+    'Geistessenz': 'Geisteressenz', 'Grußwort': 'Grußworte', 'Invovatio Minima': 'Invocatio Minima',
+    'Hagelschlag': 'Hagelschlag und Sturmgebrüll', 'Langer Lulatsch Kleiner Dotz': 'Langer Lulatsch, Kleiner Dotz', 'Siegel des Grabs': 'Siegel des Grabes',
+    'Kriesgbemalung': 'Kriegsbemalung', 'Objektofixo': 'Objectofixo', 'Projektimago': 'Projectimago', 'Tabuzone': 'Tabu-Zone', 'Würzen': 'Würze',
+}
 report = []
+unknown = Counter()  # Zaubernamen ohne Eintrag in spells.json
 
 traits = json.load(open(os.path.join(DATA, 'traits.json')))
 ordered = sorted(traits, key=lambda t: '(*)' in t['name'])  # Varianten mit (*) nur als Ausweichtreffer
 talent_names = set(re.findall(r"\{ name: '([^']+)'", open(os.path.join(DATA, 'talents.ts')).read()))
 kt_names = [k['name'] for k in json.load(open(os.path.join(DATA, 'combatTechniques.json')))]
-spells = {s['name'].lower(): s for s in json.load(open(os.path.join(DATA, 'spells.json')))}
+spell_list = json.load(open(os.path.join(DATA, 'spells.json')))
+# Zauberrunen stehen im Paket ohne den Zusatz in Klammern ('Friedensrune' statt 'Friedensrune (Fjöterlundruna)')
+spells = {s['name'].split(' (')[0].lower(): s for s in spell_list if s.get('spread') == 'Runenschöpfer'}
+spells.update({s['name'].lower(): s for s in spell_list})
 species = {n.lower(): i for i, n in re.findall(r"id: '([^']+)',\s*name: '([^']+)'", open(os.path.join(DATA, 'species.ts')).read())}
 cultures = {n.lower(): i for i, n in re.findall(r"id: '([^']+)', name: '([^']+)'", open(os.path.join(DATA, 'cultures.ts')).read())}
 
@@ -40,6 +54,11 @@ def match_trait(text, kinds):
     m = re.search(r'\s(I|II|III|IV|V|VI|VII)(?=\s*(\(|$))', s)
     if m:
         level, s = ROMAN.index(m.group(1)) + 1, (s[:m.start()] + s[m.end():]).strip()
+    m = re.match(r'^Tradition \((.*?)\)', s)
+    if m:  # nie raten: ohne passende Tradition lieber in den Bericht
+        name = f'Tradition ({TRADITIONS.get(m.group(1), m.group(1))})'.lower()
+        t = next((t for t in traits if t['name'].lower() == name and t['kind'] in kinds), None)
+        return {'id': t['id'], 'level': 1} if t else None
     low = s.lower()
     flat = lambda x: re.sub(r'[\s\-]+', '', x.lower())  # 'Seekrieger- Stil' == 'Seekrieger-Stil'
     cand = [t for t in ordered if t['kind'] in kinds]
@@ -92,10 +111,21 @@ def parse_valued(text, known_names, kind_for):
     for seg in split_top(text, ';'):
         m = re.search(CHOICE, seg, re.I)
         if m and ':' in m.group(1):
-            choices.append(parse_choice(m.group(1), known_names if kind_for == 'kt' else None))
+            c = parse_choice(m.group(1), known_names if kind_for == 'kt' else None)
             seg = seg[:m.start()]
+            if kind_for == 'spell':  # Einträge mit Wert hinter der Trickliste gehören fest zum Paket (Komma statt Semikolon im Wiki)
+                valued = [o for o in c['options'] if re.search(r'\d$', o)]
+                c['options'] = [t for o in c['options'] if o not in valued for t in split_tricks(o)]
+                seg = ', '.join([seg] * bool(seg.strip()) + valued)
+            if c['options']:
+                choices.append(c)
+            else:
+                notes.append(m.group(1))
         for item in split_top(seg, ','):
-            mm = re.match(r'^(.+?)\s+(\d+)(?:\s*/\s*\d+)*$', item)  # 'Gardianum 7 / 10 / 10' (je Erfahrungsgrad) -> erster Wert
+            if kind_for == 'spell':
+                item = re.sub(SPELL_LABEL, '', item)  # 'Animistenkräfte: Harte Haut 3' mitten in der Liste
+            # Bei Zaubern fehlt manchmal das Leerzeichen ('Illusionsbann4')
+            mm = re.match(r'^(.*(?:[^\W\d_]|\)))\s*(\d+)(?:\s*/\s*\d+)*$' if kind_for == 'spell' else r'^(.+?)\s+(\d+)(?:\s*/\s*\d+)*$', item)  # 'Gardianum 7 / 10 / 10' (je Erfahrungsgrad) -> erster Wert
             name, val = (mm.group(1).strip(), int(mm.group(2))) if mm else (item.strip(' .'), None)
             if kind_for == 'talent':
                 if name in talent_names and val is not None:
@@ -107,14 +137,66 @@ def parse_valued(text, known_names, kind_for):
                     fixed[name] = val
                 else:
                     notes.append(item)
+            elif ' oder ' in name:  # 'Archofaxius oder Ignifaxius 7'
+                choices.append({'count': 1, 'value': val, 'options': name.split(' oder ')})
             else:
                 fixed[name] = val
     return fixed, choices, notes
 
 
+def find_spell(name):
+    """Eintrag aus spells.json; '(Elfen)' u. Ä. nennt nur die Tradition, in der der Zauber gelernt wurde."""
+    base = re.sub(r'\s*\((Elfen|Hexen|Druiden)\)$', '', name)
+    return spells.get(name.lower()) or spells.get(SPELL_ALIASES.get(base, base).lower())
+
+
+def blessings(name):
+    """'Die Zwölf Segnungen (außer Eidsegen und Grabsegen)' -> Namen der einzelnen Segnungen, sonst None."""
+    m = re.match(r'^(Die Zwölf|Sechs) Segnungen(?: \(außer (.*)\))?$', name)
+    if not m:
+        return None
+    without = re.split(r', | und ', m.group(2) or '')
+    names = [s['name'] for s in spell_list if s['kind'] == 'Segnung' and not any(w and s['name'].endswith(w) for w in without)]
+    # 'Sechs Segnungen' nennt nur der Numinorupriester: die mit seiner Verbreitung
+    return names if m.group(1) == 'Die Zwölf' else [n for n in names if 'Numinoru' in spells[n.lower()]['spread']]
+
+
+def split_tricks(option):
+    """'Lockruf Regenbogenaugen' -> beide Tricks, wenn im Wiki das Komma fehlt."""
+    option = option.split(':')[-1].strip()
+    words = option.split(' ')
+    if not find_spell(option):
+        for i in range(1, len(words)):
+            pair = [' '.join(words[:i]), ' '.join(words[i:])]
+            if all(find_spell(x) for x in pair):
+                return pair
+    return [option]
+
+
+def spell_fields(lines):
+    """Inhalt aller Zauberfelder; Listen gehen im Wiki oft über mehrere Zeilen, auch ein Eintrag je Zeile."""
+    out, i = [], 0
+    while i < len(lines):
+        m = re.match(SPELL_LABEL, lines[i], re.I)
+        if not m:
+            i += 1
+            continue
+        trick = 'zaubertrick' in m.group(1).lower()
+        v = lines[i] if trick else lines[i][m.end():]
+        i += 1
+        multi = not v or v.endswith((':', ','))
+        while multi and i < len(lines) and (re.match(r'^(ein|eine|einen|zwei|drei)\s+Zaubertricks?\b', lines[i], re.I) or not re.match(r'^[A-ZÄÖÜ][^,;:]*:|^Varianten?\b|^Publikation', lines[i])):
+            v += (' ' if not v or v.endswith((':', ',', ';')) else ', ') + lines[i]
+            i += 1
+        out.append(v.strip(' ,'))
+    return out
+
+
 def spell_entry(name, value):
-    s = spells.get(name.lower()) or spells.get(re.sub(r'\s*\(.*\)$', '', name).lower())
-    e = {'name': name}
+    s = find_spell(name)
+    e = {'name': s['name'] if s else name}
+    if not s:
+        unknown[name] += 1
     if value is not None:
         e['value'] = value
     if s:
@@ -216,7 +298,7 @@ def parse_variant(line, base, pid):
             name, val = mm.group(1).strip(), int(mm.group(2))
             if name in talent_names: talents[name] = val
             elif name in kt_names: kts[name] = val
-            elif any(s['name'] == name for s in base.get('spells', [])): spells_[name] = val
+            elif any(s['name'] == (find_spell(name) or {'name': name})['name'] for s in base.get('spells', [])): spells_[(find_spell(name) or {'name': name})['name']] = val
             else: notes.append(seg)
             continue
         mm = re.match(r'^(?:keine?n?|ohne)\s+(.*)$', seg)
@@ -248,7 +330,17 @@ def main():
         ap = re.search(r'(\d+)', field(lines, 'AP-Wert')) or next((m for l in lines for m in [re.match(r'^AP-Wert\s*(\d+)', l)] if m), None)  # Gladiatorin: ohne Doppelpunkt
         p = {'id': pid, 'name': title, 'url': BASE + page, 'category': cat.get(page, 'profane' if info['root'] == 'Pro_Weltlich.html' else SUBGROUPS[info['root']]),
              'apCost': int(ap.group(1)) if ap else 0, 'prerequisites': field(lines, 'Voraussetzungen')}
+        i = next((i for i, l in enumerate(lines) if l.startswith('Voraussetzungen')), len(lines)) + 1
+        while p['prerequisites'] and not p['prerequisites'].endswith((')', '.')) and i < len(lines) and not re.match(r'^[A-ZÄÖÜ][^,;()]*:', lines[i]):
+            p['prerequisites'] += ' ' + lines[i]  # Zeilenumbruch mitten im Feld
+            i += 1
+        p['prerequisites'] = re.sub(r'^(Spezies \w+) (?=Vorteil )', r'\1, ', p['prerequisites'])  # fehlendes Komma
         p.update(parse_prerequisites(p['prerequisites'], pid))
+        for t in p.get('requiredTraits', []):
+            wiki = re.search(r'Tradition \([^)]*\)\s*\((\d+) AP\)', p['prerequisites'])
+            costs = next(x for x in traits if x['id'] == t['id']).get('costs')
+            if ':tradition-' in t['id'] and wiki and costs != [int(wiki.group(1))]:
+                report.append(f'{pid}: Tradition kostet laut Profession {wiki.group(1)} AP, laut SF {costs}')
         sf, sf_notes, lang = parse_sf(field(lines, 'Sonderfertigkeiten'), pid)
         if sf: p['packageTraits'] = sf
         if lang: p['languageAP'] = lang
@@ -262,9 +354,11 @@ def main():
             notes += nt + [f'{f}: Auswahl {c}' for c in ch]
         if talents: p['talents'] = talents
         sp, sp_choices = [], []
-        for f in SPELL_FIELDS:
-            fx, ch, nt = parse_valued(field(lines, f), None, 'spell')
-            sp += [spell_entry(n, v) for n, v in fx.items()]
+        for text in spell_fields(lines):
+            fx, ch, nt = parse_valued(text, None, 'spell')
+            notes += nt
+            fx = {n: v for name, v in fx.items() for n in blessings(name) or [name]}
+            sp += [e for e in (spell_entry(n, v) for n, v in fx.items()) if e['name'] not in {x['name'] for x in sp}]
             sp_choices += [{**c, 'options': [spell_entry(o, None) for o in c['options']]} for c in ch]
         if sp: p['spells'] = sp
         if sp_choices: p['spellChoices'] = sp_choices
@@ -283,6 +377,7 @@ def main():
     out.sort(key=lambda p: p['name'].lower())
     open(os.path.join(OUT, 'professions.json'), 'w').write('[\n' + ',\n'.join(json.dumps(p, ensure_ascii=False, separators=(',', ':')) for p in out) + '\n]\n')
     print('\n'.join(report), file=sys.stderr)
+    print(f'Zauber ohne Wiki-Eintrag: {dict(unknown.most_common())}', file=sys.stderr)
     print(f'{len(out)} Professionen, {sum(len(p.get("variants", [])) for p in out)} Varianten, Kategorien {Counter(p["category"] for p in out)}', file=sys.stderr)
 
 

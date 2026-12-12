@@ -451,37 +451,120 @@ export function getAllTraits(character: Character): ChosenTrait[] {
 }
 
 // --- Zauber & Liturgien (https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-8-steigerungen-vornehmen.html):
-// Aktivierung kostet 1× Faktor, dann Kostentabelle; Zaubertricks 1 AP; Anzahl und Fremdzauber begrenzt der Erfahrungsgrad
+// Aktivierung kostet 1× Faktor, dann Kostentabelle; Zaubertricks und Segnungen 1 AP; Anzahl und Fremdzauber begrenzt der Erfahrungsgrad
 export const MAX_SPELL_FW = 14; // ohne Merkmals-/Aspektkenntnis
 
-// Zauberer lernen Zauber, Rituale, Zaubertricks; Geweihte Liturgien und Zeremonien
-// Der Vorteil zählt: gewählt, aus der Profession oder (Zauberer) automatisch durch die Spezies
-export function getSpellKinds(character: Character): SpellKind[] {
+// Ohne FW, kosten 1 AP und zählen nicht zur Höchstzahl
+const isFlat = (kind?: string) => kind === 'Zaubertrick' || kind === 'Segnung';
+const isSpell = (kind?: string) => kind === 'Zauber' || kind === 'Ritual';
+
+// Vorteil Zauberer bzw. Geweihter: gewählt, aus der Profession oder (Zauberer) automatisch durch die Spezies
+export function getCalling(character: Character): { magic: boolean; karma: boolean } {
   const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
   const traits = getAllTraits(character);
-  const magic = !!species?.automaticAdvantages.includes('Zauberer') || traits.some(t => t.id === 'vorteil:zauberer');
-  const karma = traits.some(t => t.id === 'vorteil:geweihter');
-  return [...(magic ? ['Zauber', 'Ritual', 'Zaubertrick'] as const : []), ...(karma ? ['Liturgie', 'Zeremonie'] as const : [])];
+  return {
+    magic: !!species?.automaticAdvantages.includes('Zauberer') || traits.some(t => t.id === 'vorteil:zauberer'),
+    karma: traits.some(t => t.id === 'vorteil:geweihter'),
+  };
+}
+const isMagicKind = (kind: SpellKind) => isSpell(kind) || kind === 'Zaubertrick' || kind === 'Magische Handlung';
+
+// Zauberer lernen Zauber, Rituale, Zaubertricks; Geweihte Liturgien und Zeremonien; dazu Segnungen bzw. magische Handlungen der Tradition
+// Arten, die Vorteil und Tradition zu lernen erlauben
+export function getSpellKinds(character: Character): SpellKind[] {
+  const { magic, karma } = getCalling(character);
+  const traditions = getTraditions(character);
+  const has = (kind: SpellKind) => SPELLS.some(s => s.kind === kind && isOwnSpell(s, traditions));
+  const rules = getTraditionRules(character);
+  const allows = (check: (r: TraditionRule) => boolean) => rules.length === 0 || rules.some(check);
+  const kinds: [SpellKind, boolean][] = [
+    ['Zauber', magic && allows(r => r.max !== 0)], ['Ritual', magic && allows(r => r.max !== 0 && !r.noRituals)],
+    ['Zaubertrick', magic && allows(r => !r.noTricks)], ['Magische Handlung', magic && has('Magische Handlung')],
+    ['Liturgie', karma], ['Zeremonie', karma], ['Segnung', karma && has('Segnung')],
+  ];
+  return kinds.filter(([, ok]) => ok).map(([kind]) => kind);
+}
+
+// Lernregeln der magischen Traditionen laut den Wiki-Seiten der Tradition-SF; ohne Eintrag gelten nur die Fremdzauber-Grenzen
+interface TraditionRule {
+  name: string;
+  max?: number; // höchstens so viele Zauber und Rituale
+  lowFactor?: 'AB' | 'ABC'; // nur Steigerungsfaktor A/B; 'ABC': dazu ein einziger mit C
+  any?: boolean; // Zauber jeder Tradition gelten als eigene
+  noRituals?: boolean;
+  noTricks?: boolean;
+  ownOnly?: boolean; // keine Fremdzauber
+  also?: string; // Zauber dieser Tradition gelten als eigene
+  banned?: string[]; // verbotene Merkmale, außer die Verbreitung nennt die Tradition
+}
+const FEW: Omit<TraditionRule, 'name'> = { max: 3, lowFactor: 'ABC', any: true, noRituals: true };
+const TRADITION_RULES: Record<string, Omit<TraditionRule, 'name'>> = {
+  'Adoru-Magier': { also: 'Gildenmagier', ownOnly: true }, // dazu Merkmal Elementar, siehe isOwnSpell
+  Animisten: FEW,
+  'Intuitive Zauberer': FEW,
+  Runenschöpfer: FEW,
+  Darna: { max: 3, lowFactor: 'ABC', also: 'Elfen', ownOnly: true },
+  Bannzeichner: { max: 0 },
+  Zauberalchimisten: { max: 0 },
+  Zauberbarden: { max: 0 },
+  Zaubertänzer: { max: 0 },
+  Zibilja: { max: 0 },
+  Meistertalentierte: { max: 0, noTricks: true },
+  Schelme: { max: 0, lowFactor: 'AB', any: true, banned: ['Dämonisch'] }, // max = Stufe der SF Imitationszauberei
+  Borbaradianer: { ownOnly: true },
+  'Brobim-Geoden': { also: 'Geoden' }, // das Wiki nennt die Verbreitung nicht; ihr Paket besteht aus Geodenzaubern
+  'Karfunkel-Elfen': { also: 'Elfen' },
+  Kristallomanten: { banned: ['Dämonisch'] },
+  Petromantierer: { banned: ['Dämonisch', 'Sphären', 'Temporal'] },
+  Qabalyamagier: { also: 'Gildenmagier' },
+  'Tsatuara-Anhängerinnen': { also: 'Hexen' },
+};
+
+function getTraditionRules(character: Character): TraditionRule[] {
+  return getTraditions(character, 'magisch').map(name => ({
+    name, ...TRADITION_RULES[name], ...(name === 'Schelme' && { max: getAllTraits(character).find(t => t.id === 'magisch:imitationszauberei')?.level ?? 0 }),
+  }));
+}
+
+// Warum die Tradition den Eintrag nicht zulässt; `others` sind die schon gelernten. Bei mehreren Traditionen genügt eine
+function getSpellProblem(character: Character, spell: Spell, others: SpellEntry[]): string | undefined {
+  const own = isOwnSpell(spell, getTraditions(character));
+  if (spell.kind === 'Segnung' || spell.kind === 'Magische Handlung') return own ? undefined : 'Nur mit passender Tradition';
+  if (spell.kind === 'Liturgie' || spell.kind === 'Zeremonie') return own ? undefined : 'Nur allgemeine Liturgien und die der eigenen Kirche';
+  const known = others.filter(e => isSpell(e.kind) && !e.removed);
+  const reasons = getTraditionRules(character).map(r => {
+    if (spell.kind === 'Zaubertrick') return r.noTricks ? `${r.name}: keine Zaubertricks` : undefined;
+    if (r.max === 0) return r.name === 'Schelme' ? 'Schelme: nur mit SF Imitationszauberei' : `${r.name}: keine Zauber und Rituale`;
+    if (r.noRituals && spell.kind === 'Ritual') return `${r.name}: keine Rituale`;
+    if (r.ownOnly && !(r.name === 'Borbaradianer' ? (spell.spread ?? '').includes('Borbaradianer') : isOwnSpell(spell, [r.name]))) return `${r.name}: keine Zauber fremder Traditionen`;
+    if (r.banned?.some(f => spell.feature?.includes(f)) && !spell.spread?.includes(r.name)) return `${r.name}: kein Merkmal ${r.banned.join(', ')}`;
+    if (r.lowFactor && (spell.sf === 'D' || (spell.sf === 'C' && (r.lowFactor === 'AB' || known.some(e => e.spell?.sf === 'C')))))
+      return `${r.name}: höchstens Faktor B${r.lowFactor === 'ABC' ? ', ein Zauber mit C' : ''}`;
+    if (r.max !== undefined && known.length >= r.max) return `${r.name}: höchstens ${r.max} Zauber`;
+    return undefined;
+  });
+  return reasons.every(Boolean) ? reasons[0] : undefined;
 }
 
 // Name des Schritts; leer, wenn der Held weder Zauberer noch Geweihter ist (dann entfällt der Schritt)
 export function getSpellsTitle(character: Character): string {
-  const kinds = getSpellKinds(character);
-  const magic = kinds.includes('Zauber');
-  const karma = kinds.includes('Liturgie');
+  const { magic, karma } = getCalling(character);
   if (magic && karma) return 'Magie & Götterwirken';
   return magic ? 'Zauber & Rituale' : karma ? 'Liturgien & Zeremonien' : '';
 }
 
 // 'Tradition (Gildenmagier)' -> 'Gildenmagier', 'Tradition (Korkirche)' -> 'Kor'
-export function getTraditions(character: Character): string[] {
-  return getAllTraits(character).filter(t => /^(magisch|karmal):tradition-/.test(t.id))
+export function getTraditions(character: Character, kind?: 'magisch' | 'karmal'): string[] {
+  return getAllTraits(character).filter(t => /^(magisch|karmal):tradition-/.test(t.id) && (!kind || t.id.startsWith(kind)))
     .map(t => (TRAIT_BY_ID.get(t.id)?.name.match(/\((.*)\)/)?.[1] ?? '').replace(/kirche$|-?[Kk]ult$/, '').trim()).filter(Boolean);
 }
 
 // Eigene Tradition: die Verbreitung nennt 'Allgemein' oder eine Tradition/Gottheit des Helden; sonst Fremdzauber
-// shortcut: einfacher Textvergleich der Verbreitung; Sonderfälle (Elfen ohne Tradition-SF, Halbgötter) prüfen, falls Spieler sie melden
 export function isOwnSpell(spell: Spell, traditions: string[]): boolean {
+  if (isSpell(spell.kind)) {
+    if (traditions.some(t => TRADITION_RULES[t]?.any) || (traditions.includes('Adoru-Magier') && spell.feature?.includes('Elementar'))) return true;
+    traditions = traditions.flatMap(t => [t, TRADITION_RULES[t]?.also ?? []].flat());
+  }
   return (spell.spread ?? '').split(/[,;]/).map(s => s.trim()).some(s => s === 'Allgemein'
     || (s === 'Allgemein-Schamanenritus' && traditions.some(t => /schamane/i.test(t)))
     || traditions.some(t => s.startsWith(t) || s.split('(')[0].trim().endsWith(` ${t}`))); // 'Ysilische Bannzeichner'
@@ -492,7 +575,9 @@ export function getSpellMax(character: Character): number {
 }
 
 // Geweihte der Zwölfgötter müssen die Zwölf Segnungen beherrschen (Schritt 6b)
-export const isMandatorySpell = (name: string) => name.startsWith('Die Zwölf Segnungen');
+const TWELVE_GODS = ['Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja'];
+export const isMandatorySpell = (name: string, traditions: string[]) =>
+  SPELL_BY_NAME.get(name)?.kind === 'Segnung' && traditions.some(t => TWELVE_GODS.includes(t));
 
 export interface SpellEntry {
   name: string;
@@ -502,20 +587,21 @@ export interface SpellEntry {
   value: number | null; // null bei Zaubertricks/Segnungen
   ap: number; // negativ: Gutschrift für gesenkte oder entfernte Paketzauber
   foreign: boolean;
+  problem?: string; // selbst gelernt, aber von der Tradition nicht erlaubt
   removed?: boolean; // aus dem Paket entfernt, lässt sich zurückholen
 }
 
 // Paketzauber (frei) mit Zukauf darüber oder Gutschrift darunter (Schritt 6b: Professionen modifizieren), dann selbst gelernte; nur Arten, die der Held wirken kann
 export function getSpellEntries(character: Character): SpellEntry[] {
-  const kinds = getSpellKinds(character);
+  const { magic, karma } = getCalling(character);
   const traditions = getTraditions(character);
   const max = getSpellMax(character);
   const entries: SpellEntry[] = (getProfessionPackage(character)?.spells ?? []).filter((p, i, all) => all.findIndex(x => x.name === p.name) === i).map(p => {
     const spell = SPELL_BY_NAME.get(p.name);
     const base = p.value ?? 0;
-    const trick = (spell?.kind ?? p.kind) === 'Zaubertrick' || p.value === undefined;
+    const trick = isFlat(spell?.kind ?? p.kind) || p.value === undefined;
     const cut = character.spellCuts[p.name];
-    const removed = cut === -1 && !isMandatorySpell(p.name);
+    const removed = cut === -1 && !isMandatorySpell(p.name, traditions);
     const value = trick || removed ? null
       : cut >= 0 ? Math.min(base, cut)
       : Math.max(base, Math.min(character.spells[p.name] ?? base, max));
@@ -529,18 +615,18 @@ export function getSpellEntries(character: Character): SpellEntry[] {
   const inPackage = new Set(entries.map(e => e.name));
   for (const [name, stored] of Object.entries(character.spells)) {
     const spell = SPELL_BY_NAME.get(name);
-    if (!spell || inPackage.has(name) || !kinds.includes(spell.kind)) continue;
-    const trick = spell.kind === 'Zaubertrick';
+    if (!spell || inPackage.has(name) || !(isMagicKind(spell.kind) ? magic : karma)) continue;
+    const trick = isFlat(spell.kind);
     const value = trick ? null : Math.min(stored, max);
     const ap = trick ? 1 : SF_FACTOR[spell.sf ?? 'A'] + stepsCost(spell.sf ?? 'A', 0, value ?? 0);
-    entries.push({ name, spell, kind: spell.kind, base: null, value, ap, foreign: !isOwnSpell(spell, traditions) });
+    entries.push({ name, spell, kind: spell.kind, base: null, value, ap, foreign: !isOwnSpell(spell, traditions), problem: getSpellProblem(character, spell, entries) });
   }
   return entries;
 }
 
 const counts = (entries: SpellEntry[]) => {
-  const active = entries.filter(e => e.kind !== 'Zaubertrick' && e.value !== null);
-  return { active: active.length, foreign: active.filter(e => e.foreign).length };
+  const active = entries.filter(e => !isFlat(e.kind) && e.value !== null);
+  return { active: active.length, foreign: active.filter(e => e.foreign && isSpell(e.kind)).length };
 };
 
 export function getSpellCounts(character: Character): { active: number; foreign: number; maxActive: number; maxForeign: number } {
@@ -549,9 +635,13 @@ export function getSpellCounts(character: Character): { active: number; foreign:
 }
 
 export function canLearnSpell(character: Character, spell: Spell): { allowed: boolean; reason?: string } {
-  if (!getSpellKinds(character).includes(spell.kind)) return { allowed: false, reason: `${spell.kind} braucht ${spell.kind.startsWith('Z') ? 'den Vorteil Zauberer' : 'den Vorteil Geweihter'}` };
-  if (getSpellEntries(character).some(e => e.name === spell.name)) return { allowed: false, reason: 'Bereits gelernt' };
-  if (spell.kind !== 'Zaubertrick') {
+  const { magic, karma } = getCalling(character);
+  if (!(isMagicKind(spell.kind) ? magic : karma)) return { allowed: false, reason: `${spell.kind} braucht den Vorteil ${isMagicKind(spell.kind) ? 'Zauberer' : 'Geweihter'}` };
+  const entries = getSpellEntries(character);
+  if (entries.some(e => e.name === spell.name)) return { allowed: false, reason: 'Bereits gelernt' };
+  const problem = getSpellProblem(character, spell, entries);
+  if (problem) return { allowed: false, reason: problem };
+  if (!isFlat(spell.kind)) {
     if (!spell.sf) return { allowed: false, reason: 'Steigerungsfaktor unbekannt' };
     const c = getSpellCounts(character);
     if (c.active >= c.maxActive) return { allowed: false, reason: `Höchstens ${c.maxActive} Zauber/Liturgien beim Erfahrungsgrad` };
@@ -562,7 +652,7 @@ export function canLearnSpell(character: Character, spell: Spell): { allowed: bo
 }
 
 export function getSpellLearnCost(spell: Spell): number {
-  return spell.kind === 'Zaubertrick' ? 1 : SF_FACTOR[spell.sf ?? 'A'];
+  return isFlat(spell.kind) ? 1 : SF_FACTOR[spell.sf ?? 'A'];
 }
 
 export function canRaiseSpell(character: Character, entry: SpellEntry): { allowed: boolean; reason?: string } {
