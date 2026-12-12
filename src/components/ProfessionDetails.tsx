@@ -48,10 +48,11 @@ export default function ProfessionDetails({ profession: p, variant }: { professi
       ) : (
         <Row label="Voraussetzungen">{p.prerequisites || 'keine'}</Row>
       )}
-      {(sf.length > 0 || p.languageAP) && (
+      {(sf.length > 0 || p.languageAP || p.curseAP) && (
         <Row label="Sonderfertigkeiten">
           {[
             ...(p.languageAP ? [`${p.languageAP.scripts ? 'Sprachen und Schriften' : 'Sprachen'} für insgesamt ${p.languageAP.ap} AP`] : []),
+            ...(p.curseAP ? [`Flüche für insgesamt ${p.curseAP} AP`] : []),
             ...sf.map(traitLabel),
           ].join(', ')}
         </Row>

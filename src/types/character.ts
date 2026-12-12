@@ -181,6 +181,7 @@ export interface Profession {
   cultureConstraint?: string[];
   packageTraits?: PackageTrait[]; // im AP-Wert enthalten
   languageAP?: { ap: number; scripts: boolean }; // „Sprachen (und Schriften) für insgesamt N AP“
+  curseAP?: number; // „Flüche für insgesamt N AP“
   combatTechniques?: Record<string, number>;
   combatChoices?: PackageChoice<string>[];
   talents?: Record<string, number>;

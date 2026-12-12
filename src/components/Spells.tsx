@@ -3,8 +3,8 @@ import { useCharacterStore } from '../store/characterStore';
 import { SPELLS } from '../data/reference';
 import type { Spell, SpellKind } from '../types/character';
 import {
-  MAX_SPELL_FW, canLearnSpell, getCalling, canRaiseSpell, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
-  getSpellLearnCost, getSpellMax, getSpellsTitle, getStepCost, getTraditions, isMandatorySpell, isOwnSpell,
+  MAX_SPELL_FW, canLearnSpell, getCalling, canRaiseSpell, getCurseAP, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
+  getSpellLearnCost, getSpellMax, getSpellsTitle, getStepCost, getTraditions, isMandatorySpell, isOwnSchool, isOwnSpell,
 } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
@@ -33,6 +33,7 @@ export default function Spells() {
   const missing = [magic && !getTraditions(character, 'magisch').length && 'magische', karma && !getTraditions(character, 'karmal').length && 'karmale'].filter(Boolean).join(' und keine ');
   const entries = getSpellEntries(character);
   const counts = getSpellCounts(character);
+  const curses = getCurseAP(character);
   const max = getSpellMax(character);
 
   const [query, setQuery] = useState('');
@@ -49,7 +50,7 @@ export default function Spells() {
 
   const known = new Set(entries.map(e => e.name));
   const pool = SPELLS.filter(s => kinds.includes(s.kind) && !known.has(s.name) && (!kind || s.kind === kind)
-    && (!ownOnlyKinds.includes(s.kind) || isOwnSpell(s, traditions)));
+    && (!ownOnlyKinds.includes(s.kind) || (isOwnSpell(s, traditions) && isOwnSchool(character, s))));
   const featureOptions = [...new Set(pool.flatMap(tags))].sort((a, b) => a.localeCompare(b, 'de'));
   const q = query.trim().toLowerCase();
   const hits = pool.filter(s => (!feature || tags(s).includes(feature))
@@ -69,6 +70,7 @@ export default function Spells() {
       <div className="flex flex-wrap gap-2 mb-4 text-xs">
         <span className={counts.active > counts.maxActive ? 'ap-badge-danger' : 'ap-badge'}>{title} {counts.active} / {counts.maxActive}</span>
         {kinds.includes('Zauber') && <span className={counts.foreign > counts.maxForeign ? 'ap-badge-danger' : 'ap-badge'}>Fremdzauber {counts.foreign} / {counts.maxForeign}</span>}
+        {curses.budget > 0 && <span className="ap-badge" title="So viele AP für Hexenflüche sind im Professionspaket enthalten">Flüche aus dem Paket {Math.min(curses.spent, curses.budget)} / {curses.budget} AP</span>}
         {traditions.length > 0 && <span className="ap-badge">Tradition: {traditions.join(', ')}</span>}
       </div>
       {missing && (

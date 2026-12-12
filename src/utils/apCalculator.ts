@@ -147,7 +147,8 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const specialAbilities = getTraitKindAP(traits, ['allgemein', 'kampf', 'magisch', 'karmal']);
   const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0);
   const combatTechniques = COMBAT_TECHNIQUES.reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0);
-  const spells = getSpellEntries(character).reduce((sum, e) => sum + e.ap, 0);
+  const curses = getCurseAP(character);
+  const spells = getSpellEntries(character).reduce((sum, e) => sum + e.ap, 0) - Math.min(curses.budget, curses.spent);
   const languages = getLanguageAP(character).charged;
   const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + combatTechniques + spells + languages;
   const maxAP = eg?.ap ?? 1100;
@@ -526,10 +527,42 @@ function getTraditionRules(character: Character): TraditionRule[] {
   }));
 }
 
+// Teiltraditionen, deren Handlungen nur ihre Angehörigen lernen: Tradition -> Stamm, Musiktradition bzw. Geodenschule -> Kultur oder Profession
+const SCHOOLS: Record<string, Record<string, string[]>> = {
+  Animisten: {
+    Ferkinas: ['ferkinas'], Fjarninger: ['fjarninger'], Gjalsker: ['gjalsker'], Nivesen: ['nivesen', 'nuanaae_lie'], Orks: ['orkland', 'svellttaler'],
+    Tahaya: ['waldmenschen', 'utulus'], Trollzacker: ['trollzacker'],
+  },
+  Zauberbarden: { Ceoladir: ['mittelreicher'], Derwisch: ['novadis'], Sangara: ['thorwaler'], Satuduraki: ['zyklopaeer'] },
+  Zaubertänzer: { Hazaqi: ['zahori'], Majuna: ['aranier'], Rahkisa: ['novadis'], Sharisad: ['mhanadistani'] },
+  Geoden: { 'Herren der Erde': ['herr-der-erde-luftherr'], 'Diener der Erdmutter': ['diener-der-erdmutter'] },
+};
+
+// shortcut: passt weder Kultur noch Profession zu einer Teiltradition, ist alles erlaubt (außer bei Animisten, die ihre Kultur brauchen); Auswahl anbieten, falls Spieler sie vermissen
+export function isOwnSchool(character: Character, spell: Spell): boolean {
+  const needed = spell.kind === 'Magische Handlung' && spell.spread?.match(/(\S+) \((.*)\)/);
+  if (!needed) return true;
+  const own = Object.entries(SCHOOLS[needed[1]] ?? {}).filter(([, ids]) => ids.includes(character.cultureId) || ids.includes(character.professionId)).map(([name]) => name);
+  return own.length ? needed[2].split(', ').some(s => own.includes(s)) : needed[1] !== 'Animisten';
+}
+
+// Hexenflüche: das Professionspaket mancher Hexen enthält ein AP-Budget dafür
+const isCurse = (spell?: Spell) => spell?.kind === 'Magische Handlung' && !!spell.spread?.startsWith('Hexen');
+export function getCurseAP(character: Character): { budget: number; spent: number } {
+  return {
+    budget: getProfessionPackage(character)?.profession.curseAP ?? 0,
+    spent: getSpellEntries(character).filter(e => isCurse(e.spell)).reduce((sum, e) => sum + e.ap, 0),
+  };
+}
+function canPaySpell(character: Character, spell: Spell, cost: number): boolean {
+  const { budget, spent } = getCurseAP(character);
+  return calculateAPBreakdown(character).remaining + (isCurse(spell) ? Math.max(0, budget - spent) : 0) >= cost;
+}
+
 // Warum die Tradition den Eintrag nicht zulässt; `others` sind die schon gelernten. Bei mehreren Traditionen genügt eine
 function getSpellProblem(character: Character, spell: Spell, others: SpellEntry[]): string | undefined {
   const own = isOwnSpell(spell, getTraditions(character));
-  if (spell.kind === 'Segnung' || spell.kind === 'Magische Handlung') return own ? undefined : 'Nur mit passender Tradition';
+  if (spell.kind === 'Segnung' || spell.kind === 'Magische Handlung') return !own ? 'Nur mit passender Tradition' : isOwnSchool(character, spell) ? undefined : `Nur für ${spell.spread}`;
   if (spell.kind === 'Liturgie' || spell.kind === 'Zeremonie') return own ? undefined : 'Nur allgemeine Liturgien und die der eigenen Kirche';
   const known = others.filter(e => isSpell(e.kind) && !e.removed);
   const reasons = getTraditionRules(character).map(r => {
@@ -647,7 +680,7 @@ export function canLearnSpell(character: Character, spell: Spell): { allowed: bo
     if (c.active >= c.maxActive) return { allowed: false, reason: `Höchstens ${c.maxActive} Zauber/Liturgien beim Erfahrungsgrad` };
     if (!isOwnSpell(spell, getTraditions(character)) && c.foreign >= c.maxForeign) return { allowed: false, reason: `Höchstens ${c.maxForeign} Fremdzauber beim Erfahrungsgrad` };
   }
-  if (calculateAPBreakdown(character).remaining < getSpellLearnCost(spell)) return { allowed: false, reason: 'Nicht genügend AP' };
+  if (!canPaySpell(character, spell, getSpellLearnCost(spell))) return { allowed: false, reason: 'Nicht genügend AP' };
   return { allowed: true };
 }
 
@@ -660,7 +693,7 @@ export function canRaiseSpell(character: Character, entry: SpellEntry): { allowe
   if (entry.value === null || !entry.spell?.sf) return { allowed: false, reason: 'Kein Fertigkeitswert' };
   const max = getSpellMax(character);
   if (entry.value >= max) return { allowed: false, reason: `Höchstwert ${max} erreicht (Erfahrungsgrad, ohne Merkmalskenntnis höchstens ${MAX_SPELL_FW})` };
-  if (calculateAPBreakdown(character).remaining < getStepCost(entry.spell.sf, entry.value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  if (!canPaySpell(character, entry.spell, getStepCost(entry.spell.sf, entry.value + 1))) return { allowed: false, reason: 'Nicht genügend AP' };
   return { allowed: true };
 }
 

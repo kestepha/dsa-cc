@@ -5,6 +5,7 @@
 Schreibt combatTechniques.json, languages.json und spells.json (ohne Zielordner nach src/data/).
 """
 import json, os, re, sys
+from crawl import nav_links
 from wikilib import BASE, DATA, clean, fetch, field, main_html, page_lines
 
 # 'Gewandheit': Tippfehler im Wiki (Dolche, Fächer, Fechtwaffen, Raufen)
@@ -12,11 +13,16 @@ PROP = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH', 'Fin
 # Listenseite -> Art; Einträge sind Links der Form zauber.html?zauber=Name
 SPELL_LISTS = {'zauberauswahl.html': 'Zauber', 'ritualauswahl.html': 'Ritual', 'zaubertrickauswahl.html': 'Zaubertrick',
                'liturgieauswahl.html': 'Liturgie', 'zeremonieauswahl.html': 'Zeremonie', 'segenauswahl.html': 'Segnung'}
-# Magische Handlungen: Listenseite -> Tradition, die sie als einzige lernen kann. Hexenflüche, Herrschafts- und
-# Geodenrituale fehlen, weil das Wiki für sie keinen Steigerungsfaktor nennt.
+# Magische Handlungen: Listenseite -> Traditionen, die sie als einzige lernen können
 ACTION_LISTS = {'animistenkraftauswahl.html': 'Animisten', 'elfenliedauswahl.html': 'Elfen', 'verzerrte_elfenliedauswahl.html': 'Nachtalben',
                 'schelmenstreichauswahl.html': 'Schelme', 'zaubermelodieauswahl.html': 'Zauberbarden', 'zauberruneauswahl.html': 'Runenschöpfer',
-                'zaubertanzauswahl.html': 'Zaubertänzer', 'zibiljaritualauswahl.html': 'Zibilja'}
+                'zaubertanzauswahl.html': 'Zaubertänzer', 'zibiljaritualauswahl.html': 'Zibilja',
+                'hexenfluchauswahl.html': 'Hexen, Darna', 'herrschaftsritualauswahl.html': 'Druiden', 'geodenritualauswahl.html': 'Brobim-Geoden, Geoden',
+                'MH_Goblinrituale.html': 'Goblinzauberinnen', 'Z_MH_Bannzeichen.html': 'Bannzeichner'}
+# Der Steigerungsfaktor steht für alle Einträge gemeinsam auf der Listenseite, nicht beim Eintrag
+ACTION_SF = {'hexenfluchauswahl.html': 'B', 'herrschaftsritualauswahl.html': 'B', 'geodenritualauswahl.html': 'B'}
+# Diese Listen verlinken ihre Einträge als eigene Seiten mit diesem Anfang statt als zauber.html?zauber=Name
+ACTION_PAGES = {'MH_Goblinrituale.html': 'MH_Goblinritual_', 'Z_MH_Bannzeichen.html': 'Z_MH_Bannzeichen_'}
 # Diese Geweihten dürfen alle zwölf Segnungen lernen, auch wo das Wiki nur 'allgemein' nennt (GR_Segen-Regeln.html)
 ALL_BLESSINGS = ['Praios', 'Rondra', 'Efferd', 'Travia', 'Boron', 'Hesinde', 'Firun', 'Tsa', 'Phex', 'Peraine', 'Ingerimm', 'Rahja',
                  'Namenloser', 'Angrosch', 'H’Szint', 'Zsahh']
@@ -26,6 +32,11 @@ GRAVESH_BLESSINGS = ['Eidsegen', 'Feuersegen', 'Glückssegen', 'Harmoniesegen', 
 
 def query_links(page):
     return [(h, clean(t)) for h, t in re.findall(r"<a href='([^'#]+\?[^'#]+)'>([^<]*)", page)]
+
+
+def action_links(page):
+    hrefs = [h for h in nav_links(fetch(page)) if h.startswith(ACTION_PAGES[page])]
+    return [(h, page_lines(fetch(h))[0]) for h in dict.fromkeys(hrefs)]
 
 
 def combat_techniques():
@@ -65,13 +76,13 @@ def spells():
     """Name, Art und Link aus den Listen; Probe, Steigerungsfaktor, Merkmal/Aspekt und Verbreitung von der Seite des Eintrags."""
     out = []
     for page, kind in [*SPELL_LISTS.items(), *((p, 'Magische Handlung') for p in ACTION_LISTS)]:
-        for href, name in query_links(fetch(page)):
+        for href, name in action_links(page) if page in ACTION_PAGES else query_links(fetch(page)):
             _, lines = page_lines(fetch(href))
             s = {'name': name, 'kind': kind, 'url': BASE + href}
             probe = re.findall(r'\b(MU|KL|IN|CH|FF|GE|KO|KK)\b', field(lines, 'Probe').split('(')[0])  # ohne '(modifiziert durch SK)'
             if len(probe) == 3:
                 s['probe'] = probe
-            sf = field(lines, 'Steigerungsfaktor')[:1]
+            sf = field(lines, 'Steigerungsfaktor')[:1] or ACTION_SF.get(page)
             if sf in ('A', 'B', 'C', 'D'):
                 s['sf'] = sf
             for key, label in (('feature', 'Merkmal'), ('feature', 'Aspekt'), ('spread', 'Verbreitung')):
@@ -84,9 +95,16 @@ def spells():
                 s['spread'] = ', '.join(dict.fromkeys(named[1:] + ALL_BLESSINGS + ['Gravesh'] * (name in GRAVESH_BLESSINGS)))
             if kind == 'Magische Handlung':
                 part = field(lines, 'Stammestradition') or field(lines, 'Musiktradition')
+                school = re.match(r'\[Anhänger der Geoden-Schule:\] (.+)', field(lines, 'Voraussetzungen'))
+                part = school.group(1) if school else part
                 s['spread'] = ACTION_LISTS[page] + (f' ({part})' if part and part != 'Allgemein' else '')
             if kind not in ('Zaubertrick', 'Segnung') and ('sf' not in s or 'probe' not in s):
                 print(f'Zauber/Liturgie unvollständig: {name}', file=sys.stderr)
+            if '(Wesenheit)' in name:  # 'A (Spinnen), B (gegen …, Untote …) und C (gegen Dämonen)': je Wesenheit eine eigene Fertigkeit; bei der Schutzrune steht es in der Anmerkung
+                # shortcut: ein Eintrag je Oberkategorie; die Unterkategorien (Kobolde, Feenwesen …) zählen laut Wiki einzeln, bei Bedarf aufteilen
+                for f, beings in re.findall(r'([A-D]) \((?:gegen )?([^)]*)\)', field(lines, 'Steigerungsfaktor') + field(lines, 'Anmerkung')):
+                    out += [{**s, 'name': name.replace('(Wesenheit)', b), 'sf': f} for b in re.split(r', | und ', beings)]
+                continue
             out.append(s)
     last = {s['name']: s for s in out}
     for s in out:  # Namen sind Schlüssel: 'Windhose' gibt es als Zauber und als Liturgie

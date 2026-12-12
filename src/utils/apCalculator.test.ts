@@ -270,6 +270,34 @@ describe('Zauber & Liturgien lernen', () => {
     expect(why(hero('adoru-magier-dorukha-goetterblut'), 'Schlangenruf (Zauber)')).toBe('Adoru-Magier: keine Zauber fremder Traditionen');
   });
 
+  it('offers Flüche, Herrschafts-, Geoden- and Goblinrituale and Bannzeichen, limited to the own tribe or music tradition', () => {
+    const hero = (professionId: string, cultureId = '', spells = {}): Character => ({ ...store().character, erfahrungsgradId: 'legendär', professionId, cultureId, spells });
+    const why = (c: Character, name: string) => canLearnSpell(c, spell(name)).reason;
+    const withTradition = (id: string, cultureId = ''): Character => ({ ...hero('', cultureId), traits: [{ id: 'vorteil:zauberer', level: 1 }, { id: `magisch:tradition-${id}`, level: 1 }] });
+    expect(SPELLS.filter(s => s.kind === 'Magische Handlung' && (!s.sf || s.probe?.length !== 3)).map(s => s.name)).toEqual(['Mächtiger Patronruf (Tierart) I/II', 'Tierverwandlung (Tierart)']); // Faktor je nach Tierart
+    expect(['Geister', 'Elementare'].map(x => spell(`Schutzrune vor ${x}`).sf)).toEqual(['B', 'C']);
+    expect([why(hero('katzenhexe'), 'Hexenschuss'), why(withTradition('darna'), 'Hexenschuss'), why(withTradition('druiden'), 'Wurzel des Blutes'),
+      why(withTradition('goblinzauberinnen'), 'Goblin-Hauch'), why(withTradition('bannzeichner'), 'Bannzeichen wider Spinnen'), why(withTradition('brobim-geoden'), 'Gestalt aus Rauch')])
+      .toEqual(Array(6).fill(undefined));
+    expect(why(withTradition('druiden'), 'Hexenschuss')).toBe('Nur mit passender Tradition');
+    expect(['Spinnen', 'Geister', 'Dämonen'].map(x => spell(`Bannzeichen wider ${x}`).sf)).toEqual(['A', 'B', 'C']);
+    // 'Hagelschlag' im Paket meint das Ritual, nicht den gleichnamigen Fluch
+    expect(getSpellEntries(hero('gratenfelser-haindruide')).map(e => e.name)).toContain('Hagelschlag und Sturmgebrüll');
+    expect(getSpellEntries(hero('hueter-der-kraft')).map(e => e.name)).toContain('Fluch der Pestilenz');
+
+    // Teiltradition nach Kultur bzw. Profession
+    const tribal = SPELLS.find(s => s.spread === 'Animisten (Orks)')!.name;
+    expect([why(withTradition('animisten', 'orkland'), tribal), why(withTradition('animisten', 'nivesen'), tribal)]).toEqual([undefined, 'Nur für Animisten (Orks)']);
+    const dance = SPELLS.find(s => s.spread === 'Zaubertänzer (Rahkisa)')!.name;
+    expect([why(withTradition('zaubertaenzer', 'novadis'), dance), why(withTradition('zaubertaenzer', 'mhanadistani'), dance), why(withTradition('zaubertaenzer', 'horasier'), dance)])
+      .toEqual([undefined, 'Nur für Zaubertänzer (Rahkisa)', undefined]);
+    expect(why(hero('diener-der-erdmutter'), 'Gestalt aus Rauch')).toBe('Nur für Brobim-Geoden, Geoden (Herren der Erde)');
+
+    // Fluch-Budget der Eulenhexe (12 AP): FW 3 kostet 2 + 3 × 2 = 8, zwei Flüche 16
+    const spells = (s: Record<string, number>) => calculateAPBreakdown(hero('eulenhexe', '', s)).spells;
+    expect([spells({ Hexenschuss: 3 }), spells({ Hexenschuss: 3, 'Schlaf rauben': 3 })]).toEqual([0, 4]);
+  });
+
   it('keeps package spells free, raises them above the package value, refunds AP below it and ignores spells the hero cannot cast', () => {
     store().setProfession('borongeweihter');
     const pkg = getSpellEntries(store().character).find(e => e.spell?.sf && e.value !== null)!;

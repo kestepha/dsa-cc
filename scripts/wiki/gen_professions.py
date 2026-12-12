@@ -19,7 +19,7 @@ COUNT = {'ein': 1, 'eine': 1, 'einen': 1, 'einer': 1, 'zwei': 2, 'drei': 3, 'vie
 SUBGROUPS = {'Pro_K%C3%A4mpfer.html': 'kämpfer', 'Pro_Ordensleute.html': 'ordensleute', 'Pro_Profane.html': 'profane',
              'Pro_Zauberer.html': 'zauberer', 'Pro_Geweihte.html': 'geweihte'}
 TALENT_FIELDS = ['Körper', 'Gesellschaft', 'Natur', 'Wissen', 'Handwerk']
-SPELL_FIELDS = ['Zauber', 'Zauber/Magische Handlungen', 'Zauber/Rituale', 'Zaubersprüche', 'Zaubertänze', 'Zaubermelodien', 'Zauberrunen', 'Animistenkräfte', 'Liturgien', 'Ein Zaubertrick aus folgender Liste']
+SPELL_FIELDS = ['Zauber', 'Zauber/Magische Handlungen', 'Zauber/Rituale', 'Zaubersprüche', 'Zaubertänze', 'Zaubermelodien', 'Zaubermelodie', 'Herrschaftsritual', 'Zauberrunen', 'Animistenkräfte', 'Liturgien', 'Ein Zaubertrick aus folgender Liste']
 SPELL_LABEL = rf'^({"|".join(map(re.escape, SPELL_FIELDS))})\s*:\s*'
 # Schreibweise auf den Professionsseiten -> Name der Tradition-SF
 TRADITIONS = {'Hexe': 'Hexen', 'Elf': 'Elfen', 'Druide': 'Druiden', 'Schelm': 'Schelme', 'Namenloser': 'Namenloser Kult', 'Tairachkult': 'Tairachschamane'}
@@ -147,7 +147,8 @@ def parse_valued(text, known_names, kind_for):
 def find_spell(name):
     """Eintrag aus spells.json; '(Elfen)' u. Ä. nennt nur die Tradition, in der der Zauber gelernt wurde."""
     base = re.sub(r'\s*\((Elfen|Hexen|Druiden)\)$', '', name)
-    return spells.get(name.lower()) or spells.get(SPELL_ALIASES.get(base, base).lower())
+    # Kurznamen zuerst: 'Hagelschlag' ist im Paket das Ritual, nicht der gleichnamige Hexenfluch
+    return spells.get(SPELL_ALIASES.get(base, name).lower()) or spells.get(base.lower())
 
 
 def blessings(name):
@@ -270,11 +271,15 @@ def parse_prerequisites(text, pid):
 
 
 def parse_sf(text, pid):
-    traits_, notes, lang = [], [], None
+    traits_, notes, lang, curses = [], [], None, None
     for seg in split_top(text or '', ','):
         m = re.match(r'^(Sprachen(?: und Schriften)?)\s+für insgesamt\s+(\d+)', seg)
         if m:
             lang = {'ap': int(m.group(2)), 'scripts': 'Schriften' in m.group(1)}
+            continue
+        m = re.match(r'^Flüche für insgesamt\s+(\d+)', seg)
+        if m:
+            curses = int(m.group(1))
             continue
         hit = match_trait(seg, SF_KINDS)
         if hit:
@@ -282,7 +287,7 @@ def parse_sf(text, pid):
         else:
             notes.append(seg)
             report.append(f'{pid}: SF nicht erkannt: {seg!r}')
-    return traits_, notes, lang
+    return traits_, notes, lang, curses
 
 
 def parse_variant(line, base, pid):
@@ -341,9 +346,10 @@ def main():
             costs = next(x for x in traits if x['id'] == t['id']).get('costs')
             if ':tradition-' in t['id'] and wiki and costs != [int(wiki.group(1))]:
                 report.append(f'{pid}: Tradition kostet laut Profession {wiki.group(1)} AP, laut SF {costs}')
-        sf, sf_notes, lang = parse_sf(field(lines, 'Sonderfertigkeiten'), pid)
+        sf, sf_notes, lang, curses = parse_sf(field(lines, 'Sonderfertigkeiten'), pid)
         if sf: p['packageTraits'] = sf
         if lang: p['languageAP'] = lang
+        if curses: p['curseAP'] = curses
         kt, kt_choices, kt_notes = parse_valued(field(lines, 'Kampftechniken'), kt_names, 'kt')
         if kt: p['combatTechniques'] = kt
         if kt_choices: p['combatChoices'] = kt_choices
