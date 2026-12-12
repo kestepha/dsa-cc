@@ -1,11 +1,11 @@
 import { create } from 'zustand';
-import type { Character, CharacterProperties, CombatTechnique, ChosenTrait, PropertyKey, SpeciesChoice, Talent } from '../types/character';
+import type { Character, CharacterProperties, CombatTechnique, Spell, ChosenTrait, PropertyKey, SpeciesChoice, Talent } from '../types/character';
 import { TRAIT_BY_ID } from '../data/traits';
 import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { applySpeciesMods, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -33,6 +33,11 @@ interface CharacterState {
   decreaseProperty: (prop: PropertyKey) => void;
   changeTalent: (talent: Talent, delta: 1 | -1) => void;
   changeCombatTechnique: (kt: CombatTechnique, delta: 1 | -1) => void;
+  learnSpell: (spell: Spell) => void;
+  changeSpell: (name: string, delta: 1 | -1) => void; // −1 bei FW 0 bzw. Zaubertrick: wieder entfernen
+  removeSpell: (name: string) => void;
+  resetSpell: (name: string) => void; // zurück auf den Paketwert
+  resetSpells: () => void;
   setStep: (step: number) => void;
   resetCharacter: () => void;
   loadCharacter: (character: Character) => void;
@@ -49,12 +54,24 @@ const createDefaultCharacter = (): Character => ({
   properties: { ...DEFAULT_PROPERTIES },
   talents: {},
   combatTechniques: {},
+  spells: {},
+  spellCuts: {},
   traits: [],
   professionVariant: '',
   professionChoices: {},
   languages: [],
   scripts: [],
 });
+
+// FW eines Zaubers setzen: unter dem Paketwert in `spellCuts`, sonst in `spells`; -1 entfernt, ohne FW gilt wieder das Paket
+function withSpell(character: Character, name: string, fw?: number): Character {
+  const { [name]: _, ...spells } = character.spells;
+  const { [name]: __, ...spellCuts } = character.spellCuts;
+  const base = getSpellEntries(character).find(e => e.name === name)?.base ?? null;
+  if (fw !== undefined && base !== null && (fw < base || fw === -1)) spellCuts[name] = fw;
+  else if (fw !== undefined && fw > (base ?? -1)) spells[name] = fw;
+  return { ...character, spells, spellCuts };
+}
 
 export const useCharacterStore = create<CharacterState>((set, get) => ({
   character: createDefaultCharacter(),
@@ -100,6 +117,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
         professionId: '',
         professionVariant: '',
         professionChoices: {},
+        spellCuts: {},
       },
     };
   }),
@@ -119,13 +137,13 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
 
   // Changing culture can drop the profession's cultureConstraint, so the profession is reset
   setCultura: (cultureId) => set(s => (
-    cultureId === s.character.cultureId ? s : { character: { ...s.character, cultureId, professionId: '', professionVariant: '', professionChoices: {} } }
+    cultureId === s.character.cultureId ? s : { character: { ...s.character, cultureId, professionId: '', professionVariant: '', professionChoices: {}, spellCuts: {} } }
   )),
 
   // Mindestwerte der Profession werden angehoben (kostet Eigenschafts-AP) und sind danach gesperrt
   setProfession: (professionId) => set(s => {
     if (professionId === s.character.professionId || !canSelectProfession(s.character, professionId).allowed) return s;
-    const character = { ...s.character, professionId, professionVariant: '', professionChoices: {} };
+    const character = { ...s.character, professionId, professionVariant: '', professionChoices: {}, spellCuts: {} };
     const min = getProfessionPackage(character)?.minProperties ?? {};
     const properties = { ...character.properties };
     for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], min[k] ?? 0);
@@ -186,6 +204,27 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     return { character: { ...s.character, combatTechniques: { ...s.character.combatTechniques, [kt.name]: bought + delta } } };
   }),
 
+  learnSpell: (spell) => set(s => (
+    canLearnSpell(s.character, spell).allowed ? { character: { ...s.character, spells: { ...s.character.spells, [spell.name]: 0 } } } : s
+  )),
+
+  changeSpell: (name, delta) => set(s => {
+    const entry = getSpellEntries(s.character).find(e => e.name === name);
+    if (!entry) return s;
+    if (delta > 0) {
+      return canRaiseSpell(s.character, entry).allowed ? { character: withSpell(s.character, name, entry.value! + 1) } : s;
+    }
+    // Zaubertricks und Segnungen aus dem Paket haben keinen FW: nur removeSpell
+    if (entry.base !== null && (entry.value === null || !entry.spell?.sf)) return s;
+    return { character: withSpell(s.character, name, (entry.value ?? 0) - 1) };
+  }),
+
+  removeSpell: (name) => set(s => (isMandatorySpell(name) ? s : { character: withSpell(s.character, name, -1) })),
+
+  resetSpell: (name) => set(s => ({ character: withSpell(s.character, name) })),
+
+  resetSpells: () => set(s => ({ character: { ...s.character, spells: {}, spellCuts: {} } })),
+
   setStep: (step) => set({ currentStep: step }),
 
   resetCharacter: () => set({ character: createDefaultCharacter(), currentStep: 0 }),
@@ -196,7 +235,7 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const variant = profession?.variants?.some(v => v.id === character.professionVariant) ? character.professionVariant! : '';
     return {
       character: {
-        ...character, talents: character.talents ?? {}, combatTechniques: character.combatTechniques ?? {}, traits: character.traits ?? [], professionId: profession ? character.professionId : '', professionVariant: variant,
+        ...character, talents: character.talents ?? {}, combatTechniques: character.combatTechniques ?? {}, spells: character.spells ?? {}, spellCuts: character.spellCuts ?? {}, traits: character.traits ?? [], professionId: profession ? character.professionId : '', professionVariant: variant,
         professionChoices: profession ? character.professionChoices ?? {} : {}, languages: character.languages ?? [], scripts: character.scripts ?? [],
       },
       currentStep: 0,

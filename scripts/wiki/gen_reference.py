@@ -52,9 +52,24 @@ def languages():
 
 
 def spells():
+    """Name, Art und Link aus den Listen; Probe, Steigerungsfaktor, Merkmal/Aspekt und Verbreitung von der Seite des Eintrags."""
     out = []
     for page, kind in SPELL_LISTS.items():
-        out += [{'name': name, 'kind': kind, 'url': BASE + href} for href, name in query_links(fetch(page))]
+        for href, name in query_links(fetch(page)):
+            _, lines = page_lines(fetch(href))
+            s = {'name': name, 'kind': kind, 'url': BASE + href}
+            probe = re.findall(r'\b(MU|KL|IN|CH|FF|GE|KO|KK)\b', field(lines, 'Probe').split('(')[0])  # ohne '(modifiziert durch SK)'
+            if len(probe) == 3:
+                s['probe'] = probe
+            sf = field(lines, 'Steigerungsfaktor')[:1]
+            if sf in ('A', 'B', 'C', 'D'):
+                s['sf'] = sf
+            for key, label in (('feature', 'Merkmal'), ('feature', 'Aspekt'), ('spread', 'Verbreitung')):
+                if field(lines, label) and key not in s:
+                    s[key] = field(lines, label)
+            if kind not in ('Zaubertrick',) and ('sf' not in s or 'probe' not in s):
+                print(f'Zauber/Liturgie unvollständig: {name}', file=sys.stderr)
+            out.append(s)
     return out
 
 

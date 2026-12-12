@@ -128,6 +128,19 @@ export interface PackageTrait {
   option?: string;
 }
 
+export type SpellKind = 'Zauber' | 'Ritual' | 'Zaubertrick' | 'Liturgie' | 'Zeremonie';
+
+// Eintrag aus spells.json (gen_reference.py)
+export interface Spell {
+  name: string;
+  kind: SpellKind;
+  url: string;
+  probe?: PropertyKey[];
+  sf?: 'A' | 'B' | 'C' | 'D';
+  feature?: string; // Merkmal (Zauber) bzw. Aspekt (Liturgie)
+  spread?: string; // Verbreitung: Traditionen bzw. Gottheiten
+}
+
 export interface PackageSpell {
   name: string;
   value?: number;
@@ -227,6 +240,8 @@ export interface Character {
   properties: CharacterProperties;
   talents: Record<string, number>; // gekaufte Punkte je Talent, ohne Pakete
   combatTechniques: Record<string, number>; // gekaufte Punkte je Kampftechnik, ohne Paket
+  spells: Record<string, number>; // selbst gelernte bzw. gesteigerte Zauber/Liturgien: Name -> FW
+  spellCuts: Record<string, number>; // Paketzauber unter dem Paketwert: Name -> FW, -1 = entfernt
   traits: ChosenTrait[];
   professionVariant: string; // '' = Grundprofession
   professionChoices: Record<string, string[]>; // 'kt:0' / 'spell:0' -> gewählte Optionen
@@ -244,6 +259,7 @@ export interface APCostBreakdown {
   specialAbilities: number;
   talents: number;
   combatTechniques: number;
+  spells: number;
   languages: number; // Sprachen & Schriften über dem Paket-Budget
   total: number;
   maxAP: number;

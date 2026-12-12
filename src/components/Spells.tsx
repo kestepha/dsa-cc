@@ -1,53 +1,263 @@
+import { useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
-import { getProfessionPackage } from '../utils/apCalculator';
+import { SPELLS } from '../data/reference';
+import type { Spell, SpellKind } from '../types/character';
+import {
+  MAX_SPELL_FW, canLearnSpell, canRaiseSpell, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
+  getSpellLearnCost, getSpellMax, getSpellsTitle, getStepCost, getTraditions, isMandatorySpell, isOwnSpell,
+} from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
+const PAGE = 24;
+// Filter: Merkmal bei Zaubern, Gottheit bzw. Schamanentradition (aus der Verbreitung) bei Liturgien
+const tags = (s: Spell) => (s.feature ?? (s.spread ?? '').split(',').map(x => x.split('(')[0].trim()).join(','))
+  .split(',').map(f => f.trim()).filter(Boolean);
+
+// Zauberbuch bzw. Vademecum (was der Held kann) und Bibliothek (alles Lernbare, mit Suche und Filtern statt einer langen Liste)
 export default function Spells() {
   const character = useCharacterStore(s => s.character);
+  const learnSpell = useCharacterStore(s => s.learnSpell);
+  const changeSpell = useCharacterStore(s => s.changeSpell);
+  const removeSpell = useCharacterStore(s => s.removeSpell);
+  const resetSpell = useCharacterStore(s => s.resetSpell);
+  const resetSpells = useCharacterStore(s => s.resetSpells);
   const pkg = getProfessionPackage(character);
-  const spells = pkg?.spells ?? [];
+  const kinds = getSpellKinds(character);
+  const title = getSpellsTitle(character);
+  const magic = kinds.includes('Zauber');
+  const book = [magic && 'Zauberbuch', kinds.includes('Liturgie') && 'Vademecum'].filter(Boolean).join(' & ');
+  const traditions = getTraditions(character);
+  const entries = getSpellEntries(character);
+  const counts = getSpellCounts(character);
+  const max = getSpellMax(character);
+
+  const [query, setQuery] = useState('');
+  const [kind, setKind] = useState<SpellKind | ''>('');
+  const [feature, setFeature] = useState('');
+  const [ownOnly, setOwnOnly] = useState(traditions.length > 0);
+  const [limit, setLimit] = useState(PAGE);
+  const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(PAGE); };
+
+  const known = new Set(entries.map(e => e.name));
+  const pool = SPELLS.filter(s => kinds.includes(s.kind) && !known.has(s.name) && (!kind || s.kind === kind));
+  const featureOptions = [...new Set(pool.flatMap(tags))].sort((a, b) => a.localeCompare(b, 'de'));
+  const q = query.trim().toLowerCase();
+  const hits = pool.filter(s => (!feature || tags(s).includes(feature))
+    && (!ownOnly || isOwnSpell(s, traditions))
+    && (!q || s.name.toLowerCase().includes(q) || (s.spread ?? '').toLowerCase().includes(q)));
 
   return (
     <div className="dark-panel">
       <h3 className="section-title flex items-center gap-2">
-        <span className="text-gold-400">✧</span> Schritt 8: Zauber & Liturgien
+        <span className="text-gold-400">✧</span> Schritt 8: {title}
       </h3>
       <p className="text-abyss-200 text-sm mb-4">
-        Zauber, Rituale, Zaubertricks, Liturgien und Zeremonien aus dem Professionspaket (im AP-Wert der Profession enthalten).
+        Was zum Paket gehört, ist im AP-Wert der Profession enthalten; senkst oder entfernst du es, bekommst du die AP zurück. Alles Neue kostet zum Aktivieren 1× seinen Steigerungsfaktor
+        und steigt dann nach der Kostentabelle{magic && '; Zaubertricks kosten 1 AP'}. Höchstwert {max} (Erfahrungsgrad, ohne {magic ? 'Merkmalskenntnis' : 'Aspektkenntnis'} höchstens {MAX_SPELL_FW}).
       </p>
-      {!pkg ? (
-        <p className="text-abyss-300 text-sm italic">Bitte zuerst eine Profession wählen.</p>
-      ) : (
-        <>
-          {pkg.profession.spellChoices && (
-            <div className="space-y-2 mb-4">
-              {pkg.profession.spellChoices.map((c, i) => (
-                <ProfessionChoice key={i} choiceKey={`spell:${i}`} count={c.count} value={c.value} options={c.options} label={pkg.profession.name} />
-              ))}
-            </div>
-          )}
-          {spells.length === 0 ? (
-            <p className="text-abyss-300 text-sm italic">Das Paket von {pkg.profession.name} enthält keine Zauber oder Liturgien.</p>
-          ) : (
+
+      <div className="flex flex-wrap gap-2 mb-4 text-xs">
+        <span className={counts.active > counts.maxActive ? 'ap-badge-danger' : 'ap-badge'}>{title} {counts.active} / {counts.maxActive}</span>
+        <span className={counts.foreign > counts.maxForeign ? 'ap-badge-danger' : 'ap-badge'}>Fremdzauber {counts.foreign} / {counts.maxForeign}</span>
+        <span className="ap-badge">{traditions.length ? `Tradition: ${traditions.join(', ')}` : 'Keine Tradition: nur „Allgemein“ gilt als eigen'}</span>
+      </div>
+
+      {pkg?.profession.spellChoices && (
+        <div className="space-y-2 mb-4">
+          {pkg.profession.spellChoices.map((c, i) => (
+            <ProfessionChoice key={i} choiceKey={`spell:${i}`} count={c.count} value={c.value} options={c.options} label={pkg.profession.name} />
+          ))}
+        </div>
+      )}
+
+      <section className="mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="subsection-title">📖 Mein {book}</h4>
+          <button
+            onClick={resetSpells}
+            disabled={Object.keys({ ...character.spells, ...character.spellCuts }).length === 0}
+            title="Alles selbst Gelernte vergessen und das Paket auf seine Paketwerte setzen"
+            className="fantasy-btn-outline !px-3 !py-1 !text-xs disabled:opacity-30 disabled:cursor-not-allowed"
+          >
+            ↺ Auf Paket zurücksetzen
+          </button>
+        </div>
+        {entries.length === 0 ? (
+          <p className="text-abyss-300 text-sm italic">Noch leer. Lerne unten aus der Bibliothek.</p>
+        ) : (
+          <div className="overflow-x-auto">
             <table className="w-full text-sm text-abyss-100">
               <thead>
                 <tr className="font-cinzel text-xs text-gold-400 text-left border-b border-gold-500/30">
-                  <th className="p-2">Name</th><th className="p-2">Art</th><th className="p-2 text-right">FW</th>
+                  <th className="p-2">Name</th><th className="p-2">Art</th><th className="p-2">Probe</th><th className="p-2 text-center">SF</th>
+                  <th className="p-2 text-center">FW</th><th className="p-2 text-right">AP</th><th className="p-2"><span className="sr-only">Entfernen</span></th>
                 </tr>
               </thead>
               <tbody>
-                {spells.map(sp => (
-                  <tr key={sp.name} className="border-b border-gold-500/10">
-                    <td className="p-2">{sp.url ? <a href={sp.url} target="_blank" rel="noreferrer" className="text-gold-300 underline decoration-gold-500/30">{sp.name} ↗</a> : sp.name}</td>
-                    <td className="p-2 text-abyss-300">{sp.kind ?? '–'}</td>
-                    <td className="p-2 text-right font-semibold text-gold-400">{sp.value ?? '–'}</td>
-                  </tr>
-                ))}
+                {entries.map(e => {
+                  const raise = canRaiseSpell(character, e);
+                  const removable = (e.value ?? 0) === 0; // − entfernt den Eintrag
+                  const lower = e.base === null || (e.value !== null && !!e.spell?.sf);
+                  const changed = e.base !== null && (e.ap !== 0 || e.name in character.spellCuts);
+                  const mandatory = isMandatorySpell(e.name);
+                  // Was das Entfernen gegenüber jetzt gutschreibt
+                  let refund = e.spell ? getSpellLearnCost(e.spell) : 0;
+                  for (let v = 1; e.spell?.sf && v <= (e.value ?? 0); v++) refund += getStepCost(e.spell.sf, v);
+                  const refundText = e.spell ? `gibt ${refund} AP` : 'keine Gutschrift: AP im Wiki nicht gefunden';
+                  return (
+                    <tr key={e.name} className={`border-b border-gold-500/10 ${e.removed ? 'opacity-60' : ''}`}>
+                      <td className="p-2">
+                        {e.spell ? <a href={e.spell.url} target="_blank" rel="noreferrer" className="text-gold-300 underline decoration-gold-500/30">{e.name}</a> : e.name}
+                        {e.base !== null && <span className="ml-1.5 text-[10px] text-abyss-300">Paket</span>}
+                        {e.removed && <span className="ml-1.5 text-[10px] text-red-400">entfernt</span>}
+                        {e.foreign && !e.removed && <span className="ml-1.5 text-[10px] text-red-400">Fremd</span>}
+                      </td>
+                      <td className="p-2 text-abyss-300">{e.kind ?? '–'}</td>
+                      <td className="p-2 text-abyss-300 whitespace-nowrap">{e.spell?.probe?.join('/') ?? '–'}</td>
+                      <td className="p-2 text-center text-abyss-300">{e.spell?.sf ?? '–'}</td>
+                      <td className="p-2">
+                        <div className="flex items-center justify-center gap-2">
+                          <button
+                            onClick={() => changeSpell(e.name, -1)}
+                            disabled={!lower}
+                            aria-label={removable ? `${e.name} entfernen` : `${e.name} senken`}
+                            title={!lower ? e.removed ? 'Entfernt' : 'Ohne Fertigkeitswert bzw. Steigerungsfaktor' : removable ? `Entfernen (${refundText})` : `Senken (gibt ${getStepCost(e.spell!.sf!, e.value!)} AP)`}
+                            className="property-btn-decrease !w-6 !h-6 !text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            −
+                          </button>
+                          <span className="w-6 text-center font-semibold text-gold-400">{e.removed ? '–' : e.value ?? '✓'}</span>
+                          <button
+                            onClick={() => changeSpell(e.name, 1)}
+                            disabled={!raise.allowed}
+                            aria-label={`${e.name} steigern`}
+                            title={raise.reason ?? `Steigern (kostet ${getStepCost(e.spell!.sf!, e.value! + 1)} AP)`}
+                            className="property-btn-increase !w-6 !h-6 !text-sm disabled:opacity-30 disabled:cursor-not-allowed"
+                          >
+                            +
+                          </button>
+                        </div>
+                      </td>
+                      <td className="p-2 text-right text-xs text-abyss-300 whitespace-nowrap">{e.ap !== 0 && `${e.ap} AP`}</td>
+                      <td className="p-2 text-center">
+                        <div className="flex justify-end gap-1">
+                          {changed && (
+                            <button
+                              onClick={() => resetSpell(e.name)}
+                              aria-label={`${e.name} auf Paketwert zurücksetzen`}
+                              title={`Zurück auf den Paketwert${e.base ? ` ${e.base}` : ''} (${e.ap < 0 ? `kostet ${-e.ap}` : `gibt ${e.ap}`} AP)`}
+                              className="text-abyss-300 hover:text-gold-300 px-1"
+                            >
+                              ↺
+                            </button>
+                          )}
+                          {!e.removed && (
+                            <button
+                              onClick={() => removeSpell(e.name)}
+                              disabled={mandatory}
+                              aria-label={`${e.name} entfernen`}
+                              title={mandatory ? 'Geweihte der Zwölfgötter müssen die Zwölf Segnungen beherrschen' : `Entfernen (${refundText})`}
+                              className="text-abyss-300 hover:text-red-400 px-1 disabled:opacity-30 disabled:cursor-not-allowed"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-          )}
-        </>
-      )}
+          </div>
+        )}
+      </section>
+
+      <section>
+        <h4 className="subsection-title">🏛 Bibliothek</h4>
+        <div className="flex flex-col gap-3 mb-4">
+          <input
+            type="search"
+            value={query}
+            onChange={e => filter(setQuery)(e.target.value)}
+            placeholder={`Name oder Verbreitung suchen, z. B. ${magic ? '„Flim“ oder „Hexen“' : '„Bann“ oder „Boron“'} …`}
+            aria-label={`${title} durchsuchen`}
+            className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400"
+          />
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Art">
+            {(['', ...kinds] as const).map(k => (
+              <button
+                key={k || 'alle'}
+                onClick={() => { filter(setKind)(k); setFeature(''); }}
+                aria-pressed={kind === k}
+                className={`px-3 py-1 rounded-full text-xs font-cinzel border transition-all ${kind === k ? 'bg-gold-500/20 text-gold-300 border-gold-400' : 'text-abyss-200 border-gold-500/20 hover:border-gold-500/50'}`}
+              >
+                {k || 'Alle'}
+              </button>
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <label className="flex items-center gap-2 text-abyss-200">
+              {kinds.some(k => k.startsWith('Z')) && kinds.some(k => k.startsWith('L')) ? 'Merkmal/Gottheit' : kinds[0]?.startsWith('L') ? 'Gottheit' : 'Merkmal'}
+              <select
+                value={feature}
+                onChange={e => filter(setFeature)(e.target.value)}
+                className="bg-abyss-900/50 border border-gold-500/30 rounded px-2 py-1 text-parchment-100"
+              >
+                <option value="">alle</option>
+                {featureOptions.map(f => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-abyss-200 cursor-pointer">
+              <input type="checkbox" checked={ownOnly} onChange={e => filter(setOwnOnly)(e.target.checked)} className="accent-gold-500" />
+              nur eigene Tradition
+            </label>
+            <span className="text-abyss-300 text-xs ml-auto">{hits.length} Treffer</span>
+          </div>
+        </div>
+
+        {kinds.length === 0 ? (
+          <p className="text-abyss-300 text-sm italic">Ohne Vorteil Zauberer oder Geweihter gibt es nichts zu lernen.</p>
+        ) : hits.length === 0 ? (
+          <p className="text-abyss-300 text-sm italic">Keine Treffer. Lockere die Filter, z. B. „nur eigene Tradition“.</p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+            {hits.slice(0, limit).map(s => {
+              const learn = canLearnSpell(character, s);
+              const own = isOwnSpell(s, traditions);
+              return (
+                <article key={s.name} className="flex flex-col gap-1.5 p-3 rounded-lg bg-abyss-700/40 border border-gold-500/20 hover:border-gold-500/50 transition-all">
+                  <div className="flex items-start justify-between gap-2">
+                    <a href={s.url} target="_blank" rel="noreferrer" className="font-cinzel font-bold text-gold-300 underline decoration-gold-500/30">{s.name}</a>
+                    {!own && <span className="text-[10px] text-red-400 whitespace-nowrap">Fremd</span>}
+                  </div>
+                  <div className="text-xs text-abyss-200">
+                    {s.kind}{s.feature && ` · ${s.feature}`}
+                  </div>
+                  <div className="text-xs text-abyss-300">
+                    {s.probe ? `Probe ${s.probe.join('/')}` : 'ohne Probe'}{s.sf && ` · SF ${s.sf}`}
+                  </div>
+                  {s.spread && <div className="text-xs text-abyss-400 line-clamp-2" title={s.spread}>{s.spread}</div>}
+                  <button
+                    onClick={() => learnSpell(s)}
+                    disabled={!learn.allowed}
+                    title={learn.reason}
+                    className="mt-auto fantasy-btn-outline !px-3 !py-1 !text-xs disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    Lernen · {getSpellLearnCost(s)} AP
+                  </button>
+                  {!learn.allowed && <span className="text-[10px] text-abyss-400">{learn.reason}</span>}
+                </article>
+              );
+            })}
+          </div>
+        )}
+        {hits.length > limit && (
+          <button onClick={() => setLimit(limit + PAGE)} className="fantasy-btn-outline w-full mt-4">
+            Mehr anzeigen ({hits.length - limit} weitere)
+          </button>
+        )}
+      </section>
     </div>
   );
 }

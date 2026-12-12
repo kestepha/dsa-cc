@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Talent, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
@@ -7,7 +7,7 @@ import { CULTURES } from '../data/cultures';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { TALENTS } from '../data/talents';
 import { PROFESSION_BY_ID } from '../data/professions';
-import { COMBAT_TECHNIQUES, LANGUAGES, SCRIPTS } from '../data/reference';
+import { COMBAT_TECHNIQUES, LANGUAGES, SCRIPTS, SPELL_BY_NAME, SPELLS } from '../data/reference';
 
 export const BASE_PROPERTY_VALUE = 8;
 export const START_PROPERTY_POINTS = BASE_PROPERTY_VALUE * PROPERTY_KEYS.length; // 64, kostenlos
@@ -147,8 +147,9 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const specialAbilities = getTraitKindAP(traits, ['allgemein', 'kampf', 'magisch', 'karmal']);
   const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0);
   const combatTechniques = COMBAT_TECHNIQUES.reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0);
+  const spells = getSpellEntries(character).reduce((sum, e) => sum + e.ap, 0);
   const languages = getLanguageAP(character).charged;
-  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + combatTechniques + languages;
+  const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + combatTechniques + spells + languages;
   const maxAP = eg?.ap ?? 1100;
   const propertySum = calculatePropertySum(character.properties);
   const maxPropertySum = eg?.maxPropertySum ?? 100;
@@ -163,6 +164,7 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
     specialAbilities,
     talents,
     combatTechniques,
+    spells,
     languages,
     total,
     maxAP,
@@ -245,6 +247,10 @@ export function isValidCharacter(data: unknown): data is Character {
     || !Object.entries(c.talents).every(([name, n]) => TALENTS.some(t => t.name === name) && Number.isInteger(n) && n >= 0 && n <= 25))) return false;
   if (c.combatTechniques !== undefined && (typeof c.combatTechniques !== 'object' || c.combatTechniques === null
     || !Object.entries(c.combatTechniques).every(([name, n]) => COMBAT_TECHNIQUES.some(kt => kt.name === name) && Number.isInteger(n) && n >= 0 && n <= 25))) return false;
+  if (c.spells !== undefined && (typeof c.spells !== 'object' || c.spells === null
+    || !Object.entries(c.spells).every(([name, n]) => SPELL_BY_NAME.has(name) && Number.isInteger(n) && n >= 0 && n <= 25))) return false;
+  if (c.spellCuts !== undefined && (typeof c.spellCuts !== 'object' || c.spellCuts === null
+    || !Object.values(c.spellCuts).every(n => Number.isInteger(n) && n >= -1 && n <= 25))) return false;
   if (c.languages !== undefined && !(Array.isArray(c.languages) && c.languages.every(l => LANGUAGES.some(x => x.name === l?.name && Number.isInteger(l.level) && l.level >= 1 && l.level <= x.maxLevel)))) return false;
   if (c.scripts !== undefined && !(Array.isArray(c.scripts) && c.scripts.every(n => SCRIPTS.some(x => x.name === n)))) return false;
 
@@ -444,11 +450,128 @@ export function getAllTraits(character: Character): ChosenTrait[] {
   return [...(getProfessionPackage(character)?.traits ?? []), ...character.traits];
 }
 
-// Zauberer oder Geweihter: gewählt, aus der Profession oder (Zauberer) automatisch durch die Spezies
-export function canUseSpells(character: Character): boolean {
+// --- Zauber & Liturgien (https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-8-steigerungen-vornehmen.html):
+// Aktivierung kostet 1× Faktor, dann Kostentabelle; Zaubertricks 1 AP; Anzahl und Fremdzauber begrenzt der Erfahrungsgrad
+export const MAX_SPELL_FW = 14; // ohne Merkmals-/Aspektkenntnis
+
+// Zauberer lernen Zauber, Rituale, Zaubertricks; Geweihte Liturgien und Zeremonien
+// Der Vorteil zählt: gewählt, aus der Profession oder (Zauberer) automatisch durch die Spezies
+export function getSpellKinds(character: Character): SpellKind[] {
   const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
-  return !!species?.automaticAdvantages.includes('Zauberer')
-    || getAllTraits(character).some(t => t.id === 'vorteil:zauberer' || t.id === 'vorteil:geweihter');
+  const traits = getAllTraits(character);
+  const magic = !!species?.automaticAdvantages.includes('Zauberer') || traits.some(t => t.id === 'vorteil:zauberer');
+  const karma = traits.some(t => t.id === 'vorteil:geweihter');
+  return [...(magic ? ['Zauber', 'Ritual', 'Zaubertrick'] as const : []), ...(karma ? ['Liturgie', 'Zeremonie'] as const : [])];
+}
+
+// Name des Schritts; leer, wenn der Held weder Zauberer noch Geweihter ist (dann entfällt der Schritt)
+export function getSpellsTitle(character: Character): string {
+  const kinds = getSpellKinds(character);
+  const magic = kinds.includes('Zauber');
+  const karma = kinds.includes('Liturgie');
+  if (magic && karma) return 'Magie & Götterwirken';
+  return magic ? 'Zauber & Rituale' : karma ? 'Liturgien & Zeremonien' : '';
+}
+
+// 'Tradition (Gildenmagier)' -> 'Gildenmagier', 'Tradition (Korkirche)' -> 'Kor'
+export function getTraditions(character: Character): string[] {
+  return getAllTraits(character).filter(t => /^(magisch|karmal):tradition-/.test(t.id))
+    .map(t => (TRAIT_BY_ID.get(t.id)?.name.match(/\((.*)\)/)?.[1] ?? '').replace(/kirche$|-?[Kk]ult$/, '').trim()).filter(Boolean);
+}
+
+// Eigene Tradition: die Verbreitung nennt 'Allgemein' oder eine Tradition/Gottheit des Helden; sonst Fremdzauber
+// shortcut: einfacher Textvergleich der Verbreitung; Sonderfälle (Elfen ohne Tradition-SF, Halbgötter) prüfen, falls Spieler sie melden
+export function isOwnSpell(spell: Spell, traditions: string[]): boolean {
+  return (spell.spread ?? '').split(/[,;]/).map(s => s.trim()).some(s => s === 'Allgemein'
+    || (s === 'Allgemein-Schamanenritus' && traditions.some(t => /schamane/i.test(t)))
+    || traditions.some(t => s.startsWith(t) || s.split('(')[0].trim().endsWith(` ${t}`))); // 'Ysilische Bannzeichner'
+}
+
+export function getSpellMax(character: Character): number {
+  return Math.min(MAX_SPELL_FW, ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)?.maxSkill ?? 0);
+}
+
+// Geweihte der Zwölfgötter müssen die Zwölf Segnungen beherrschen (Schritt 6b)
+export const isMandatorySpell = (name: string) => name.startsWith('Die Zwölf Segnungen');
+
+export interface SpellEntry {
+  name: string;
+  spell?: Spell; // fehlt, wenn der Paketname nicht in spells.json steht
+  kind?: string;
+  base: number | null; // FW aus dem Professionspaket, null = selbst gelernt
+  value: number | null; // null bei Zaubertricks/Segnungen
+  ap: number; // negativ: Gutschrift für gesenkte oder entfernte Paketzauber
+  foreign: boolean;
+  removed?: boolean; // aus dem Paket entfernt, lässt sich zurückholen
+}
+
+// Paketzauber (frei) mit Zukauf darüber oder Gutschrift darunter (Schritt 6b: Professionen modifizieren), dann selbst gelernte; nur Arten, die der Held wirken kann
+export function getSpellEntries(character: Character): SpellEntry[] {
+  const kinds = getSpellKinds(character);
+  const traditions = getTraditions(character);
+  const max = getSpellMax(character);
+  const entries: SpellEntry[] = (getProfessionPackage(character)?.spells ?? []).filter((p, i, all) => all.findIndex(x => x.name === p.name) === i).map(p => {
+    const spell = SPELL_BY_NAME.get(p.name);
+    const base = p.value ?? 0;
+    const trick = (spell?.kind ?? p.kind) === 'Zaubertrick' || p.value === undefined;
+    const cut = character.spellCuts[p.name];
+    const removed = cut === -1 && !isMandatorySpell(p.name);
+    const value = trick || removed ? null
+      : cut >= 0 ? Math.min(base, cut)
+      : Math.max(base, Math.min(character.spells[p.name] ?? base, max));
+    // Ohne Wiki-Eintrag ist der Faktor unbekannt: keine Gutschrift
+    const ap = !spell ? 0
+      : removed ? -(getSpellLearnCost(spell) + (spell.sf ? stepsCost(spell.sf, 0, base) : 0))
+      : !spell.sf || value === null ? 0
+      : value < base ? -stepsCost(spell.sf, value, base - value) : stepsCost(spell.sf, base, value - base);
+    return { name: p.name, spell, kind: spell?.kind ?? p.kind, base, value, ap, removed, foreign: !!spell && !isOwnSpell(spell, traditions) };
+  });
+  const inPackage = new Set(entries.map(e => e.name));
+  for (const [name, stored] of Object.entries(character.spells)) {
+    const spell = SPELL_BY_NAME.get(name);
+    if (!spell || inPackage.has(name) || !kinds.includes(spell.kind)) continue;
+    const trick = spell.kind === 'Zaubertrick';
+    const value = trick ? null : Math.min(stored, max);
+    const ap = trick ? 1 : SF_FACTOR[spell.sf ?? 'A'] + stepsCost(spell.sf ?? 'A', 0, value ?? 0);
+    entries.push({ name, spell, kind: spell.kind, base: null, value, ap, foreign: !isOwnSpell(spell, traditions) });
+  }
+  return entries;
+}
+
+const counts = (entries: SpellEntry[]) => {
+  const active = entries.filter(e => e.kind !== 'Zaubertrick' && e.value !== null);
+  return { active: active.length, foreign: active.filter(e => e.foreign).length };
+};
+
+export function getSpellCounts(character: Character): { active: number; foreign: number; maxActive: number; maxForeign: number } {
+  const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
+  return { ...counts(getSpellEntries(character)), maxActive: eg?.maxSpells ?? 0, maxForeign: eg?.maxForeignSpells ?? 0 };
+}
+
+export function canLearnSpell(character: Character, spell: Spell): { allowed: boolean; reason?: string } {
+  if (!getSpellKinds(character).includes(spell.kind)) return { allowed: false, reason: `${spell.kind} braucht ${spell.kind.startsWith('Z') ? 'den Vorteil Zauberer' : 'den Vorteil Geweihter'}` };
+  if (getSpellEntries(character).some(e => e.name === spell.name)) return { allowed: false, reason: 'Bereits gelernt' };
+  if (spell.kind !== 'Zaubertrick') {
+    if (!spell.sf) return { allowed: false, reason: 'Steigerungsfaktor unbekannt' };
+    const c = getSpellCounts(character);
+    if (c.active >= c.maxActive) return { allowed: false, reason: `Höchstens ${c.maxActive} Zauber/Liturgien beim Erfahrungsgrad` };
+    if (!isOwnSpell(spell, getTraditions(character)) && c.foreign >= c.maxForeign) return { allowed: false, reason: `Höchstens ${c.maxForeign} Fremdzauber beim Erfahrungsgrad` };
+  }
+  if (calculateAPBreakdown(character).remaining < getSpellLearnCost(spell)) return { allowed: false, reason: 'Nicht genügend AP' };
+  return { allowed: true };
+}
+
+export function getSpellLearnCost(spell: Spell): number {
+  return spell.kind === 'Zaubertrick' ? 1 : SF_FACTOR[spell.sf ?? 'A'];
+}
+
+export function canRaiseSpell(character: Character, entry: SpellEntry): { allowed: boolean; reason?: string } {
+  if (entry.removed) return { allowed: false, reason: 'Entfernt: zuerst mit ↺ zurückholen' };
+  if (entry.value === null || !entry.spell?.sf) return { allowed: false, reason: 'Kein Fertigkeitswert' };
+  const max = getSpellMax(character);
+  if (entry.value >= max) return { allowed: false, reason: `Höchstwert ${max} erreicht (Erfahrungsgrad, ohne Merkmalskenntnis höchstens ${MAX_SPELL_FW})` };
+  if (calculateAPBreakdown(character).remaining < getStepCost(entry.spell.sf, entry.value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  return { allowed: true };
 }
 
 // Wählbar, wenn Spezies/Kultur passen und die Mindestwerte innerhalb der Erfahrungsgrad-Grenzen liegen

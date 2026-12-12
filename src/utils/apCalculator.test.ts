@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { calculateAPBreakdown, canAddTrait, canUseSpells, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, getSpellCounts, getSpellEntries, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { TALENTS } from '../data/talents';
-import { COMBAT_TECHNIQUES } from '../data/reference';
+import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
 import type { Character } from '../types/character';
 
 const store = () => useCharacterStore.getState();
@@ -189,6 +189,73 @@ describe('Kampftechniken steigern', () => {
   });
 });
 
+describe('Zauber & Liturgien lernen', () => {
+  const spell = (name: string) => SPELL_BY_NAME.get(name)!;
+  const entry = (name: string) => getSpellEntries(store().character).find(e => e.name === name);
+  const zauberer = () => store().addTrait('vorteil:zauberer'); // 25 AP, ohne Tradition: nur 'Allgemein' ist eigen
+
+  it('activates for 1× factor, raises by the cost table up to the Erfahrungsgrad and can be removed again', () => {
+    zauberer();
+    const before = store().getAPBreakdown().total;
+    store().learnSpell(spell('Armatrutz')); // Allgemein, Faktor C
+    expect([entry('Armatrutz')?.value, store().getAPBreakdown().spells]).toEqual([0, 3]);
+    for (let i = 0; i < 20; i++) store().changeSpell('Armatrutz', 1);
+    expect([entry('Armatrutz')?.value, entry('Armatrutz')?.ap]).toEqual([10, 3 + 10 * 3]); // Erfahren: 10
+    for (let i = 0; i < 11; i++) store().changeSpell('Armatrutz', -1);
+    expect(entry('Armatrutz')).toBeUndefined();
+    expect(store().getAPBreakdown().total).toBe(before);
+    expect(canLearnSpell(store().character, SPELLS.find(s => s.kind === 'Liturgie')!).allowed).toBe(false); // braucht Geweihter
+  });
+
+  it('charges Zaubertricks 1 AP and limits foreign spells', () => {
+    zauberer();
+    const trick = SPELLS.find(s => s.kind === 'Zaubertrick')!;
+    store().learnSpell(trick);
+    expect([entry(trick.name)?.value, entry(trick.name)?.ap]).toEqual([null, 1]);
+    const foreign = SPELLS.filter(s => s.kind === 'Zauber' && s.sf && !(s.spread ?? '').includes('Allgemein')).slice(0, 3);
+    foreign.forEach(s => store().learnSpell(s));
+    expect(getSpellCounts(store().character)).toMatchObject({ active: 2, foreign: 2, maxForeign: 2 }); // Erfahren: 2 Fremdzauber
+    expect(canLearnSpell(store().character, foreign[2]).reason).toBe('Höchstens 2 Fremdzauber beim Erfahrungsgrad');
+  });
+
+  it('keeps package spells free, raises them above the package value, refunds AP below it and ignores spells the hero cannot cast', () => {
+    store().setProfession('borongeweihter');
+    const pkg = getSpellEntries(store().character).find(e => e.spell?.sf && e.value !== null)!;
+    expect(pkg.ap).toBe(0);
+    store().changeSpell(pkg.name, 1);
+    expect(entry(pkg.name)?.ap).toBeGreaterThan(0);
+    store().changeSpell(pkg.name, -1);
+    expect([entry(pkg.name)?.ap, store().character.spells, store().character.spellCuts]).toEqual([0, {}, {}]);
+
+    const total = () => store().getAPBreakdown().total;
+    const start = total();
+    const active = getSpellCounts(store().character).active;
+    const factor = { A: 1, B: 2, C: 3, D: 4 }[pkg.spell!.sf!];
+    store().changeSpell(pkg.name, -1);
+    expect([entry(pkg.name)?.value, total()]).toEqual([pkg.value! - 1, start - factor]);
+    for (let i = 0; i < pkg.value!; i++) store().changeSpell(pkg.name, -1); // unter 0: entfernt, samt Aktivierung
+    expect([entry(pkg.name)?.removed, total()]).toEqual([true, start - (pkg.value! + 1) * factor]);
+    expect(getSpellCounts(store().character).active).toBe(active - 1);
+    expect(isValidCharacter(store().character)).toBe(true);
+    store().resetSpell(pkg.name);
+    expect([entry(pkg.name)?.value, total()]).toEqual([pkg.value, start]);
+
+    store().removeSpell('Die Zwölf Segnungen'); // Pflicht für Geweihte der Zwölfgötter
+    expect(store().character.spellCuts).toEqual({});
+    store().removeSpell(pkg.name);
+    store().setProfession('kriegerin'); // anderes Paket: alte Kürzungen gelten nicht weiter
+    expect(store().character.spellCuts).toEqual({});
+
+    const c = { ...store().character, professionId: '', spells: { Armatrutz: 5 } };
+    expect(calculateAPBreakdown(c).spells).toBe(0); // kein Zauberer: zählt nicht
+    expect(isValidCharacter(c)).toBe(true);
+    expect(isValidCharacter({ ...c, spells: { Unsinn: 1 } })).toBe(false);
+    const { spells: _, spellCuts: __, ...old } = c;
+    store().loadCharacter(old as Character);
+    expect([store().character.spells, store().character.spellCuts]).toEqual([{}, {}]);
+  });
+});
+
 it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
   const c: Character = {
     ...store().character,
@@ -278,12 +345,16 @@ describe('Profession', () => {
   it('shows spells only for Zauberer or Geweihter', () => {
     store().setProfession('kriegerin');
     const c = store().character;
-    expect(canUseSpells(c)).toBe(false);
-    expect(canUseSpells({ ...c, traits: [{ id: 'vorteil:zauberer', level: 1 }] })).toBe(true);
-    expect(canUseSpells({ ...c, traits: [{ id: 'vorteil:blutzauberer', level: 1 }] })).toBe(false);
-    expect(canUseSpells({ ...c, professionId: '', speciesChoice: { speciesId: 'elf', propertyChoices: {} } })).toBe(true);
+    expect(getSpellsTitle(c)).toBe('');
+    expect(getSpellsTitle({ ...c, traits: [{ id: 'vorteil:zauberer', level: 1 }] })).toBe('Zauber & Rituale');
+    expect(getSpellsTitle({ ...c, traits: [{ id: 'vorteil:blutzauberer', level: 1 }] })).toBe('');
+    const elf = { ...c, professionId: '', speciesChoice: { speciesId: 'elf', propertyChoices: {} } };
+    expect(getSpellsTitle(elf)).toBe('Zauber & Rituale');
+    expect(getSpellsTitle({ ...elf, traits: [{ id: 'vorteil:geweihter', level: 1 }] })).toBe('Magie & Götterwirken');
     store().setProfession('borongeweihter');
-    expect(canUseSpells(store().character)).toBe(true);
+    expect(getSpellsTitle(store().character)).toBe('Liturgien & Zeremonien');
+    store().setProfession('belhankaner-magierin');
+    expect(getSpellsTitle(store().character)).toBe('Zauber & Rituale');
   });
 
   it('applies combat technique choices and variants', () => {

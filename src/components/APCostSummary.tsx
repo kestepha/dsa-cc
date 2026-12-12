@@ -1,5 +1,5 @@
 import { useCharacterStore } from '../store/characterStore';
-import { BASE_PROPERTY_VALUE, START_PROPERTY_POINTS, getPropertyCost } from '../utils/apCalculator';
+import { BASE_PROPERTY_VALUE, START_PROPERTY_POINTS, getPropertyCost, getSpellsTitle } from '../utils/apCalculator';
 import { PROPERTY_KEYS, PROPERTY_NAMES } from '../types/character';
 import { ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 
@@ -8,6 +8,7 @@ export default function APCostSummary() {
   const getAPBreakdown = useCharacterStore(s => s.getAPBreakdown);
   const getSpeciesBaseProperties = useCharacterStore(s => s.getSpeciesBaseProperties);
   const breakdown = getAPBreakdown();
+  const spellsTitle = getSpellsTitle(character);
   const speciesBase = getSpeciesBaseProperties();
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
 
@@ -76,6 +77,7 @@ export default function APCostSummary() {
         <CostLine label="Sonderfertigkeiten" cost={breakdown.specialAbilities} />
         <CostLine label="Talente" cost={breakdown.talents} />
         <CostLine label="Kampftechniken" cost={breakdown.combatTechniques} />
+        {spellsTitle && <CostLine label={spellsTitle} cost={breakdown.spells} />}
         <CostLine label="Sprachen & Schriften" cost={breakdown.languages} />
 
         <div className="gold-divider" />

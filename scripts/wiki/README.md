@@ -8,7 +8,7 @@ Erzeugen die Spieldaten in `src/data/` aus dem [DSA Regel-Wiki](https://dsa.ulis
 | `crawl.py traits` | Kategorieseiten Vor-/Nachteile, Sonderfertigkeiten | `.wiki-cache/traits.json` (Index) |
 | `crawl.py professions` | Professionsseiten | `.wiki-cache/professions.json` (Index) |
 | `gen_traits.py` | beide Indizes, `cultureDetails.ts` | `traits.json`, `traitRecommendations.json` |
-| `gen_reference.py` | Kampftechniken, Sprachen/Schriften, Zauber-/Liturgielisten | `combatTechniques.json`, `languages.json`, `spells.json` |
+| `gen_reference.py` | Kampftechniken, Sprachen/Schriften, Zauber-/Liturgielisten und jede Zauber-/Liturgieseite (Probe, Faktor, Merkmal/Aspekt, Verbreitung) | `combatTechniques.json`, `languages.json`, `spells.json` |
 | `gen_professions.py` | Professions-Index, `traits.json`, Referenzdaten, `talents.ts`, `species.ts`, `cultures.ts` | `professions.json` |
 
 ## Alles neu erzeugen

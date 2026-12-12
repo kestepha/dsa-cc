@@ -14,7 +14,7 @@ import Sonderfertigkeiten from './components/Sonderfertigkeiten';
 import CombatTechniques from './components/CombatTechniques';
 import Spells from './components/Spells';
 import Languages from './components/Languages';
-import { canUseSpells, isValidCharacter } from './utils/apCalculator';
+import { getSpellsTitle, isValidCharacter } from './utils/apCalculator';
 
 const STEPS = [
   { title: 'Erfahrungsgrad', icon: '⚔' },
@@ -24,7 +24,7 @@ const STEPS = [
   { title: 'Eigenschaften', icon: '📊' },
   { title: 'Talente', icon: '📜' },
   { title: 'Kampftechniken', icon: '🗡' },
-  { title: 'Zauber & Liturgien', icon: '✧' },
+  { title: '', icon: '✧' }, // Name je nach Held: getSpellsTitle
   { title: 'Sprachen & Schriften', icon: '✒' },
   { title: 'Vor- & Nachteile', icon: '⚖' },
   { title: 'Sonderfertigkeiten', icon: '✦' },
@@ -48,8 +48,8 @@ function App() {
   const [importError, setImportError] = useState<string | null>(null);
 
   const breakdown = getAPBreakdown();
-  const showSpells = canUseSpells(character);
-  const visibleSteps = STEPS.map((_, i) => i).filter(i => i !== SPELLS_STEP || showSpells);
+  const spellsTitle = getSpellsTitle(character);
+  const visibleSteps = STEPS.map((_, i) => i).filter(i => i !== SPELLS_STEP || spellsTitle);
   const previousStep = visibleSteps.filter(i => i < currentStep).pop();
   const nextStep = visibleSteps.find(i => i > currentStep);
 
@@ -206,7 +206,7 @@ function App() {
                   }`}
                 >
                   <span>{step.icon}</span>
-                  <span className="hidden sm:inline">{step.title}</span>
+                  <span className="hidden sm:inline">{i === SPELLS_STEP ? spellsTitle : step.title}</span>
                   <span className="sm:hidden">{i + 1}</span>
                 </button>
               ))}
