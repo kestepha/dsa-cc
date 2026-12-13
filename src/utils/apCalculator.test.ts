@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
@@ -422,6 +422,13 @@ it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
     AW: 8, INI: 15, GS: 8, WS: 7, SchiP: 3, // 7.5, 14.5, 6.5 round up
   });
   expect(getDerivedValues({ ...c, speciesChoice: { speciesId: '', propertyChoices: {} } }).LE).toBeNull();
+});
+
+it('treats Geoden spells as own spells of the Brobim-Geoden', () => {
+  const geoden = SPELLS.filter(s => s.kind === 'Zauber' && s.spread === 'Geoden');
+  expect(geoden.length).toBeGreaterThan(0);
+  expect(geoden.every(s => isOwnSpell(s, ['Brobim-Geoden']))).toBe(true);
+  expect(geoden.some(s => isOwnSpell(s, ['Gildenmagier']))).toBe(false);
 });
 
 describe('AE und KE', () => {

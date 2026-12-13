@@ -542,7 +542,7 @@ const TRADITION_RULES: Record<string, Omit<TraditionRule, 'name'>> = {
   Meistertalentierte: { max: 0, noTricks: true },
   Schelme: { max: 0, lowFactor: 'AB', any: true, banned: ['Dämonisch'] }, // max = Stufe der SF Imitationszauberei
   Borbaradianer: { ownOnly: true },
-  'Brobim-Geoden': { also: 'Geoden' }, // das Wiki nennt die Verbreitung nicht; ihr Paket besteht aus Geodenzaubern
+  'Brobim-Geoden': { also: 'Geoden' }, // Hausentscheidung, das Wiki nennt die Verbreitung nicht
   'Karfunkel-Elfen': { also: 'Elfen' },
   Kristallomanten: { banned: ['Dämonisch'] },
   Petromantierer: { banned: ['Dämonisch', 'Sphären', 'Temporal'] },
