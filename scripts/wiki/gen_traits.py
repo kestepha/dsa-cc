@@ -120,7 +120,9 @@ for p, info in idx.items():
          'reqs': parse_prereq(prereq, max_level)}
     t.update(cost)
     lead = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH'}.get(field(lines, 'Leiteigenschaft'))
-    if lead and name.startswith('Tradition ('): t['lead'] = lead
+    if lead and name.startswith('Tradition ('):
+        t['lead'] = lead
+        if re.search(r'Leiteigenschaft der Tradition ist \w+, allerdings wird diese nur zur Hälfte', ' '.join(lines)): t['leadHalf'] = True
     traits.append(t)
 
 # resolve prerequisite segments to checks
@@ -228,6 +230,7 @@ for t in traits:
     if t.get('perUnit'): r['perUnit'] = True
     if t.get('ranked'): r['ranked'] = True
     if t.get('lead'): r['lead'] = t['lead']
+    if t.get('leadHalf'): r['leadHalf'] = True
     checks = [{k: (fix(v) if k == 'trait' else v) for k, v in c.items() if k != 'text'} for c in t['checks'] if c['type'] != 'text']
     if checks: r['checks'] = checks
     rows.append(r)

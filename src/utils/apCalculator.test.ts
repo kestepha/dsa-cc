@@ -4,6 +4,7 @@ import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
 import { TALENTS } from '../data/talents';
+import { TRAITS } from '../data/traits';
 import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
 import type { Character } from '../types/character';
 
@@ -421,6 +422,40 @@ it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
     AW: 8, INI: 15, GS: 8, WS: 7, SchiP: 3, // 7.5, 14.5, 6.5 round up
   });
   expect(getDerivedValues({ ...c, speciesChoice: { speciesId: '', propertyChoices: {} } }).LE).toBeNull();
+});
+
+describe('AE und KE', () => {
+  const energies = (tradition: string, MU: number, IN: number, extra: Character['traits'] = []) => {
+    const calling = !tradition ? [] : [{ id: tradition.startsWith('karmal') ? 'vorteil:geweihter' : 'vorteil:zauberer', level: 1 }, { id: tradition, level: 1 }];
+    const base = store().character;
+    const { AE, KE } = getDerivedValues({
+      ...base, professionId: '', speciesChoice: { speciesId: 'mensch', propertyChoices: {} },
+      properties: { ...base.properties, MU, IN }, traits: [...calling, ...extra],
+    });
+    return [AE, KE];
+  };
+
+  it('adds the Leiteigenschaft of the tradition to 20 (wiki examples)', () => {
+    expect(energies('magisch:tradition-elfen', 8, 14)).toEqual([34, null]);
+    expect(energies('karmal:tradition-boronkirche', 14, 8)).toEqual([null, 34]);
+    expect(energies('', 14, 14)).toEqual([null, null]);
+  });
+
+  it('adds half of it, rounded up, or nothing where the tradition says so', () => {
+    expect(TRAITS.filter(t => t.leadHalf).map(t => t.id)).toEqual(['animisten', 'darna', 'zauberalchimisten', 'zauberbarden', 'zaubertaenzer'].map(s => `magisch:tradition-${s}`));
+    expect(energies('magisch:tradition-animisten', 8, 13)).toEqual([27, null]);
+    expect(energies('magisch:tradition-intuitive-zauberer', 8, 14)).toEqual([20, null]);
+  });
+
+  it('applies Hohe and Niedrige Astral-/Karmalkraft per level', () => {
+    expect(energies('magisch:tradition-elfen', 8, 14, [{ id: 'vorteil:hohe-astralkraft', level: 3 }])).toEqual([37, null]);
+    expect(energies('karmal:tradition-boronkirche', 14, 8, [{ id: 'nachteil:niedrige-karmalkraft', level: 2 }])).toEqual([null, 32]);
+  });
+
+  it('starts at 20 for an elf without a tradition', () => {
+    const c = store().character;
+    expect(getDerivedValues({ ...c, professionId: '', traits: [], speciesChoice: { speciesId: 'elf', propertyChoices: {} } }).AE).toBe(20);
+  });
 });
 
 describe('Merkmals- und Aspektkenntnis', () => {

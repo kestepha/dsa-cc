@@ -107,6 +107,7 @@ export interface Trait {
   perUnit?: boolean; // mehrfach wählbar (pro Talent, pro Giftart, …)
   ranked?: boolean; // Merkmals-/Aspektkenntnis: `costs` gelten für die erste, zweite, dritte Wahl
   lead?: PropertyKey; // Leiteigenschaft einer Tradition; fehlt, wenn sie keine hat
+  leadHalf?: boolean; // zählt nur zur Hälfte (aufgerundet) für die AE
   checks?: TraitCheck[];
 }
 

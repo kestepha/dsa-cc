@@ -308,18 +308,30 @@ export function canIncreaseTalent(character: Character, talent: Talent): { allow
   return { allowed: true };
 }
 
+// 20 + Leiteigenschaft (manche Traditionen nur zur Hälfte, aufgerundet) ± Hohe/Niedrige Astral-/Karmalkraft; bei mehreren Traditionen zählt die höchste
+function getEnergy(character: Character, kind: 'magisch' | 'karmal', power: 'astralkraft' | 'karmalkraft'): number {
+  const traits = getAllTraits(character);
+  const levels = (id: string) => traits.filter(t => t.id === id).reduce((sum, t) => sum + t.level, 0);
+  const leads = traits.filter(t => t.id.startsWith(`${kind}:tradition-`)).map(t => {
+    const { lead, leadHalf } = TRAIT_BY_ID.get(t.id) ?? {};
+    return lead ? Math.ceil(character.properties[lead] / (leadHalf ? 2 : 1)) : 0;
+  });
+  return 20 + Math.max(0, ...leads) + levels(`vorteil:hohe-${power}`) - levels(`nachteil:niedrige-${power}`);
+}
+
 // Basiswerte nach https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-12-basiswerte-berechnen.html
 // (die Beispiele dort runden .5 auf). Wundschwelle = KO/2 wie in Blanco.pdf.
-// shortcut: AE/KE brauchen Tradition und Vorteil Zauberer/Geweihter, Vor-/Nachteil-Modifikatoren fehlen; nachrüsten, sobald Vor-/Nachteile modelliert sind
+// shortcut: Vor-/Nachteile ändern nur AE und KE, nicht LE, SchiP usw.; nachrüsten laut NEXT_STEPS.md
 export function getDerivedValues(character: Character): Record<DerivedKey, number | null> {
   const p = character.properties;
   const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
+  const { magic, karma } = getCalling(character);
   const fromSpecies = (base: number | undefined, add: number) => (base === undefined ? null : base + add);
   return {
     LE: fromSpecies(species?.leGrundwert, 2 * p.KO),
-    AE: null,
-    KE: null,
+    AE: magic ? getEnergy(character, 'magisch', 'astralkraft') : null,
+    KE: karma ? getEnergy(character, 'karmal', 'karmalkraft') : null,
     SK: fromSpecies(species?.skGrundwert, Math.round((p.MU + p.KL + p.IN) / 6)),
     ZK: fromSpecies(species?.zaGrundwert, Math.round((2 * p.KO + p.KK) / 6)),
     AW: Math.round(p.GE / 2),
