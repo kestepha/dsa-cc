@@ -601,6 +601,8 @@ describe('Profession', () => {
     expect(getSpellsTitle(hero('zsahh-priesterin'))).toBe('Liturgien & Zeremonien');
     const lost = PROFESSIONS.flatMap(p => (p.spellChoices ?? []).filter(c => c.options.length === 0).map(() => p.id));
     expect(lost).toEqual([]);
+    const unknown = PROFESSIONS.flatMap(p => (p.spellChoices ?? []).flatMap(c => c.options.filter(o => !SPELL_BY_NAME.has(o.name)).map(o => `${p.id}: ${o.name}`)));
+    expect(unknown).toEqual([]);
   });
 
   it('shows spells only for Zauberer or Geweihter', () => {
