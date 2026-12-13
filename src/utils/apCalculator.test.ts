@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { compareSpells, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
@@ -422,6 +422,19 @@ it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
     AW: 8, INI: 15, GS: 8, WS: 7, SchiP: 3, // 7.5, 14.5, 6.5 round up
   });
   expect(getDerivedValues({ ...c, speciesChoice: { speciesId: '', propertyChoices: {} } }).LE).toBeNull();
+});
+
+it('sorts the library by name, Faktor or Merkmal, entries without one last', () => {
+  const spells = ['Abkühlung', 'Ignifaxius', 'Armatrutz', 'Ablativum', 'Eidsegen'].map(n => SPELL_BY_NAME.get(n)!);
+  const sorted = (by: 'name' | 'sf' | 'feature') => [...spells].sort((a, b) => compareSpells(a, b, by)).map(s => s.name);
+  expect(sorted('name')).toEqual(['Abkühlung', 'Ablativum', 'Armatrutz', 'Eidsegen', 'Ignifaxius']);
+  expect(sorted('sf').slice(-4)).toEqual(['Ignifaxius', 'Ablativum', 'Abkühlung', 'Eidsegen']); // C, D, ohne Faktor
+  expect(sorted('feature')).toEqual(['Ablativum', 'Abkühlung', 'Ignifaxius', 'Armatrutz', 'Eidsegen']); // Antimagie, Elementar, Heilung …
+});
+
+it('has a short effect text for the spells', () => {
+  expect(SPELLS.filter(s => !s.effect).map(s => s.name)).toEqual(['Beeren & Nüsse']); // leere Wiki-Seite
+  expect(Math.max(...SPELLS.map(s => s.effect?.length ?? 0))).toBeLessThanOrEqual(160);
 });
 
 it('treats Geoden spells as own spells of the Brobim-Geoden', () => {

@@ -662,6 +662,18 @@ export function getSpellMax(character: Character, spell?: Spell): number {
   return getAllTraits(character).some(t => t.id === getKnowledgeId(spell) && themes.includes(t.spec ?? '')) ? max : MAX_SPELL_FW;
 }
 
+// Merkmal bei Zaubern, Gottheit bzw. Schamanentradition (aus der Verbreitung) bei Liturgien
+export const getSpellTags = (s: Spell) => s.kind === 'Segnung' ? [] : (s.feature ?? (s.spread ?? '').split(',').map(x => x.split('(')[0].trim()).join(','))
+  .split(',').map(f => f.trim()).filter(Boolean);
+
+// Sortierung der Bibliothek, bei Gleichstand nach Name; Einträge ohne Faktor bzw. Merkmal stehen am Ende
+export type SpellSort = 'name' | 'sf' | 'feature';
+export function compareSpells(a: Spell, b: Spell, by: SpellSort): number {
+  const key = (s: Spell) => (by === 'name' ? '' : by === 'sf' ? s.sf : getSpellTags(s)[0]);
+  const [x, y] = [key(a), key(b)];
+  return Number(x === undefined) - Number(y === undefined) || (x ?? '').localeCompare(y ?? '', 'de') || a.name.localeCompare(b.name, 'de');
+}
+
 // --- Merkmalskenntnis (Zauber) und Aspektkenntnis (Liturgien): das gewählte Merkmal bzw. der Aspekt steht in `spec`
 const KNOWLEDGE_SPELLS = 3;
 const KNOWLEDGE_FW = 10;

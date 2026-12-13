@@ -142,6 +142,7 @@ export interface Spell {
   sf?: 'A' | 'B' | 'C' | 'D';
   feature?: string; // Merkmal (Zauber) bzw. Aspekt (Liturgie)
   spread?: string; // Verbreitung: Traditionen bzw. Gottheiten
+  effect?: string; // Anfang der Wirkung laut Wiki
   animal?: string; // Animistenkraft je Tierart: ein Eintrag pro Tier
   asp?: string; // AsP-Kosten, nur bei `animal`
   needs?: string; // Animistenkraft, die vorher auf FW 10 sein muss

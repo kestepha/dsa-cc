@@ -4,7 +4,7 @@
 
 Schreibt combatTechniques.json, languages.json und spells.json (ohne Zielordner nach src/data/).
 """
-import json, os, re, sys
+import json, os, re, sys, textwrap
 from crawl import nav_links
 from wikilib import BASE, DATA, clean, fetch, field, main_html, page_lines
 
@@ -112,6 +112,9 @@ def spells():
             for key, label in (('feature', 'Merkmal'), ('feature', 'Aspekt'), ('spread', 'Verbreitung')):
                 if field(lines, label) and key not in s:
                     s[key] = field(lines, label)
+            effect = re.sub(r' ([.,;])', r'\1', field(lines, 'Wirkung'))
+            if effect:  # nur der Anfang als Kurztext, alles Weitere steht auf der verlinkten Seite
+                s['effect'] = textwrap.shorten(effect, 160, placeholder=' …')
             if kind == 'Segnung':
                 named = [g.strip() for g in field(lines, 'Anmerkung').split(':')[-1].split(',')]
                 if named[0] != 'allgemein':

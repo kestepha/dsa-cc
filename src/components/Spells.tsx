@@ -3,17 +3,14 @@ import { useCharacterStore } from '../store/characterStore';
 import { SPELLS } from '../data/reference';
 import type { Spell, SpellKind } from '../types/character';
 import {
-  MAX_SPELL_FW, canLearnSpell, getCalling, canRaiseSpell, getCurseAP, getPatronAnimal, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
-  getSpellLearnCost, getSpellsTitle, getTalentMax, getStepCost, getTraditions, isLearnableAction, isMandatorySpell, isOwnSpell,
+  MAX_SPELL_FW, type SpellSort, canLearnSpell, compareSpells, getCalling, canRaiseSpell, getCurseAP, getPatronAnimal, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
+  getSpellLearnCost, getSpellTags, getSpellsTitle, getTalentMax, getStepCost, getTraditions, isLearnableAction, isMandatorySpell, isOwnSpell,
 } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
 const PAGE = 24;
-// Filter: Merkmal bei Zaubern, Gottheit bzw. Schamanentradition (aus der Verbreitung) bei Liturgien
 // Magische Handlungen und Segnungen anderer Traditionen sind nicht lernbar und werden nicht gezeigt
 const ownOnlyKinds: SpellKind[] = ['Magische Handlung', 'Segnung'];
-const tags = (s: Spell) => s.kind === 'Segnung' ? [] : (s.feature ?? (s.spread ?? '').split(',').map(x => x.split('(')[0].trim()).join(','))
-  .split(',').map(f => f.trim()).filter(Boolean);
 
 // Einträge je Tierart teilen sich eine Karte mit Auswahl
 const cardName = (s: Spell) => s.animal ? s.name.replace(`(${s.animal})`, '(Tierart)') : s.name;
@@ -31,6 +28,7 @@ export default function Spells() {
   const title = getSpellsTitle(character);
   const { magic, karma } = getCalling(character);
   const book = [magic && 'Zauberbuch', karma && 'Vademecum'].filter(Boolean).join(' & ');
+  const tagLabel = magic && karma ? 'Merkmal/Gottheit' : karma ? 'Gottheit' : 'Merkmal';
   const flat = [kinds.includes('Zaubertrick') && 'Zaubertricks', kinds.includes('Segnung') && 'Segnungen'].filter(Boolean).join(' und ');
   const traditions = getTraditions(character);
   const missing = [magic && !getTraditions(character, 'magisch').length && 'magische', karma && !getTraditions(character, 'karmal').length && 'karmale'].filter(Boolean).join(' und keine ');
@@ -43,6 +41,7 @@ export default function Spells() {
   const [kind, setKind] = useState<SpellKind | ''>('');
   const [feature, setFeature] = useState('');
   const [ownOnly, setOwnOnly] = useState(traditions.length > 0);
+  const [sort, setSort] = useState<SpellSort>('name');
   const [limit, setLimit] = useState(PAGE);
   const [animal, setAnimal] = useState(''); // gilt für alle Karten: der Held hat nur einen primären Tierpatron
   const filter = <T,>(set: (v: T) => void) => (v: T) => { set(v); setLimit(PAGE); };
@@ -55,14 +54,16 @@ export default function Spells() {
   const known = new Set(entries.map(e => e.name));
   const pool = SPELLS.filter(s => kinds.includes(s.kind) && !known.has(s.name) && (!kind || s.kind === kind)
     && (!ownOnlyKinds.includes(s.kind) || isLearnableAction(character, s)));
-  const featureOptions = [...new Set(pool.flatMap(tags))].sort((a, b) => a.localeCompare(b, 'de'));
+  const featureOptions = [...new Set(pool.flatMap(getSpellTags))].sort((a, b) => a.localeCompare(b, 'de'));
   const q = query.trim().toLowerCase();
-  const hits = pool.filter(s => (!feature || tags(s).includes(feature))
+  const hits = pool.filter(s => (!feature || getSpellTags(s).includes(feature))
     && (!ownOnly || ownOnlyKinds.includes(s.kind) || isOwnSpell(s, traditions))
     && (!q || s.name.toLowerCase().includes(q) || (s.spread ?? '').toLowerCase().includes(q)));
 
-  const cards = [...hits.reduce((map, s) => map.set(cardName(s), [...(map.get(cardName(s)) ?? []), s]), new Map<string, Spell[]>())];
   const patron = animal || getPatronAnimal(entries);
+  const cards = [...hits.reduce((map, s) => map.set(cardName(s), [...(map.get(cardName(s)) ?? []), s]), new Map<string, Spell[]>())]
+    .map(([card, variants]) => ({ card, variants, s: variants.find(v => v.animal === patron) ?? variants[0] }))
+    .sort((a, b) => compareSpells(a.s, b.s, sort));
 
   return (
     <div className="dark-panel">
@@ -226,7 +227,7 @@ export default function Spells() {
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm">
             <label className="flex items-center gap-2 text-abyss-200">
-              {magic && karma ? 'Merkmal/Gottheit' : karma ? 'Gottheit' : 'Merkmal'}
+              {tagLabel}
               <select
                 value={feature}
                 onChange={e => filter(setFeature)(e.target.value)}
@@ -234,6 +235,18 @@ export default function Spells() {
               >
                 <option value="">alle</option>
                 {featureOptions.map(f => <option key={f} value={f}>{f}</option>)}
+              </select>
+            </label>
+            <label className="flex items-center gap-2 text-abyss-200">
+              Sortieren nach
+              <select
+                value={sort}
+                onChange={e => filter(setSort)(e.target.value as SpellSort)}
+                className="bg-abyss-900/50 border border-gold-500/30 rounded px-2 py-1 text-parchment-100"
+              >
+                <option value="name">Name</option>
+                <option value="sf">Faktor</option>
+                <option value="feature">{tagLabel}</option>
               </select>
             </label>
             <label className="flex items-center gap-2 text-abyss-200 cursor-pointer">
@@ -250,8 +263,7 @@ export default function Spells() {
           <p className="text-abyss-300 text-sm italic">Keine Treffer. Lockere die Filter, z. B. „nur eigene Tradition“.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            {cards.slice(0, limit).map(([card, variants]) => {
-              const s = variants.find(v => v.animal === patron) ?? variants[0];
+            {cards.slice(0, limit).map(({ card, variants, s }) => {
               const learn = canLearnSpell(character, s);
               const own = ownOnlyKinds.includes(s.kind) || isOwnSpell(s, traditions);
               return (
@@ -266,6 +278,7 @@ export default function Spells() {
                   <div className="text-xs text-abyss-300">
                     {s.probe ? `Probe ${s.probe.join('/')}` : 'ohne Probe'}{s.sf && ` · SF ${s.sf}`}
                   </div>
+                  {s.effect && <p className="text-xs text-abyss-100">{s.effect}</p>}
                   {s.animal && (
                     <select
                       value={s.animal}
