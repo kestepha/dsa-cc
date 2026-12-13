@@ -18,7 +18,7 @@ def fetch(path):
     if os.path.exists(f):
         return decode(open(f, 'rb').read())
     os.makedirs(CACHE, exist_ok=True)
-    url = BASE + urllib.parse.quote(urllib.parse.unquote(path), safe='/%.-_?=&+')
+    url = BASE + urllib.parse.quote(path, safe='/%.-_?=&+')  # nicht vorher dekodieren: '%26' im Namen würde sonst zum Trennzeichen
     for attempt in range(3):
         try:
             with urllib.request.urlopen(url, timeout=30) as r:

@@ -433,7 +433,8 @@ it('sorts the library by name, Faktor or Merkmal, entries without one last', () 
 });
 
 it('has a short effect text for the spells', () => {
-  expect(SPELLS.filter(s => !s.effect).map(s => s.name)).toEqual(['Beeren & Nüsse']); // leere Wiki-Seite
+  expect(SPELLS.filter(s => !s.effect || !s.spread).map(s => s.name)).toEqual([]);
+  expect(isOwnSpell(SPELL_BY_NAME.get('Beeren & Nüsse')!, ['Druiden'])).toBe(true); // '&' im Link: Seite fehlte früher
   expect(Math.max(...SPELLS.map(s => s.effect?.length ?? 0))).toBeLessThanOrEqual(160);
 });
 
