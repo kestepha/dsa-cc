@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
@@ -311,7 +311,7 @@ export function canIncreaseTalent(character: Character, talent: Talent): { allow
 // 20 + Leiteigenschaft (manche Traditionen nur zur Hälfte, aufgerundet) ± Hohe/Niedrige Astral-/Karmalkraft; bei mehreren Traditionen zählt die höchste
 function getEnergy(character: Character, kind: 'magisch' | 'karmal', power: 'astralkraft' | 'karmalkraft'): number {
   const traits = getAllTraits(character);
-  const levels = (id: string) => traits.filter(t => t.id === id).reduce((sum, t) => sum + t.level, 0);
+  const levels = (id: string) => Math.max(0, ...traits.filter(t => t.id === id).map(t => t.level));
   const leads = traits.filter(t => t.id.startsWith(`${kind}:tradition-`)).map(t => {
     const { lead, leadHalf } = TRAIT_BY_ID.get(t.id) ?? {};
     return lead ? Math.ceil(character.properties[lead] / (leadHalf ? 2 : 1)) : 0;
@@ -358,7 +358,7 @@ export function getTraitCost(chosen: ChosenTrait, among: ChosenTrait[] = []): nu
   const t = TRAIT_BY_ID.get(chosen.id);
   if (!t || chosen.free) return 0;
   if (t.ranked && t.costs) return t.costs[Math.min(Math.max(0, among.filter(c => c.id === chosen.id).indexOf(chosen)), t.costs.length - 1)];
-  if (t.costs) return t.costs.slice(0, chosen.level).reduce((a, b) => a + b, 0);
+  if (t.costs) return t.costs.slice(chosen.paidLevel ?? 0, chosen.level).reduce((a, b) => a + b, 0);
   if (t.options) return t.options.find(o => o.label === chosen.option)?.cost ?? t.options[0].cost;
   return Math.max(0, chosen.ap ?? 0);
 }
@@ -402,13 +402,14 @@ export function getUnmetPrerequisites(character: Character, id: string, level: n
   return unmet;
 }
 
+const isRepeatable = (t: Trait) => t.perUnit || t.ranked || !!t.options || (!t.costs && !t.options);
+
 // Hinzufügen erlaubt? Prüft Doppelwahl, Voraussetzungen und die 80-AP-Grenzen für Vor- und Nachteile
 export function canAddTrait(character: Character, id: string): { allowed: boolean; reason?: string } {
   const t = TRAIT_BY_ID.get(id);
   if (!t) return { allowed: false, reason: 'Unbekannter Eintrag' };
-  const repeatable = t.perUnit || t.ranked || !!t.options || (!t.costs && !t.options);
   const all = getAllTraits(character);
-  if (!repeatable && all.some(c => c.id === id)) return { allowed: false, reason: 'Bereits gewählt' };
+  if (!isRepeatable(t) && all.some(c => c.id === id)) return { allowed: false, reason: 'Bereits gewählt' };
   if (t.ranked && all.filter(c => c.id === id).length >= t.costs!.length) return { allowed: false, reason: `Höchstens ${t.costs!.length}-mal wählbar` };
   const unmet = getUnmetPrerequisites(character, id, 1);
   if (unmet.length) return { allowed: false, reason: `Voraussetzung fehlt: ${unmet.join(', ')}` };
@@ -476,9 +477,18 @@ export function getProfessionPackage(character: Character): ProfessionPackage | 
   };
 }
 
+// Selbst gewählter Eintrag neben dem Paket: null, solange die Profession ihn mitbringt (er bleibt gespeichert und gilt ohne sie wieder);
+// eine höhere Stufe kostet nur den Unterschied
+export function getOwnTrait(c: ChosenTrait, fromPackage: ChosenTrait[]): ChosenTrait | null {
+  const t = TRAIT_BY_ID.get(c.id);
+  const paidLevel = !t || isRepeatable(t) ? 0 : Math.max(0, ...fromPackage.filter(p => p.id === c.id).map(p => p.level));
+  return !paidLevel ? c : paidLevel >= c.level ? null : { ...c, paidLevel };
+}
+
 // Alle Vor-/Nachteile und SF: aus der Profession abgeleitete zuerst, dann die selbst gewählten
 export function getAllTraits(character: Character): ChosenTrait[] {
-  return [...(getProfessionPackage(character)?.traits ?? []), ...character.traits];
+  const fromPackage = getProfessionPackage(character)?.traits ?? [];
+  return [...fromPackage, ...character.traits.flatMap(c => getOwnTrait(c, fromPackage) ?? [])];
 }
 
 // --- Zauber & Liturgien (https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-8-steigerungen-vornehmen.html):

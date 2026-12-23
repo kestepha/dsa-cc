@@ -619,6 +619,74 @@ describe('Profession', () => {
     expect(unknown).toEqual([]);
   });
 
+  it('names the bound artefact instead of Bindung (Dämonen)', () => {
+    const bindings = (id: string) => PROFESSIONS.find(p => p.id === id)!.packageTraits!.filter(t => t.id.includes(':bindung-')).map(t => [t.id, t.spec ?? t.option]);
+    expect(bindings('adoru-magier-dorukha-goetterblut')).toEqual([['magisch:bindung-des-stabes', 'Adoru-Zepter']]);
+    expect(bindings('weissmagier-der-schule-des-magischen-wissens-zu-methumis')).toEqual([['magisch:bindung-des-stabes', undefined]]);
+    for (const id of ['rashduler-daemonologe', 'schwarzmagier-nach-shanada-von-ben-oni', 'schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak'])
+      expect(bindings(id)).toEqual([['magisch:bindung-des-bannschwerts', 'Schwerter'], ['magisch:bindung-des-stabes', undefined]]);
+  });
+
+  it('finds the Zauberstil although the profession page spells it differently', () => {
+    const traits = (id: string) => PROFESSIONS.find(p => p.id === id)!.packageTraits!.map(t => t.id);
+    expect(traits('rashduler-daemonologe')).toContain('magisch:scholar-der-rashduler-daemonologen');
+    expect(traits('schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak')).toContain('magisch:scholar-der-dunklen-halle-der-geister-zu-brabak');
+    expect(traits('gildenlose-magierin-nach-halib-abu-l-ketab')).toContain('magisch:scholar-des-halib-abu-l-ketab');
+    expect(traits('belhankaner-magierin')).toContain('magisch:scholar-der-akademie-der-geistreisen-zu-belhanka');
+    expect(traits('weissmagier-der-schule-des-magischen-wissens-zu-methumis')).toContain('magisch:scholar-der-akademie-des-magischen-wissens-zu-methumis');
+  });
+
+  it('gives the Rhodensteinerin the Tradition (Rondrakirche), charged once', () => {
+    const hero: Character = { ...store().character, professionId: 'rhodensteinerin', traits: [] };
+    const tradition = { id: 'karmal:tradition-rondrakirche', level: 1 };
+    const paid = (c: Character) => getAllTraits(c).filter(t => t.id === tradition.id).map(t => getTraitCost(t));
+    expect(paid(hero)).toEqual([150]);
+    expect(getSpellEntries(hero).filter(e => e.foreign)).toEqual([]);
+    expect(canLearnSpell(hero, SPELL_BY_NAME.get('Ehrenhaftigkeit')!).reason ?? '').not.toMatch(/Tradition/);
+    store().loadCharacter({ ...hero, traits: [tradition, { id: 'vorteil:mystiker', level: 1 }] }); // früher von Hand gewählt
+    expect(paid(store().character)).toEqual([150]);
+  });
+
+  it('ignores own picks while the profession brings them, and gives them back afterwards', () => {
+    const geweihter = { id: 'vorteil:geweihter', level: 1 };
+    const tradition = { id: 'karmal:tradition-rondrakirche', level: 1 };
+    const ap = (c: Character) => calculateAPBreakdown(c);
+    const base: Character = { ...store().character, professionId: '', traits: [] };
+    const picked = { ...base, traits: [geweihter, tradition] };
+    const priest = { ...base, professionId: 'rondrageweihter' };
+    expect(ap({ ...picked, professionId: 'rondrageweihter' }).total).toBe(ap(priest).total);
+    store().loadCharacter({ ...picked, professionId: 'rondrageweihter' });
+    expect(store().character.traits).toEqual([geweihter, tradition]); // bleibt gespeichert
+    expect(getAllTraits({ ...store().character, professionId: '' })).toEqual([geweihter, tradition]);
+  });
+
+  it('charges only the difference for a higher level than the profession brings', () => {
+    const id = 'kampf:belastungsgewoehnung';
+    const costs = TRAITS.find(t => t.id === id)!.costs!;
+    const base: Character = { ...store().character, professionId: 'rhodensteinerin', traits: [] }; // Stufe I im Paket
+    const extra = (level: number) => calculateAPBreakdown({ ...base, traits: [{ id, level }] }).total - calculateAPBreakdown(base).total;
+    expect([extra(1), extra(2)]).toEqual([0, costs[1]]);
+    expect(getTraitCost({ id, level: 2 })).toBe(costs[0] + costs[1]); // ohne Profession der volle Preis
+  });
+
+  it('charges the price of the Tradition-SF where the profession page names another one', () => {
+    const differing = PROFESSIONS.flatMap(p => (p.requiredTraits ?? []).filter(t => t.id.includes(':tradition-')).flatMap(t => {
+      const wiki = p.prerequisites.match(/Tradition \([^)]*\)\s*\((\d+) AP\)/);
+      const cost = getTraitCost(t);
+      return wiki && Number(wiki[1]) !== cost ? [[p.id, Number(wiki[1]), cost]] : [];
+    }));
+    // Entschieden: es gilt die SF. Neue Abweichungen nach einem Wiki-Lauf erst prüfen, dann hier eintragen
+    expect(differing.sort()).toEqual([
+      ['adoru-magier-dorukha-goetterblut', 155, 130],
+      ['diener-der-erdmutter', 125, 130],
+      ['herr-der-erde-luftherr', 125, 130],
+      ['klingensaengerin-der-shakagra', 125, 135],
+      ['levthanpriester', 125, 100],
+      ['qabaloth-der-nachtwinde', 155, 165],
+      ['zauberweber-der-shakagra', 125, 135],
+    ]);
+  });
+
   it('shows spells only for Zauberer or Geweihter', () => {
     store().setProfession('kriegerin');
     const c = store().character;

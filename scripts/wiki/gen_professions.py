@@ -31,6 +31,18 @@ GRADED = {
     'Nekromantin' + GRADE_SUFFIX: {'I+II': 'II', 'Alchimie 5/6/11 ': 'Alchimie 5/6/11, '},
     'Feenritter': {'10Gesellschaft:': '10\nGesellschaft:', 'Finte II und Wuchtschlag II': 'Finte II, Wuchtschlag II'},
 }
+# Schreibweise auf den Professionsseiten -> Name der SF, (Spezifikation), [Option]
+SF_ALIASES = {
+    'Bindung des Adoru-Zepters': 'Bindung des Stabes (Adoru-Zepter)',  # laut Wiki-Seite 'Adoru-Zepter' dieselbe SF unter anderem Namen
+    'Bindung des Schwerts': 'Bindung des Bannschwerts [Schwerter]',
+    'Rashduler Dämomologen': 'Scholar der Rashduler Dämonologen',
+    'Scholar des Halib abu‘l Ketab': 'Scholar des Halib abu’l Ketab',  # anderer Apostroph
+    'Scholar Akademie der Geistreisen zu Belhanka': 'Scholar der Akademie der Geistreisen zu Belhanka',
+    'Scholar der Dunklen Halle zu Brabak': 'Scholar der Dunklen Halle der Geister zu Brabak',
+    'Scholar der Schule des magischen Wissens zu Methumis': 'Scholar der Akademie des Magischen Wissens zu Methumis',
+}
+# Voraussetzungen, die auf der Professionsseite fehlen: Profession -> Ergänzung
+MISSING_PREREQUISITES = {'rhodensteinerin': 'Sonderfertigkeit Tradition (Rondrakirche)'}  # nicht im AP-Wert enthalten, kostet wie beim Rondrageweihten extra
 SPELL_LABEL = rf'^({"|".join(map(re.escape, SPELL_FIELDS))})\s*:\s*'
 # Schreibweise auf den Professionsseiten -> Name der Tradition-SF
 TRADITIONS = {'Hexe': 'Hexen', 'Elf': 'Elfen', 'Druide': 'Druiden', 'Schelm': 'Schelme', 'Namenloser': 'Namenloser Kult', 'Tairachkult': 'Tairachschamane'}
@@ -84,7 +96,7 @@ def match_trait(text, kinds):
     best = None  # 'Fertigkeitsspezialisierung Gassenwissen' -> Fertigkeitsspezialisierung (Talente), Spezifikation Gassenwissen
     for t in cand:
         base = re.sub(r'\s*(\(.*\)|…)\s*$', '', t['name']).lower()
-        if len(base) >= 5 and low.startswith(base + ' ') and (not best or len(base) > best[0]):
+        if len(base) >= 5 and re.match(re.escape(base) + r' (?!(?:des|der) )', low) and (not best or len(base) > best[0]):
             best = (len(base), t, s[len(base):].strip())
     if best:
         return {'id': best[1]['id'], 'level': min(level, best[1]['maxLevel']), 'spec': best[2]}
@@ -284,7 +296,7 @@ def parse_prerequisites(text, pid):
 
 def parse_sf(text, pid):
     traits_, notes, lang, curses = [], [], None, None
-    for seg in split_top(text or '', ','):
+    for seg in split_top(re.sub(r'\. (?=Scholar )', ', ', text or ''), ','):  # Punkt statt Komma
         m = re.match(r'^(Sprachen(?: und Schriften)?)\s+für insgesamt\s+(\d+)', seg)
         if m:
             lang = {'ap': int(m.group(2)), 'scripts': 'Schriften' in m.group(1)}
@@ -293,6 +305,7 @@ def parse_sf(text, pid):
         if m:
             curses = int(m.group(1))
             continue
+        seg = SF_ALIASES.get(seg, seg)
         hit = match_trait(seg, SF_KINDS) if seg != 'Zirkelmeister (Untote)' else None  # gibt es im Wiki nicht, nur für Dämonen, Geister …
         if hit:
             option = re.search(r'\[(.*)\]$', seg)
@@ -384,7 +397,7 @@ def parse_profession(lines, pid, title, page, category):
         p['prerequisites'] += ' ' + lines[i]  # Zeilenumbruch mitten im Feld
         i += 1
     p['prerequisites'] = re.sub(r'^(Spezies \w+) (?=Vorteil )', r'\1, ', p['prerequisites'])  # fehlendes Komma
-    p.update(parse_prerequisites(p['prerequisites'], pid))
+    p.update(parse_prerequisites(', '.join(filter(None, [p['prerequisites'], MISSING_PREREQUISITES.get(pid)])), pid))
     for t in p.get('requiredTraits', []):
         wiki = re.search(r'Tradition \([^)]*\)\s*\((\d+) AP\)', p['prerequisites'])
         costs = next(x for x in traits if x['id'] == t['id']).get('costs')

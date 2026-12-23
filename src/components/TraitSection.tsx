@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
 import { TRAITS, TRAIT_BY_ID } from '../data/traits';
-import { canAddTrait, getProfessionPackage, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
+import { canAddTrait, getOwnTrait, getProfessionPackage, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
 import type { ChosenTrait, Trait, TraitKind } from '../types/character';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
@@ -15,8 +15,9 @@ function costSummary(t: Trait): string {
 // Ein Abschnitt (z. B. Vorteile oder Kampfsonderfertigkeiten): Auswahlliste mit Empfehlungen oben, darunter die gewählten Einträge
 export default function TraitSection({ kind, title }: { kind: TraitKind; title: string }) {
   const character = useCharacterStore(s => s.character);
-  const chosen = character.traits.map((c, index) => ({ c, index, t: TRAIT_BY_ID.get(c.id)! })).filter(x => x.t?.kind === kind);
   const fromProfession = (getProfessionPackage(character)?.traits ?? []).filter(c => TRAIT_BY_ID.get(c.id)?.kind === kind);
+  const chosen = character.traits.filter(c => TRAIT_BY_ID.get(c.id)?.kind === kind)
+    .flatMap(own => { const c = getOwnTrait(own, fromProfession); return c ? [{ c, index: character.traits.indexOf(own) }] : []; });
   const sum = getTraitKindAP([...fromProfession, ...chosen.map(x => x.c)], [kind]);
 
   return (
@@ -31,7 +32,7 @@ export default function TraitSection({ kind, title }: { kind: TraitKind; title: 
       ) : (
         <ul className="mt-3 space-y-2">
           {fromProfession.map((c, i) => <ProfessionRow key={`p${i}`} c={c} />)}
-          {chosen.map(x => <ChosenRow key={x.index} index={x.index} />)}
+          {chosen.map(x => <ChosenRow key={x.index} index={x.index} cost={getTraitCost(x.c, character.traits)} />)}
         </ul>
       )}
     </section>
@@ -191,7 +192,7 @@ function ThemeSelect({ index }: { index: number }) {
   );
 }
 
-function ChosenRow({ index }: { index: number }) {
+function ChosenRow({ index, cost }: { index: number; cost: number }) {
   const character = useCharacterStore(s => s.character);
   const updateTrait = useCharacterStore(s => s.updateTrait);
   const removeTrait = useCharacterStore(s => s.removeTrait);
@@ -211,7 +212,7 @@ function ChosenRow({ index }: { index: number }) {
           {rec.unsuitable.map(s => <span key={s} className="text-[10px] text-red-400/80 border border-red-400/20 rounded px-1">ungeeignet ({s})</span>)}
         </span>
         <span className="flex items-center gap-2">
-          <span className="ap-badge whitespace-nowrap">{t.kind === 'nachteil' ? '+' : ''}{getTraitCost(c, character.traits)} AP</span>
+          <span className="ap-badge whitespace-nowrap">{t.kind === 'nachteil' ? '+' : ''}{cost} AP</span>
           <button type="button" onClick={() => removeTrait(index)} aria-label={`${t.name} entfernen`} className="text-abyss-300 hover:text-red-400 px-1">✕</button>
         </span>
       </div>

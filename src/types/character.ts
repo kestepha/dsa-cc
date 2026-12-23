@@ -114,6 +114,7 @@ export interface Trait {
 export interface ChosenTrait {
   id: string;
   level: number;
+  paidLevel?: number; // nur abgeleitet (getOwnTrait): bis zu dieser Stufe schon durch die Profession abgedeckt
   option?: string;
   spec?: string; // Spezifikation, z. B. das Talent bei Begabung
   ap?: number; // nur für Einträge ohne auswertbare Kosten
