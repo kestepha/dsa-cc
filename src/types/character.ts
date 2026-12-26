@@ -173,6 +173,7 @@ export interface ProfessionVariant {
   combatTechniques?: Record<string, number>;
   combatChoices?: PackageChoice<string>[];
   spells?: Record<string, number>; // ersetzt den Paketwert oder kommt dazu
+  spellChoices?: PackageChoice<PackageSpell>[]; // ersetzt die Auswahlen des Grundpakets
   addTraits?: PackageTrait[];
   removeTraits?: string[];
   notes?: string[];
@@ -193,6 +194,7 @@ export interface Profession {
   packageTraits?: PackageTrait[]; // im AP-Wert enthalten
   languageAP?: { ap: number; scripts: boolean }; // „Sprachen (und Schriften) für insgesamt N AP“
   curseAP?: number; // „Flüche für insgesamt N AP“
+  spellCredit?: Record<string, number>; // im AP-Wert enthaltenes Guthaben je Zauber, nur im Grundpaket
   combatTechniques?: Record<string, number>;
   combatChoices?: PackageChoice<string>[];
   talents?: Record<string, number>;

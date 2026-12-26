@@ -29,6 +29,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export default function ProfessionDetails({ profession: p, variant }: { profession: Profession; variant?: ProfessionVariant }) {
   const sf = getPackageTraits(p, variant);
   const combatChoices = variant?.combatChoices ?? p.combatChoices;
+  const spellChoices = variant?.spellChoices ?? p.spellChoices;
   const talents = { ...p.talents, ...variant?.talents };
   const kt = { ...p.combatTechniques, ...variant?.combatTechniques };
   const required = p.requiredTraits ?? [];
@@ -75,11 +76,12 @@ export default function ProfessionDetails({ profession: p, variant }: { professi
           })}
         </Row>
       )}
-      {(p.spells || p.spellChoices) && (
+      {(p.spells || spellChoices) && (
         <Row label="Zauber / Liturgien">
           {[
             ...Object.entries(spells).map(([n, v]) => `${n}${v !== undefined ? ` ${v}` : ''}`),
-            ...(p.spellChoices ?? []).map(c => `${c.count === 1 ? 'eine' : c.count} Auswahl${c.value !== null ? ` auf ${c.value}` : ''}: ${c.options.map(o => o.name).join(', ')}`),
+            ...(spellChoices ?? []).map(c => `${c.count === 1 ? 'eine' : c.count} Auswahl${c.value !== null ? ` auf ${c.value}` : ''}: ${c.options.map(o => o.name).join(', ')}`),
+            ...(p.spellCredit && !variant ? [`AP-Guthaben für ${Object.entries(p.spellCredit).map(([n, ap]) => `${n} (${ap} AP)`).join(' und ')}`] : []),
           ].join('; ')}
         </Row>
       )}

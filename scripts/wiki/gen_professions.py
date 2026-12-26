@@ -53,6 +53,9 @@ SPELL_ALIASES = {
     'Hagelschlag': 'Hagelschlag und Sturmgebrüll', 'Langer Lulatsch Kleiner Dotz': 'Langer Lulatsch, Kleiner Dotz', 'Siegel des Grabs': 'Siegel des Grabes',
     'Kriesgbemalung': 'Kriegsbemalung', 'Objektofixo': 'Objectofixo', 'Projektimago': 'Projectimago', 'Tabuzone': 'Tabu-Zone', 'Würzen': 'Würze',
 }
+# AP-Guthaben des erfahrenen Elementaristen ('*) … AP-Guthaben von 7 AP'), im AP-Wert enthalten:
+# Dschinnenruf aktivieren (3) und Elementarer Diener von 10 auf 12 (4)
+ELEMENTARIST_CREDIT = {'Dschinnenruf': 3, 'Elementarer Diener': 4}
 report = []
 unknown = Counter()  # Zaubernamen ohne Eintrag in spells.json
 
@@ -184,6 +187,16 @@ def blessings(name):
     names = [s['name'] for s in spell_list if s['kind'] == 'Segnung' and not any(w and s['name'].endswith(w) for w in without)]
     # 'Sechs Segnungen' nennt nur der Numinorupriester: die mit seiner Verbreitung
     return names if m.group(1) == 'Die Zwölf' else [n for n in names if 'Numinoru' in spells[n.lower()]['spread']]
+
+
+def element_choice(name, value):
+    """'(Element-)faxius 10' -> Auswahl aus den Zaubern der sechs Elemente, sonst None."""
+    m = re.match(r'^\(Element-\)(\w+)$', name)
+    if not m:
+        return None
+    # Nebelwand gehört zu keinem Element (Faktor C, der AP-Wert des Pakets rechnet mit B)
+    names = [s['name'] for s in spell_list if s['kind'] == 'Zauber' and s['name'].endswith(m.group(1)) and s['name'] != 'Nebelwand']
+    return {'count': 1, 'value': value, 'options': names}
 
 
 def split_tricks(option):
@@ -380,6 +393,7 @@ def grade_variant(base, p, grade):
                      ('combatTechniques', {k: x for k, x in p['combatTechniques'].items() if base['combatTechniques'].get(k) != x}),
                      ('spells', {s['name']: s['value'] for s in p.get('spells', []) if own.get(s['name']) != s.get('value')}),
                      ('combatChoices', p.get('combatChoices') if p.get('combatChoices') != base.get('combatChoices') else None),
+                     ('spellChoices', p.get('spellChoices') if p.get('spellChoices') != base.get('spellChoices') else None),
                      # je SF nur die höchste Stufe ('Rudelbeschwörung I … / zusätzlich Rudelbeschwörung II')
                      ('addTraits', list({(t['id'], t.get('option')): t for t in p['packageTraits'] if t not in base['packageTraits']}.values())),
                      ('notes', [n for n in p.get('notes', []) if n not in base.get('notes', [])])]:
@@ -420,7 +434,8 @@ def parse_profession(lines, pid, title, page, category):
     for text in spell_fields(lines):
         fx, ch, nt = parse_valued(text, None, 'spell')
         notes += nt
-        fx = {n: v for name, v in fx.items() for n in blessings(name) or [name]}
+        ch += [c for c in (element_choice(n, v) for n, v in fx.items()) if c]
+        fx = {n: v for name, v in fx.items() if not element_choice(name, v) for n in blessings(name) or [name]}
         sp += [e for e in (spell_entry(n, v) for n, v in fx.items()) if e['name'] not in {x['name'] for x in sp}]
         sp_choices += [{**c, 'options': [spell_entry(o, None) for o in c['options']]} for c in ch]
     if sp: p['spells'] = sp
@@ -454,9 +469,8 @@ def main():
         p = parse_profession(grade_lines(lines, 0, GRADED[title]) if title in GRADED else lines, pid, title, page, category)
         if title in GRADED:
             p['name'] = title.replace(GRADE_SUFFIX, '')
-            p['notes'] = p.get('notes', []) + [l for l in lines if l.startswith('*)')]  # AP-Guthaben des Elementaristen
-            if not p['notes']:
-                del p['notes']
+            if any(l.startswith('*)') and f'AP-Guthaben von {sum(ELEMENTARIST_CREDIT.values())} AP' in l for l in lines):
+                p['spellCredit'] = ELEMENTARIST_CREDIT
             p['variants'] = [grade_variant(p, parse_profession(grade_lines(lines, i, GRADED[title]), pid, title, page, category), g) for i, g in ((1, 'Kompetent'), (2, 'Meisterlich'))]
         out.append(p)
     out.sort(key=lambda p: p['name'].lower())

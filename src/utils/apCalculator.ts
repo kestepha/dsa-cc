@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageChoice, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
@@ -148,7 +148,7 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0);
   const combatTechniques = COMBAT_TECHNIQUES.reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0);
   const curses = getCurseAP(character);
-  const spells = getSpellEntries(character).reduce((sum, e) => sum + e.ap, 0) - Math.min(curses.budget, curses.spent);
+  const spells = getSpellEntries(character).reduce((sum, e) => sum + e.ap, 0) - Math.min(curses.budget, curses.spent) - getSpellCredit(character).spent;
   const languages = getLanguageAP(character).charged;
   const total = speciesAP + propertyAP + cultureAP + professionAP + advantages - disadvantages + specialAbilities + talents + combatTechniques + spells + languages;
   const maxAP = eg?.ap ?? 1100;
@@ -430,6 +430,8 @@ export interface ProfessionPackage {
   talents: Record<string, number>;
   combatTechniques: Record<string, number>; // Kampftechnikwerte aus dem Paket (Start 6 nicht eingerechnet)
   spells: PackageSpell[];
+  spellChoices: PackageChoice<PackageSpell>[];
+  spellCredit: Record<string, number>;
   languageAP: { ap: number; scripts: boolean } | null;
 }
 
@@ -463,7 +465,8 @@ export function getProfessionPackage(character: Character): ProfessionPackage | 
   Object.assign(combatTechniques, variant?.combatTechniques);
   const spells = (p.spells ?? []).map(sp => (variant?.spells?.[sp.name] !== undefined ? { ...sp, value: variant.spells[sp.name] } : sp));
   for (const [name, value] of Object.entries(variant?.spells ?? {})) if (!spells.some(sp => sp.name === name)) spells.push({ name, value });
-  p.spellChoices?.forEach((c, i) => {
+  const spellChoices = variant?.spellChoices ?? p.spellChoices ?? [];
+  spellChoices.forEach((c, i) => {
     const chosen = getChoice(character, `spell:${i}`, c.options.map(o => o.name), c.count);
     spells.push(...c.options.filter(o => chosen.includes(o.name)).map(o => ({ ...o, ...(c.value !== null ? { value: c.value } : {}) })));
   });
@@ -473,7 +476,7 @@ export function getProfessionPackage(character: Character): ProfessionPackage | 
   ];
   return {
     profession: p, variant, apCost: variant?.apCost ?? p.apCost, minProperties: { ...p.minProperties, ...variant?.minProperties }, traits,
-    talents: { ...p.talents, ...variant?.talents }, combatTechniques, spells, languageAP: p.languageAP ?? null,
+    talents: { ...p.talents, ...variant?.talents }, combatTechniques, spells, spellChoices, spellCredit: (!variant && p.spellCredit) || {}, languageAP: p.languageAP ?? null,
   };
 }
 
@@ -613,9 +616,19 @@ export function getCurseAP(character: Character): { budget: number; spent: numbe
     spent: getSpellEntries(character).filter(e => isCurse(e.spell)).reduce((sum, e) => sum + e.ap, 0),
   };
 }
+// AP-Guthaben des Pakets für bestimmte Zauber (erfahrener Elementarist: Dschinnenruf, Elementarer Diener)
+export function getSpellCredit(character: Character, name?: string): { budget: number; spent: number } {
+  const credit = Object.entries(getProfessionPackage(character)?.spellCredit ?? {}).filter(([n]) => !name || n === name);
+  const entries = credit.length ? getSpellEntries(character) : [];
+  return {
+    budget: credit.reduce((sum, [, ap]) => sum + ap, 0),
+    spent: credit.reduce((sum, [n, ap]) => sum + Math.min(ap, Math.max(0, entries.find(e => e.name === n)?.ap ?? 0)), 0),
+  };
+}
 function canPaySpell(character: Character, spell: Spell, cost: number): boolean {
   const { budget, spent } = getCurseAP(character);
-  return calculateAPBreakdown(character).remaining + (isCurse(spell) ? Math.max(0, budget - spent) : 0) >= cost;
+  const credit = getSpellCredit(character, spell.name);
+  return calculateAPBreakdown(character).remaining + (isCurse(spell) ? Math.max(0, budget - spent) : 0) + credit.budget - credit.spent >= cost;
 }
 
 // Warum die Tradition den Eintrag nicht zulässt; `others` sind die schon gelernten. Bei mehreren Traditionen genügt eine

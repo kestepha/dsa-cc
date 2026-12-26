@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { compareSpells, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { compareSpells, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
@@ -368,6 +368,31 @@ describe('Zauber & Liturgien lernen', () => {
     expect(spells('elementarist-erfahren-kompetent-meisterlich', 'Dschinnenruf')).toEqual([undefined, 10, 14]);
     expect(spells('nekromantin-erfahren-kompetent-meisterlich', 'Skelettarius')).toEqual([10, 12, 14]);
     expect(grades.map(g => pkg('nekromantin-erfahren-kompetent-meisterlich', g)).map(p => [levels(p, 'magisch:rudelerschaffung'), p.talents.Alchimie])).toEqual([[[], 5], [[1], 6], [[2], 11]]);
+  });
+
+  it('lets the Elementarist pick one faxius, leib and wand spell of any element', () => {
+    const id = 'elementarist-erfahren-kompetent-meisterlich';
+    const choices = { 'spell:0': ['Ignifaxius'], 'spell:1': ['Frostleib'], 'spell:2': ['Steinwand'] };
+    const hero = (erfahrungsgradId: string, extra: Partial<Character> = {}): Character => ({ ...store().character, professionId: id, erfahrungsgradId, professionChoices: choices, ...extra });
+    const picked = (c: Character) => getSpellEntries(c).filter(e => Object.values(choices).flat().includes(e.name)).map(e => [e.name, e.base, e.ap]);
+    expect(picked(hero('erfahren'))).toEqual([['Ignifaxius', 10, 0], ['Frostleib', 5, 0], ['Steinwand', 8, 0]]);
+    expect(picked(hero('meisterlich')).map(e => e[1])).toEqual([14, 9, 10]);
+    expect(getProfessionPackage(hero('erfahren'))!.spellChoices.map(c => c.options.length)).toEqual([6, 6, 6]); // ein Zauber je Element
+    expect(getSpellEntries(hero('erfahren', { professionChoices: {} })).every(e => e.spell)).toBe(true); // kein „(Element-)…“ mehr
+    expect(canRaiseSpell(hero('erfahren'), getSpellEntries(hero('erfahren')).find(e => e.name === 'Frostleib')!).allowed).toBe(true);
+    expect(canLearnSpell(hero('erfahren'), SPELL_BY_NAME.get('Aquafaxius')!).allowed).toBe(true); // weitere aus der Bibliothek
+
+    // Guthaben: Dschinnenruf aktivieren (3 AP) ist bezahlt, das Steigern nicht; ab „Kompetent“ gibt es keines
+    const spells = (c: Character) => calculateAPBreakdown(c).spells;
+    expect([0, 1].map(fw => spells(hero('erfahren', { spells: { Dschinnenruf: fw } })))).toEqual([0, 3]);
+    expect(spells(hero('erfahren', { spellCuts: { 'Elementarer Diener': 9 } }))).toBe(-2);
+    expect(getSpellCredit(hero('erfahren', { spells: { Dschinnenruf: 1 } }))).toEqual({ budget: 7, spent: 3 });
+    expect(getSpellCredit(hero('kompetent')).budget).toBe(0);
+    // ohne freie AP: nur das Guthaben reicht
+    const free = calculateAPBreakdown(hero('erfahren')).remaining;
+    const broke = hero('erfahren', { traits: [{ id: 'vorteil:hass-auf', level: 1, ap: free }] }); // AP von Hand
+    expect(calculateAPBreakdown(broke).remaining).toBe(0);
+    expect(['Dschinnenruf', 'Aquafaxius'].map(n => canLearnSpell(broke, SPELL_BY_NAME.get(n)!).allowed)).toEqual([true, false]);
   });
 
   it('keeps package spells free, raises them above the package value, refunds AP below it and ignores spells the hero cannot cast', () => {

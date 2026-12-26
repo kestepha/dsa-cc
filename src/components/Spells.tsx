@@ -3,7 +3,7 @@ import { useCharacterStore } from '../store/characterStore';
 import { SPELLS } from '../data/reference';
 import type { Spell, SpellKind } from '../types/character';
 import {
-  MAX_SPELL_FW, type SpellSort, canLearnSpell, compareSpells, getCalling, canRaiseSpell, getCurseAP, getPatronAnimal, getProfessionPackage, getSpellCounts, getSpellEntries, getSpellKinds,
+  MAX_SPELL_FW, type SpellSort, canLearnSpell, compareSpells, getCalling, canRaiseSpell, getCurseAP, getPatronAnimal, getProfessionPackage, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds,
   getSpellLearnCost, getSpellTags, getSpellsTitle, getTalentMax, getStepCost, getTraditions, isLearnableAction, isMandatorySpell, isOwnSpell,
 } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
@@ -35,6 +35,7 @@ export default function Spells() {
   const entries = getSpellEntries(character);
   const counts = getSpellCounts(character);
   const curses = getCurseAP(character);
+  const credit = getSpellCredit(character);
   const max = getTalentMax(character);
 
   const [query, setQuery] = useState('');
@@ -79,6 +80,11 @@ export default function Spells() {
         <span className={counts.active > counts.maxActive ? 'ap-badge-danger' : 'ap-badge'}>{title} {counts.active} / {counts.maxActive}</span>
         {kinds.includes('Zauber') && <span className={counts.foreign > counts.maxForeign ? 'ap-badge-danger' : 'ap-badge'}>Fremdzauber {counts.foreign} / {counts.maxForeign}</span>}
         {curses.budget > 0 && <span className="ap-badge" title="So viele AP für Hexenflüche sind im Professionspaket enthalten">Flüche aus dem Paket {Math.min(curses.spent, curses.budget)} / {curses.budget} AP</span>}
+        {credit.budget > 0 && (
+          <span className="ap-badge" title={`Im Professionspaket enthalten: ${Object.entries(pkg!.spellCredit).map(([n, ap]) => `${n} ${ap} AP`).join(', ')}. Was der Höchstwert ${max} noch nicht zulässt, bleibt für später aufgespart.`}>
+            Guthaben aus dem Paket {credit.spent} / {credit.budget} AP
+          </span>
+        )}
         {traditions.length > 0 && <span className="ap-badge">Tradition: {traditions.join(', ')}</span>}
       </div>
       {missing && (
@@ -87,9 +93,9 @@ export default function Spells() {
         </p>
       )}
 
-      {pkg?.profession.spellChoices && (
+      {pkg && pkg.spellChoices.length > 0 && (
         <div className="space-y-2 mb-4">
-          {pkg.profession.spellChoices.map((c, i) => (
+          {pkg.spellChoices.map((c, i) => (
             <ProfessionChoice key={i} choiceKey={`spell:${i}`} count={c.count} value={c.value} options={c.options} label={pkg.profession.name} />
           ))}
         </div>
