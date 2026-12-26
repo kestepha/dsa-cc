@@ -32,6 +32,9 @@ const STEPS = [
 
 const SPELLS_STEP = 7;
 
+// Knöpfe im Kopfbereich: bis `lg` nur das Symbol (44 px Tippfläche), darüber mit Text
+const HEADER_BTN = 'flex items-center justify-center w-11 h-11 !p-0 text-lg lg:w-auto lg:h-auto lg:!px-6 lg:!py-2.5 lg:text-xs';
+
 function App() {
   const currentStep = useCharacterStore(s => s.currentStep);
   const setStep = useCharacterStore(s => s.setStep);
@@ -52,6 +55,10 @@ function App() {
   const visibleSteps = STEPS.map((_, i) => i).filter(i => i !== SPELLS_STEP || spellsTitle);
   const previousStep = visibleSteps.filter(i => i < currentStep).pop();
   const nextStep = visibleSteps.find(i => i > currentStep);
+
+  const handleReset = () => {
+    if (window.confirm('Neuen Helden beginnen? Nicht gespeicherte Änderungen gehen verloren.')) resetCharacter();
+  };
 
   const handleExport = () => {
     const data = JSON.stringify(character, null, 2);
@@ -92,25 +99,25 @@ function App() {
       {/* Header */}
       <header className="bg-abyss-900/80 backdrop-blur-md border-b-2 border-gold-500/30 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="text-3xl animate-shimmer">⚜</div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="hidden sm:block text-3xl animate-shimmer">⚜</div>
               <div>
-                <h1 className="font-decorative text-2xl md:text-3xl text-gold-400 tracking-wider">
+                <h1 className="font-decorative text-[clamp(0.75rem,3.75vw,1rem)] sm:text-2xl md:text-3xl text-gold-400 sm:tracking-wider">
                   Heldenerschaffung
                 </h1>
-                <p className="font-lora text-xs text-abyss-200 tracking-wide">
+                <p className="hidden sm:block font-lora text-xs text-abyss-200 tracking-wide">
                   Das Schwarze Auge — Charaktererschaffungstool
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
-              <button onClick={() => setShowExportModal(true)} className="fantasy-btn text-xs">
-                💾 Speichern
+            <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+              <button onClick={() => setShowExportModal(true)} aria-label="Speichern" title="Held speichern" className={`fantasy-btn ${HEADER_BTN}`}>
+                <span aria-hidden="true">💾</span><span className="hidden lg:inline lg:ml-1.5">Speichern</span>
               </button>
-              <button onClick={() => fileInputRef.current?.click()} className="fantasy-btn-outline text-xs">
-                📂 Laden
+              <button onClick={() => fileInputRef.current?.click()} aria-label="Laden" title="Held laden" className={`fantasy-btn-outline ${HEADER_BTN}`}>
+                <span aria-hidden="true">📂</span><span className="hidden lg:inline lg:ml-1.5">Laden</span>
               </button>
               <input
                 ref={fileInputRef}
@@ -119,8 +126,8 @@ function App() {
                 onChange={handleImport}
                 className="hidden"
               />
-              <button onClick={resetCharacter} className="fantasy-btn-danger text-xs">
-                🗑 Neu
+              <button onClick={handleReset} aria-label="Neu" title="Neuen Helden beginnen" className={`fantasy-btn-danger ${HEADER_BTN}`}>
+                <span aria-hidden="true">🗑</span><span className="hidden lg:inline lg:ml-1.5">Neu</span>
               </button>
             </div>
           </div>
