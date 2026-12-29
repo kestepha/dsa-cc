@@ -11,6 +11,8 @@ from wikilib import DATA, clean, fetch, field, main_html, page_lines, split_top
 
 FILE = os.path.join(sys.argv[1] if len(sys.argv) > 1 else DATA, 'traits.json')
 report = []
+rows = json.load(open(FILE, encoding='utf-8'))
+sf_ids = {r['name']: r['id'] for r in rows if r['kind'] not in ('vorteil', 'nachteil')}
 
 def fetch_all(paths):
     with ThreadPoolExecutor(5) as pool: return list(pool.map(fetch, paths))
@@ -39,26 +41,79 @@ EXCLUDES = {'Geiz': ['Verschwendungssucht'], 'Verschwendungssucht': ['Geiz']}
 
 def flaws(*paths): return [opt(n, c, **WEAKNESS.get(n, {}), excludes=EXCLUDES.get(n)) for p in paths for n, c in examples(p)]
 
-# Gifte/Krankheiten: Gruppen -> Seiten mit 'Stufe: n'; Immunität kostet die halbe Stufe (aufgerundet)
+# Gifte/Krankheiten: Gruppen -> Seiten mit 'Stufe: n'; Immunität kostet die halbe Stufe (aufgerundet).
+# Hängt die Stufe an der QS (alchimistische Gifte, Serpentialis), gilt die höchste: QS 6
+MAX_QS = 6
+MOVED = {'Krätze': 'WdV_Krankheit_Kraetze.html', 'Schamlausbefall': 'WdV_Krankheit_Schamlausbefall.html'}  # verlinkte Seite ist leer
 def immunities(root):
     links = lambda page: [(a, clean(b)) for a, b in re.findall(r'<a href="([^"]+)"[^>]*class="ulSubMenu"[^>]*>(.*?)</a>', page, re.S)]
     groups = links(fetch(root)); out = []
     for (_, group), page in zip(groups, fetch_all([g[0] for g in groups])):
         if group.startswith('Tierkrankheiten'): continue
         items = links(page)
-        for (_, name), body in zip(items, fetch_all([i[0] for i in items])):
-            level = re.search(r'Stufe\s*:\s*(\d+)(?=\s|$)', clean(re.sub(r'<(style|script)[^>]*>.*?</\1>', '', body, flags=re.S)))
-            if level: out.append(opt(name, (int(level[1]) + 1) // 2, group=group))
+        for (_, name), body in zip(items, fetch_all([MOVED.get(i[1], i[0]) for i in items])):
+            level = re.search(r'(?:Stufe|Giftstufe)\s*:\s*(?:(\d+)|(?:Entspricht der )?QS)(?=\s|$)', clean(re.sub(r'<(style|script)[^>]*>.*?</\1>', '', body, flags=re.S)))
+            if level: out.append(opt(name, (int(level[1] or MAX_QS) + 1) // 2, group=group))
             else: report.append(f'{root}: {name} ohne feste Stufe')
     return out
 
+# Geheimnisse ohne AP in der Tabelle: Seite des Gegenstands mit 'komp (n AP)'; einfache und primitive brauchen kein Geheimnis
+ITEMS = {
+    'Andergaster/Nostrianer (2H)': 'andergaster-nostrianer-2h', 'Angbarer Sappeursaxt': 'angbarer-sappeursaxt', 'Baltreïscher Pailos': 'stangenwaffen/baltreischer-pailos',
+    'Basiliskenzunge': 'basiliskenzunge', 'Boronssichel': 'boronssichel-2h', 'Drachentöter': 'drachentoeter-2h', 'Felsspalter (Fortomblasch)': 'felsspalter-2h',
+    'Ferdoker Kriegslanze': 'ferdoker-kriegslanze', 'Finsterfang': 'waffen/stangenwaffen/finsterfang-2h', 'Florett': 'florett', 'Funkenschlag': 'waffen/zweihandhiebwaffen/funkenschlag-2h',
+    'Gratenfelser Ahlspieß': 'gratenfelser-ahlspiess-2h', 'Grijomacons Tuzakmesser': 'waffen/zweihandschwerter/grijomacons-tuzakmesser-mungobiss-2h',
+    'Havener Buckler': 'havener-buckler-vollmetallbuckler', 'Korspieß': 'korspiess-2h', 'Krakensilberspeer': 'Krakensilberspeer', 'Kriegsfächer': 'kriegsfaecher',
+    'Lindwurmschläger': 'lindwurmschlaeger', 'Lotosdorn': 'waffen/zweihandschwerter/harlijins-tuzakmesser-lotosdorn-2h', 'Lûrer Lindwurmschläger': 'lurer-lindwurmschlaeger',
+    'Magierdegen': 'magierdegen', 'Marbodolch': 'Waffe_Marbodolch', 'Mauerbrecher-Sappeursaxt': 'waffen/hiebwaffen/mauerbrecher-sappeursaxt', 'Mengbilar': 'mengbilar',
+    'Mungobiss': 'waffen/zweihandschwerter/grijomacons-tuzakmesser-mungobiss-2h', 'Muroloscher Zwergenschlägel': 'muroloscher-zwergenschlaegel-2h', 'Nachtwind': 'nachtwind',
+    'Opferdolch des Namenlosen': 'opferdolch', 'Oronischer Rahjafrevler (Radschalmuqua)': 'Waffe_OronischeRahjafrevler', 'Pailos': 'pailos-2h',
+    'Palmyrer Reitersäbel': 'Waffe_PalmyrerReitersaebel', 'Partisane': 'partisane-2h', 'Partisane der Bürgerlichen': 'waffen/stangenwaffen/partisane-der-buergerlichen-2h',
+    'Pike': 'pike-2h', 'Prunk-Partisane': 'waffen/stangenwaffen/prunk-partisane-2h', 'Robbentöter': 'robbentoeter', 'Rondrakamm': 'rondrakamm-2h',
+    'Scharlachdorn': 'waffen/stangenwaffen/scharlachdorn-2h', 'Schlangenbiss': 'waffen/zweihandschwerter/schlangenbiss-2h', 'Seekrieger-Sarissa': 'spiesswaffen/sarissa-der-seekrieger',
+    'Senaloscher Sehnenschneider': 'senaloscher-sehnenschneider', 'Shakagra-Buckler': 'schilde/shakagra-buckler-bordar', 'Shakagra-Giftdolch': 'dolche/shakagra-giftdolch-atorai',
+    'Shakagra-Langschild': 'schilde/shakagra-langschild-borukar', 'Shakagra-Schwert': 'schwerter/shakagra-schwert-heokra', 'Skraja': 'Uddahjaler_Kriegsbeil', 'Sonnenschild': 'Waffe_Sonnenschild',
+    'Sonnenzepter': 'sonnenzepter', 'Stockdegen': 'stockdegen', 'Torfgabel': 'torfgabel', 'Tuzakmesser': 'tuzakmesser-2h', 'Uddahjaler Kriegsbeil': 'Uddahjaler_Kriegsbeil',
+    'Vollmetallbuckler': 'havener-buckler-vollmetallbuckler', 'Walspieß': 'wurfwaffen/walspiess', 'Waldwachter Felsspalter': 'waldwachter-felsspalter-2h', 'Warunker Hammer': 'warunker-hammer-2h',
+    'Windhager Drachenmesser': 'windhager-drachenmesser', 'Wolfsmesser': 'wolfsmesser', 'Wurmspieß': 'wurmspiess-2h', 'Zweililien': 'zweililien-2h',
+    'Bernsteinbrille': 'RK_Ausr_Bernsteinbrille', 'Koschbasalt-Kästchen': 'koschbasaltkaestchen', 'Phiole': 'RK_Ausr_Phiole',
+    'Fernrohr, groß': 'RK_Ausr_Fernrohr', 'Fernrohr, klein': 'RK_Ausr_Fernrohr', 'Fernrohr, zusammenschiebbar': 'RK_Ausr_Fernrohr',
+    'Tarnelixier (Harmlose Gestalt)': 'her_a_elixiere/tarnelixier-harmlose-gestalt',
+}
+def item_prices():
+    out = {}
+    for name, page in zip(ITEMS, fetch_all([p + '.html' for p in ITEMS.values()])):
+        text = clean(main_html(page))
+        if name.startswith('Fernrohr, '): text = text[text.index(name):]  # eine Seite, ein Preis je Größe
+        ap = re.search(r'komp\s*\(\s*(\d+)\s*AP\s*\)|AP-Wert \(Berufsgeheimnis\):\s*(\d+)', text)
+        if ap: out[name] = ap[1] or ap[2]
+        else: report.append(f'{name}: keine Komplexität auf {ITEMS[name]}')
+    return out
+
+SECRET_ALIAS = {'Gumijok verarbeiten': 'Epharit (Gumijok)'}
+# Prüfbarer Teil der Voraussetzungen; der Rest (z. B. „Spezies Elf“) bleibt nur Text
+def needs(text, secret_names):
+    text = text.replace('Heilkunde Krankheit ', 'Heilkunde Krankheiten ')
+    found = {n: int(m[1]) for n, _, _ in talents if (m := re.search(re.escape(n) + r' (\d+)', text))}
+    trait_ids, options = [], []
+    for part in split_top(text):
+        name = re.sub(r'^(Sonderfertigkeit|SF) ', '', part)
+        if name in sf_ids: trait_ids.append(sf_ids[name])
+        elif name.startswith('Berufsgeheimnis '):
+            wanted = SECRET_ALIAS.get(name[16:], name[16:])
+            options += [n for n in secret_names if n == wanted or n.startswith(wanted + ' (')][:1]
+        elif not any(n in part for n in found) and part != '-': report.append(f'Voraussetzung nur als Text: {part}')
+    return {k: v for k, v in (('talents', found), ('traits', trait_ids), ('options', options)) if v}
+
 def secrets():
+    prices = item_prices()
     out, section = {}, ''
     for m in re.finditer(r'class="[^"]*toggler[^"]*"[^>]*>(.*?)</div>|<table.*?</table>', main_html(fetch('SF_Berufsgeheimnisse.html')), re.S):
         if m[1] is not None: section = clean(m[1]).lstrip('➤ '); continue
         for row in re.findall(r'<tr.*?</tr>', m[0], re.S):
             name, prereq, ap = ([clean(c) for c in re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', row, re.S)] + [''] * 3)[:3]
             if not name or name == 'Berufsgeheimnis': continue
+            if not ap.isdigit(): ap = prices.get(name, ap)
             if not ap.isdigit(): report.append(f'Berufsgeheimnis ohne AP (oder Zwischenüberschrift): {section}: {name}'); continue
             old = out.get(name)
             if old and old['cost'] != int(ap): name = f'{name} ({section})'
@@ -66,6 +121,9 @@ def secrets():
                 if prereq and not old.get('prerequisites'): old['prerequisites'] = prereq
                 continue
             out[name] = opt(name, int(ap), group=section, prerequisites=re.sub(r'\s+,', ',', prereq))
+    for o in out.values():
+        checks = needs(o.get('prerequisites', ''), list(out))
+        if checks: o['needs'] = checks
     return list(out.values())
 
 FACTOR = {'A': 1, 'B': 2, 'C': 3, 'D': 4}
@@ -107,7 +165,6 @@ patch = {
     'karmal:recherchegespuer': {'options': research(), 'onePerGroup': True},
 }
 
-rows = json.load(open(FILE, encoding='utf-8'))
 KEYS = ('costs', 'options', 'perUnit', 'perLevel', 'once', 'maxOptions', 'onePerGroup', 'rankedOptions', 'apRange')
 for r in rows:
     if r['id'] not in patch: continue

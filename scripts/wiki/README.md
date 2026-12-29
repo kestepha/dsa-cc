@@ -36,5 +36,6 @@ Jede geladene Seite liegt in `.wiki-cache/` (nicht im Git). Ein zweiter Lauf geh
 
 - `gen_cultures.py`, `CULTURE_PAGES`: Zuordnung Kultur-ID → Wiki-Seite. Neue Kulturen hier und in `cultures.ts` eintragen.
 - Professions-IDs sind der Wiki-Titel als Slug (`slug()` in `wikilib.py`); `gen_traits.py` und `gen_professions.py` müssen dieselben IDs erzeugen.
+- `gen_trait_options.py`, `ITEMS`: Berufsgeheimnisse ohne AP in der Wiki-Tabelle → Seite des Gegenstands; `MOVED`: Ersatz für leere Krankheitsseiten.
 - `gen_professions.py`, `SUBGROUPS`: Zuordnung der Kategorien (Kämpfer, Ordensleute, Profane, Zauberer, Geweihte).
 - Der Bericht auf stderr listet Einträge ohne auswertbare AP (im Tool von Hand eingetragen) und Empfehlungen, die keinem Eintrag zugeordnet werden konnten.

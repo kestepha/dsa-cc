@@ -407,7 +407,7 @@ export function getTraitOptionProblems(character: Character, id: string, index =
   const same = all.filter(c => c.id === id);
   const taken = same.map(c => getTraitOption(t, c));
   const isCaster = all.some(c => c.id === 'vorteil:zauberer');
-  const talents = t.rankedOptions ? getTalentValues(character) : {};
+  const talents = getTalentValues(character);
 
   const exceedsCap = getCapCheck(without, t.kind);
 
@@ -421,6 +421,12 @@ export function getTraitOptionProblems(character: Character, id: string, index =
     if (t.maxOptions && !count && new Set(taken).size >= t.maxOptions) return `Höchstens ${t.maxOptions} verschiedene`;
     if (t.rankedOptions && count >= MAX_SPECIALISATIONS) return `Höchstens ${MAX_SPECIALISATIONS}-mal je Talent`;
     if (t.rankedOptions && (talents[o.label] ?? 0) < 6 * (count + 1)) return `FW ${6 * (count + 1)} nötig`;
+    const missing = [
+      ...Object.entries(o.needs?.talents ?? {}).filter(([name, min]) => (talents[name] ?? 0) < min).map(([name, min]) => `${name} ${min}`),
+      ...(o.needs?.traits ?? []).filter(x => !all.some(c => c.id === x)).map(x => TRAIT_BY_ID.get(x)?.name ?? x),
+      ...(o.needs?.options ?? []).filter(x => !taken.some(y => y?.label === x)).map(x => `Berufsgeheimnis ${x}`),
+    ];
+    if (missing.length) return `Voraussetzung fehlt: ${missing.join(', ')}`;
     const pick: ChosenTrait = { id, level: own?.level ?? 1, option: o.label, ap: own?.ap };
     return exceedsCap(getTraitCost(pick, [...same, pick]));
   };

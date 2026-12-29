@@ -91,7 +91,6 @@ export type TraitCheck =
   | { level: number; type: 'property'; property: PropertyKey; min: number }
   | { level: number; type: 'trait' | 'forbid'; trait: string; min: number };
 
-// Vorteil, Nachteil oder Sonderfertigkeit aus dem Regel-Wiki
 // Auswahl eines Eintrags mit eigenem Preis, z. B. eine Persönlichkeitsschwäche oder ein Gift
 export interface TraitOption {
   label: string;
@@ -104,8 +103,10 @@ export interface TraitOption {
   excludes?: string[];
   caster?: boolean; // nur mit (true) bzw. ohne (false) Vorteil Zauberer
   prerequisites?: string;
+  needs?: { talents?: Record<string, number>; traits?: string[]; options?: string[] }; // prüfbarer Teil von `prerequisites`
 }
 
+// Vorteil, Nachteil oder Sonderfertigkeit aus dem Regel-Wiki
 export interface Trait {
   id: string;
   kind: TraitKind;

@@ -994,6 +994,26 @@ describe('Einträge mit Auswahl', () => {
     expect([research.get('Hauptfach: Rechnen'), research.get('Nebenfach: Magiekunde'), research.get('Nebenfach: Rechnen')]).toEqual(['Hauptfach bereits gewählt', 'Nicht zusammen mit Hauptfach: Magiekunde', undefined]);
   });
 
+  it('prices items by complexity, poisons without a fixed level by QS 6', () => {
+    const cost = (id: string, label: string) => TRAITS.find(t => t.id === id)!.options!.find(o => o.label === label)?.cost;
+    const secret = 'allgemein:berufsgeheimnisse-geheimwissen';
+    expect(['Florett', 'Fernrohr, groß', 'Fernrohr, klein', 'Tarnelixier (Harmlose Gestalt)', 'Tulmadron-Abbau', 'Panzerarm'].map(l => cost(secret, l))).toEqual([3, 5, 3, 3, expect.any(Number), undefined]);
+    expect(['Fliegenpilz', 'Angstgift', 'Serpentialisgift'].map(l => cost('vorteil:immunitaet-gegen-gift', l))).toEqual([expect.any(Number), 3, 3]);
+    expect(['Krätze', 'Schamlausbefall'].map(l => cost('vorteil:immunitaet-gegen-krankheit', l))).toEqual([2, 1]);
+  });
+
+  it('checks talents, SF and other secrets a Berufsgeheimnis needs', () => {
+    const id = 'allgemein:berufsgeheimnisse-geheimwissen';
+    const problem = (label: string, c: Character) => getTraitOptionProblems(c, id).get(label);
+    expect(problem('Florett', hero([]))).toBe('Voraussetzung fehlt: Waffenbau');
+    expect(problem('Florett', hero([{ id: 'allgemein:waffenbau', level: 1 }]))).toBeUndefined();
+    expect(problem('Dachsschlitten', hero([], { talents: { Fahrzeuge: 7 } }))).toBe('Voraussetzung fehlt: Fahrzeuge 8');
+    expect(problem('Dachsschlitten', hero([], { talents: { Fahrzeuge: 8 } }))).toBeUndefined();
+    const porcelain = hero([], { talents: { Alchimie: 12 }, erfahrungsgradId: 'legendär' });
+    expect(problem('Unauer Porzellan', porcelain)).toBe('Voraussetzung fehlt: Berufsgeheimnis Porzellan');
+    expect(problem('Unauer Porzellan', { ...porcelain, traits: [{ id, level: 1, option: 'Porzellan' }] })).toBeUndefined();
+  });
+
   it('offers only options that fit the 80 AP cap', () => {
     const c = hero([{ id: 'vorteil:hass-auf', level: 1, option: 'Häufig (15 AP)' }, ...Array(6).fill({ id: 'vorteil:hass-auf', level: 1, option: 'Gelegentlich (10 AP)' })]);
     expect(getCapAP(c, 'vorteil')).toBe(75);
