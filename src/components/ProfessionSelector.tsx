@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
 import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
 import type { ProfessionCategory } from '../types/character';
-import { canSelectProfession, getGradeVariant, getProfessionPackage, isGraded } from '../utils/apCalculator';
+import { canSelectProfession, getGradeVariant, getProfessionPackage, getUsualProfessions, isGraded, type ProfessionUsage } from '../utils/apCalculator';
 import ProfessionDetails from './ProfessionDetails';
 
 const CATEGORY_LABELS: Record<ProfessionCategory, { label: string; icon: string }> = {
@@ -14,6 +14,9 @@ const CATEGORY_LABELS: Record<ProfessionCategory, { label: string; icon: string 
 };
 const CATEGORIES: (ProfessionCategory | 'all')[] = ['all', 'kämpfer', 'ordensleute', 'profane', 'zauberer', 'geweihte'];
 
+const USAGE_ORDER: (ProfessionUsage | undefined)[] = ['üblich', 'selten', 'sehr selten', undefined];
+const usageClass = (usage: ProfessionUsage) => `border rounded px-1.5 py-0.5 ${usage === 'üblich' ? 'text-green-400/70 border-green-400/20' : 'text-abyss-200 border-abyss-400/30'}`;
+
 export default function ProfessionSelector() {
   const character = useCharacterStore(s => s.character);
   const setProfession = useCharacterStore(s => s.setProfession);
@@ -22,12 +25,14 @@ export default function ProfessionSelector() {
   const [query, setQuery] = useState('');
   const [previewId, setPreviewId] = useState('');
 
+  const usual = useMemo(() => getUsualProfessions(character.cultureId), [character.cultureId]);
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return PROFESSIONS.filter(p => (category === 'all' || p.category === category) && (!q || p.name.toLowerCase().includes(q)))
       .map(p => ({ p, check: canSelectProfession(character, p.id) }))
-      .sort((a, b) => Number(b.check.allowed) - Number(a.check.allowed) || a.p.name.localeCompare(b.p.name, 'de'));
-  }, [category, query, character]);
+      .sort((a, b) => Number(b.check.allowed) - Number(a.check.allowed)
+        || USAGE_ORDER.indexOf(usual.get(a.p.id)) - USAGE_ORDER.indexOf(usual.get(b.p.id)) || a.p.name.localeCompare(b.p.name, 'de'));
+  }, [category, query, character, usual]);
 
   useEffect(() => {
     document.getElementById(`profession-${previewId}`)?.scrollIntoView({ block: 'nearest' });
@@ -48,6 +53,7 @@ export default function ProfessionSelector() {
   const preview = PROFESSION_BY_ID.get(previewId) ?? pkg?.profession;
   const graded = !!preview && isGraded(preview);
   const variant = graded ? getGradeVariant(character, preview) : undefined;
+  const previewUsage = preview && usual.get(preview.id);
   const showsSelected = !!pkg && preview?.id === pkg.profession.id;
   const move = (e: React.KeyboardEvent) => {
     const i = list.findIndex(x => x.p.id === previewId);
@@ -69,6 +75,8 @@ export default function ProfessionSelector() {
       <p className="text-abyss-200 text-sm mb-4">
         Alle {PROFESSIONS.length} Professionen aus dem Regel-Wiki. Das Paket (Talente, Kampftechniken, Sonderfertigkeiten, Zauber/Liturgien, Sprachen-Budget)
         wird beim Wählen eingerechnet; Mindestwerte der Eigenschaften werden angehoben, Voraussetzungen als Vor-/Nachteile bzw. SF eingetragen.
+        Beim Wechsel der Profession werden gekaufte Eigenschaftspunkte zurückgesetzt.
+        {usual.size > 0 && ' Was in deiner Kultur üblich ist, steht oben.'}
       </p>
 
       <div className="flex flex-wrap gap-2 mb-3">
@@ -101,6 +109,7 @@ export default function ProfessionSelector() {
             {list.length === 0 && <li className="px-3 py-2 text-sm text-abyss-300 italic">Keine Treffer.</li>}
             {list.map(({ p, check }) => {
               const selected = p.id === character.professionId;
+              const usage = usual.get(p.id);
               return (
                 <li
                   key={p.id}
@@ -117,6 +126,7 @@ export default function ProfessionSelector() {
                   <span className="min-w-0">
                     {selected ? '✓ ' : ''}{p.name}
                     <span className="ml-1.5 text-[10px] text-abyss-300">{CATEGORY_LABELS[p.category].icon}</span>
+                    {usage && <span className={`ml-1.5 text-[10px] ${usageClass(usage)}`}>{usage}</span>}
                     {!check.allowed && <span className="block text-[11px] text-abyss-300">{check.reason}</span>}
                   </span>
                   <span className="text-xs text-gold-400/80 whitespace-nowrap">{(isGraded(p) && getGradeVariant(character, p)?.apCost) || p.apCost} AP</span>
@@ -149,7 +159,8 @@ export default function ProfessionSelector() {
               </label>
             )}
             <ProfessionDetails profession={preview} variant={showsSelected ? pkg.variant : variant} />
-            <div className="mt-2 text-xs">
+            <div className="flex flex-wrap gap-2 mt-2 text-xs">
+              {previewUsage && <span className={usageClass(previewUsage)}>{previewUsage === 'üblich' ? 'Übliche Profession der Kultur' : `In der Kultur ${previewUsage}`}</span>}
               {showsSelected
                 ? <span className="text-gold-400 border border-gold-500/30 rounded px-1.5 py-0.5">Ausgewählt</span>
                 : <span className="text-abyss-300 italic">Vorschau – klicken oder Enter zum Auswählen</span>}

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { compareSpells, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { compareSpells, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
+import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
 import { TALENTS } from '../data/talents';
@@ -43,6 +44,33 @@ describe('store', () => {
     store().setSpeciesChoice(choiceKey, 'KK');
     expect(store().character.properties).toMatchObject({ MU: 9, KL: 8, KK: 6 });
     expect(store().character.cultureId).toBe('auelfen');
+  });
+
+  it('resets bought properties to the minimums of the new profession', () => {
+    store().setSpecies('mensch');
+    store().setCultura('mittelreicher');
+    store().increaseProperty('CH');
+    store().setProfession('kriegerin');
+    expect(store().character.properties.CH).toBeGreaterThan(store().getSpeciesBaseProperties().CH); // erste Wahl behält Gekauftes
+    store().increaseProperty('MU');
+    store().setProfession('borongeweihter');
+    const changed = store().character;
+    expect(changed.professionId).toBe('borongeweihter');
+
+    store().resetCharacter();
+    store().setSpecies('mensch');
+    store().setCultura('mittelreicher');
+    store().setProfession('borongeweihter');
+    expect(changed.properties).toEqual(store().character.properties);
+  });
+
+  it('resets bought properties when a new culture drops the profession', () => {
+    store().setSpecies('mensch');
+    store().setCultura('mittelreicher');
+    store().setProfession('kriegerin');
+    store().setCultura('thorwaler');
+    expect(store().character).toMatchObject({ cultureId: 'thorwaler', professionId: '' });
+    expect(store().character.properties).toEqual(store().getSpeciesBaseProperties());
   });
 
   it('shifts the property maximum by the species mod', () => {
@@ -449,6 +477,96 @@ it('derives the Basiswerte like the wiki examples (.5 rounds up)', () => {
   expect(getDerivedValues({ ...c, speciesChoice: { speciesId: '', propertyChoices: {} } }).LE).toBeNull();
 });
 
+it('applies permanent Vor-/Nachteile to the Basiswerte', () => {
+  const hero = (...traits: Character['traits']): Character => ({ ...store().character, speciesChoice: { speciesId: 'mensch', propertyChoices: {} }, traits });
+  const base = getDerivedValues(hero());
+  const diff = (...traits: Character['traits']) => {
+    const v = getDerivedValues(hero(...traits));
+    return Object.fromEntries((Object.keys(v) as (keyof typeof v)[]).filter(k => v[k] !== base[k]).map(k => [k, v[k]! - base[k]!]));
+  };
+  const cases: [string, number, Record<string, number>][] = [
+    ['vorteil:hohe-lebenskraft', 7, { LE: 7 }], ['nachteil:niedrige-lebenskraft', 2, { LE: -2 }],
+    ['vorteil:hohe-seelenkraft', 1, { SK: 1 }], ['nachteil:niedrige-seelenkraft', 1, { SK: -1 }],
+    ['vorteil:hohe-zaehigkeit', 1, { ZK: 1 }], ['nachteil:niedrige-zaehigkeit', 1, { ZK: -1 }],
+    ['vorteil:eisern', 1, { WS: 1 }], ['nachteil:glaesern', 1, { WS: -1 }],
+    ['vorteil:flink', 1, { GS: 1 }], ['nachteil:behaebig', 1, { GS: -1 }],
+    ['vorteil:leichter-gang', 1, { GS: 1 }], ['vorteil:feenblut-oreade', 1, { GS: -1 }],
+    ['vorteil:dschinnenblut-luftdschinn', 1, { GS: 1, INI: 2 }],
+    ['vorteil:glueck', 3, { SchiP: 3 }], ['nachteil:pech', 2, { SchiP: -2 }],
+    ['kampf:kampfreflexe', 3, { INI: 3 }], ['kampf:verbessertes-ausweichen', 2, { AW: 2 }], ['allgemein:weg-des-taenzers', 1, { AW: 1 }],
+    ['kampf:comante-stil', 1, {}], // gilt nur im Kampf
+    ['vorteil:giftresistenz', 2, {}], // gilt nur gegen Gifte
+  ];
+  for (const [id, level, expected] of cases) {
+    expect(TRAITS.some(t => t.id === id), id).toBe(true);
+    expect(diff({ id, level }), id).toEqual(expected);
+  }
+  expect(diff({ id: 'nachteil:verstuemmelt', level: 1, option: 'Einbeinig' })).toEqual({ GS: -4 }); // 8 halbiert
+  expect(diff({ id: 'nachteil:verstuemmelt', level: 1, option: 'Einbeinig' }, { id: 'nachteil:behaebig', level: 1 })).toEqual({ GS: -5 }); // 8 / 2 - 1, nur der Grundwert wird halbiert
+  expect(diff({ id: 'nachteil:verstuemmelt', level: 1, option: 'Einarmig' })).toEqual({});
+  expect(getDerivedValues({ ...hero({ id: 'vorteil:flink', level: 1 }), speciesChoice: { speciesId: '', propertyChoices: {} } }).GS).toBeNull();
+});
+
+it('counts only the highest level when the profession brings a lower one', () => {
+  const hero = (level: number): Character => ({ ...store().character, professionId: 'baburiner-kriegerin', traits: level ? [{ id: 'kampf:kampfreflexe', level }] : [] });
+  const own = getAllTraits(hero(0)).find(t => t.id === 'kampf:kampfreflexe')!.level;
+  expect(own).toBeLessThan(3);
+  expect(getDerivedValues(hero(3)).INI! - getDerivedValues({ ...hero(0), professionId: '' }).INI!).toBe(3);
+});
+
+describe('Automatische Vor- und Nachteile der Spezies', () => {
+  const ids = (c: Character) => getAllTraits(c).map(t => t.id);
+
+  it('lists them for free, with ids and options that exist', () => {
+    for (const sp of SPECIES) {
+      for (const t of sp.automaticTraits) {
+        const trait = TRAITS.find(x => x.id === t.id);
+        expect(trait, `${sp.id}: ${t.id}`).toBeDefined();
+        if (trait!.options) expect(trait!.options.map(o => o.label)).toContain(t.option);
+      }
+    }
+    store().setSpecies('achaz');
+    expect(ids(store().character)).toEqual(['vorteil:dunkelsicht', 'vorteil:zusaetzliche-gliedmassen-schwanz', 'nachteil:kaeltestarre']);
+    expect(store().getAPBreakdown()).toMatchObject({ advantages: 0, disadvantages: 0, total: 25 }); // nur die Spezies-AP
+    store().setSpecies('mensch');
+    expect(ids(store().character)).toEqual([]);
+  });
+
+  it('counts them for prerequisites', () => {
+    store().setSpecies('mensch');
+    expect(canAddTrait(store().character, 'nachteil:instabiler-zauberer').allowed).toBe(false);
+    store().setSpecies('elf');
+    expect(canAddTrait(store().character, 'nachteil:instabiler-zauberer').allowed).toBe(true);
+    expect(canAddTrait(store().character, 'vorteil:zauberer').reason).toBe('Bereits gewählt');
+    store().setSpecies('halbork'); // Zäher Hund schließt Zerbrechlich aus
+    expect(canAddTrait(store().character, 'nachteil:zerbrechlich').allowed).toBe(false);
+  });
+
+  it('does not charge a profession prerequisite the species already brings', () => {
+    const hero = (speciesId: string): Character => ({ ...store().character, professionId: 'belhankaner-magierin', speciesChoice: { speciesId, propertyChoices: {} } });
+    expect(calculateAPBreakdown(hero('mensch')).advantages - calculateAPBreakdown(hero('elf')).advantages).toBe(25);
+    expect(ids(hero('elf')).filter(id => id === 'vorteil:zauberer')).toHaveLength(1);
+  });
+
+  it('adds the next level for the difference, also over a dormant own pick', () => {
+    store().setSpecies('mensch');
+    store().addTrait('vorteil:dunkelsicht');
+    store().setSpecies('goblin'); // bringt Stufe I selbst mit, die eigene ruht
+    expect(store().getAPBreakdown().advantages).toBe(0);
+    store().addTrait('vorteil:dunkelsicht');
+    expect(store().character.traits).toEqual([{ id: 'vorteil:dunkelsicht', level: 2 }]);
+    expect(store().getAPBreakdown().advantages).toBe(10);
+    expect(canAddTrait(store().character, 'vorteil:dunkelsicht').reason).toBe('Bereits gewählt');
+  });
+
+  it('counts them towards the 80 AP cap', () => {
+    const with60 = (speciesId: string): Character => ({ ...store().character, speciesChoice: { speciesId, propertyChoices: {} }, traits: [{ id: 'vorteil:glueck', level: 2 }] });
+    expect([getCapAP(with60('mensch'), 'vorteil'), getCapAP(with60('elf'), 'vorteil'), getCapAP(with60('achaz'), 'nachteil')]).toEqual([60, 90, 15]);
+    expect(canAddTrait(with60('mensch'), 'vorteil:flink').allowed).toBe(true);
+    expect(canAddTrait(with60('elf'), 'vorteil:flink').reason).toBe('Mehr als 80 AP für Vorteile');
+  });
+});
+
 it('sorts the library by name, Faktor or Merkmal, entries without one last', () => {
   const spells = ['Abkühlung', 'Ignifaxius', 'Armatrutz', 'Ablativum', 'Eidsegen'].map(n => SPELL_BY_NAME.get(n)!);
   const sorted = (by: 'name' | 'sf' | 'feature') => [...spells].sort((a, b) => compareSpells(a, b, by)).map(s => s.name);
@@ -496,6 +614,43 @@ describe('AE und KE', () => {
   it('applies Hohe and Niedrige Astral-/Karmalkraft per level', () => {
     expect(energies('magisch:tradition-elfen', 8, 14, [{ id: 'vorteil:hohe-astralkraft', level: 3 }])).toEqual([37, null]);
     expect(energies('karmal:tradition-boronkirche', 14, 8, [{ id: 'nachteil:niedrige-karmalkraft', level: 2 }])).toEqual([null, 32]);
+  });
+
+  it('adds 6 per level of Große Meditation and Hohe Weihe', () => {
+    expect(energies('magisch:tradition-elfen', 8, 14, [{ id: 'magisch:grosse-meditation', level: 2 }])).toEqual([46, null]);
+    expect(energies('karmal:tradition-boronkirche', 14, 8, [{ id: 'karmal:hohe-weihe', level: 1 }])).toEqual([null, 40]);
+  });
+
+  it('subtracts the permanent AsP of artefacts the player bound', () => {
+    const ae = (...extra: Character['traits']) => energies('magisch:tradition-gildenmagier', 8, 8, extra)[0]! - energies('magisch:tradition-gildenmagier', 8, 8)[0]!;
+    expect(ae({ id: 'magisch:bindung-des-stabes', level: 1 })).toBe(-2);
+    expect(ae({ id: 'magisch:bindung-des-stabes', level: 1 }, { id: 'magisch:volumenerweiterung-des-zauberstabes', level: 5 }, { id: 'magisch:hammer-volumenerweiterung', level: 2 })).toBe(-9);
+    const swords = TRAITS.find(t => t.id === 'magisch:bindung-des-bannschwerts')!.options!.map(o => o.label);
+    expect(swords.map(option => ae({ id: 'magisch:bindung-des-bannschwerts', level: 1, option }))).toEqual([-2, -4, -8]);
+    expect(ae(...TRAITS.filter(t => t.id.includes('volumenerweiterung')).map(t => ({ id: t.id, level: 9 })))).toBe(-28); // nie unter 0
+  });
+
+  it('buys permanent AsP back for 2 AP each, at most what the artefact cost', () => {
+    const base = energies('magisch:tradition-gildenmagier', 8, 8)[0]!;
+    const buy = (t: Character['traits'][number]) => [getTraitCost(t), energies('magisch:tradition-gildenmagier', 8, 8, [t])[0]! - base];
+    const staff = { id: 'magisch:bindung-des-stabes', level: 1 };
+    expect([undefined, 1, 2, 9].map(boughtBack => buy({ ...staff, boughtBack }))).toEqual([[10, -2], [12, -1], [14, 0], [14, 0]]);
+    const sword = { id: 'magisch:bindung-des-bannschwerts', level: 1, boughtBack: 8 };
+    expect(['Dolche', 'Schwerter', 'Zweihandschwerter*'].map(option => buy({ ...sword, option }))).toEqual([[14, 0], [28, 0], [51, 0]]); // Preise laut Wiki
+    expect(buy({ id: 'magisch:volumenerweiterung-des-zauberstabes', level: 3, boughtBack: 1 })).toEqual([15 + 2, -2]);
+    expect(getTraitCost({ id: 'kampf:finte', level: 1, boughtBack: 5 })).toBe(getTraitCost({ id: 'kampf:finte', level: 1 }));
+
+    const file = (boughtBack: unknown) => ({ ...store().character, traits: [{ ...staff, boughtBack }] });
+    store().setSpecies('mensch');
+    expect([undefined, 2, -1, 1.5, '2'].map(b => isValidCharacter(file(b)))).toEqual([true, true, false, false, false]);
+  });
+
+  it('keeps the AE of a profession that brings the bound artefact, its AsP are bought back', () => {
+    const hero: Character = { ...store().character, professionId: 'belhankaner-magierin' };
+    expect(getAllTraits(hero).some(t => t.id === 'magisch:bindung-des-stabes' && t.free)).toBe(true);
+    expect(getDerivedValues(hero).AE).toBe(20 + hero.properties.KL);
+    const withVolume = { ...hero, traits: [{ id: 'magisch:volumenerweiterung-des-zauberstabes', level: 3 }] };
+    expect(getDerivedValues(withVolume).AE).toBe(20 + hero.properties.KL - 3);
   });
 
   it('starts at 20 for an elf without a tradition', () => {
@@ -759,8 +914,92 @@ describe('Profession', () => {
     expect([store().character.professionId, store().character.professionVariant]).toEqual(['', '']);
   });
 
+  it('reads the usual professions of a culture from the wiki text', () => {
+    const usage = (culture: string, ids: string[]) => ids.map(id => getUsualProfessions(culture).get(id));
+    // „alle außer Gladiator und Stammeskrieger“, Hexe, Magier, einzelne Geweihte
+    expect(usage('andergaster', ['baeuerin', 'ritter', 'gladiatorin', 'stammeskriegerin', 'katzenhexe', 'nekromantin-erfahren-kompetent-meisterlich', 'borongeweihter', 'rahjageweihte', 'schelmin']))
+      .toEqual(['üblich', 'üblich', undefined, undefined, 'üblich', 'üblich', 'üblich', undefined, undefined]);
+    expect(usage('mittelreicher', ['gladiatorin', 'stammeskriegerin'])).toEqual(['sehr selten', undefined]);
+    expect(usage('aranier', ['ritter', 'nekromantin-erfahren-kompetent-meisterlich', 'katzenhexe'])).toEqual([undefined, 'selten', 'üblich']);
+    expect(usage('zahori', ['hazaqi', 'majuna', 'bardin', 'ritter'])).toEqual(['üblich', undefined, 'üblich', undefined]);
+    expect(usage('orkland', ['baeuerin', 'jaeger', 'seefahrerin', 'tairachschamane'])).toEqual(Array(4).fill('üblich'));
+    expect(getUsualProfessions('gibt-es-nicht').size).toBe(0);
+    expect(usage('auelfen', ['wildnislaeuferin', 'zauberweber', 'ritter'])).toEqual(['üblich', 'üblich', undefined]); // Einzahl „Übliche Profession“
+    expect(usage('nuanaae_lie', ['jaeger', 'nuan-nivesisches-wolfskind', 'ritter'])).toEqual(['üblich', 'üblich', undefined]); // eigene Felder je Art
+    const empty = Object.entries(CULTURE_DETAILS).filter(([id, c]) => c.details.some(d => d.label.startsWith('Übliche Prof')) && getUsualProfessions(id).size === 0);
+    expect(empty.map(([id]) => id)).toEqual([]);
+    // jeder Begriff findet eine Profession; Meistertalentierte gibt es in professions.json nicht
+    const lost = Object.keys(CULTURE_DETAILS).flatMap(id => getUsualProfessionTerms(id).flatMap(g => g.terms.filter(t => t.ids.length === 0).map(t => t.name)));
+    expect([...new Set(lost)]).toEqual(['Meistertalent', 'Meistertalentierter']);
+  });
+
   it('only offers professions the species and culture allow', () => {
     store().setProfession('kristallomant'); // nur Achaz der Achaz-Rha
     expect(store().character.professionId).toBe('');
+  });
+});
+
+describe('Einträge mit Auswahl', () => {
+  const hero = (traits: Character['traits'], more: Partial<Character> = {}): Character => ({ ...store().character, traits, ...more });
+  const ap = (c: Character) => c.traits.map(t => getTraitCost(t, getAllTraits(c)));
+  const weak = (option: string, spec?: string) => ({ id: 'nachteil:persoenlichkeitsschwaeche', level: 1, option, spec });
+
+  it('leaves only Blutpfand without a price in the wiki', () => {
+    expect(TRAITS.filter(t => !t.costs && !t.options && !t.apRange).map(t => t.name)).toEqual(['Blutpfand']);
+  });
+
+  it('refunds Vorurteile once and Weltfremd for two areas', () => {
+    const c = hero([weak('Vorurteile', 'Elfen'), weak('Vorurteile', 'Zwerge'), weak('Weltfremd', 'Geld'), weak('Weltfremd', 'Adel'), weak('Weltfremd', 'Religion')]);
+    expect(ap(c)).toEqual([5, 0, 10, 10, 0]);
+    expect(getCapAP(c, 'nachteil')).toBe(25);
+  });
+
+  it('allows two different weaknesses, each once unless it has categories', () => {
+    const problems = getTraitOptionProblems(hero([weak('Vorurteile', 'Elfen'), weak('Arroganz')]), 'nachteil:persoenlichkeitsschwaeche');
+    expect([problems.get('Arroganz'), problems.get('Neid'), problems.get('Vorurteile')]).toEqual(['Bereits gewählt', 'Höchstens 2 verschiedene', undefined]);
+    store().addTrait('nachteil:schlechte-eigenschaft');
+    store().updateTrait(0, { option: 'Geiz' });
+    expect(getTraitOptionProblems(store().character, 'nachteil:schlechte-eigenschaft').get('Verschwendungssucht')).toBe('Nicht zusammen mit Geiz');
+    store().addTrait('nachteil:schlechte-eigenschaft');
+    expect(store().character.traits.map(t => t.option)).toEqual(['Geiz', 'Aberglaube']);
+    expect(canAddTrait(store().character, 'nachteil:schlechte-eigenschaft').allowed).toBe(false);
+  });
+
+  it('keeps AP typed by hand in older saves until an option is picked', () => {
+    const old = { id: 'nachteil:persoenlichkeitsschwaeche', level: 1, ap: 8, spec: 'Unheimlich!' };
+    expect(isValidCharacter(hero([old]))).toBe(true);
+    expect(ap(hero([old, { ...old, ap: undefined }, { ...old, option: 'Neid' }, { ...old, option: 'Andere' }]))).toEqual([8, 0, 5, 8]);
+    expect(ap(hero([{ id: 'nachteil:boeser-namensvetter', level: 1 }, { id: 'nachteil:boeser-namensvetter', level: 1, ap: 50 }]))).toEqual([10, 20]);
+  });
+
+  it('prices a skill specialisation by factor and count, from FW 6, 12, 18', () => {
+    const id = 'allgemein:fertigkeitsspezialisierung-talente';
+    const spec = { id, level: 1, option: 'Klettern' };
+    const c = hero([spec, { ...spec }, { ...spec, option: 'Singen' }], { erfahrungsgradId: 'legendär', talents: { Klettern: 12, Singen: 6 } });
+    expect(ap(c)).toEqual([2, 4, 1]);
+    const problems = getTraitOptionProblems(c, id);
+    expect([problems.get('Klettern'), problems.get('Singen'), problems.get('Tanzen')]).toEqual(['FW 18 nötig', 'FW 12 nötig', 'FW 6 nötig']);
+    expect(getTraitOptionProblems(c, id, 1).get('Klettern')).toBeUndefined();
+    // Profession nennt das Talent in `spec`: verlangte kosten AP und zählen als erste
+    expect(getTraitCost({ id, level: 1, spec: 'Klettern', source: 'profession' })).toBe(2);
+    expect(getTraitCost(spec, [{ id, level: 1, spec: 'Klettern', free: true }, spec])).toBe(4);
+  });
+
+  it('prices Biss per level, Drachenblut by calling and Recherchegespür per subject', () => {
+    expect(ap(hero([{ id: 'vorteil:biss', level: 3, option: 'riesig' }]))).toEqual([27]);
+    store().addTrait('vorteil:drachenblut-purpurwurm');
+    expect(store().character.traits[0].option).toBe('kein Zauberer');
+    expect(getTraitOptionProblems(hero([{ id: 'vorteil:zauberer', level: 1 }]), 'vorteil:drachenblut-purpurwurm').get('kein Zauberer')).toBe('Nur ohne Vorteil Zauberer');
+    const research = getTraitOptionProblems(hero([{ id: 'karmal:recherchegespuer', level: 1, option: 'Hauptfach: Magiekunde' }]), 'karmal:recherchegespuer');
+    expect([research.get('Hauptfach: Rechnen'), research.get('Nebenfach: Magiekunde'), research.get('Nebenfach: Rechnen')]).toEqual(['Hauptfach bereits gewählt', 'Nicht zusammen mit Hauptfach: Magiekunde', undefined]);
+  });
+
+  it('offers only options that fit the 80 AP cap', () => {
+    const c = hero([{ id: 'vorteil:hass-auf', level: 1, option: 'Häufig (15 AP)' }, ...Array(6).fill({ id: 'vorteil:hass-auf', level: 1, option: 'Gelegentlich (10 AP)' })]);
+    expect(getCapAP(c, 'vorteil')).toBe(75);
+    expect([...getTraitOptionProblems(c, 'vorteil:hass-auf').keys()]).toEqual(['Häufig (15 AP)', 'Gelegentlich (10 AP)']);
+    store().loadCharacter(c);
+    store().addTrait('vorteil:hass-auf');
+    expect(store().character.traits.slice(-1)[0].option).toBe('Selten (5 AP)');
   });
 });

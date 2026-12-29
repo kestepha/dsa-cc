@@ -1,6 +1,7 @@
 import { useCharacterStore } from '../store/characterStore';
 import { SPECIES } from '../data/species';
-import { getSpeciesChoices } from '../utils/apCalculator';
+import { getSpeciesChoices, getTraitCost } from '../utils/apCalculator';
+import { traitLabel } from './ProfessionDetails';
 import { PROPERTY_NAMES, type PropertyKey } from '../types/character';
 
 export default function SpeciesSelector() {
@@ -58,16 +59,14 @@ export default function SpeciesSelector() {
                     ))}
                   </div>
                 </div>
-                {sp.automaticAdvantages.length > 0 && (
-                  <div className="text-green-400/80">
-                    Vorteile: {sp.automaticAdvantages.join(', ')}
-                  </div>
-                )}
-                {sp.automaticDisadvantages.length > 0 && (
-                  <div className="text-red-400/80">
-                    Nachteile: {sp.automaticDisadvantages.join(', ')}
-                  </div>
-                )}
+                {([['vorteil', 'Vorteile', 'text-green-400/80'], ['nachteil', 'Nachteile', 'text-red-400/80']] as const).map(([kind, label, color]) => {
+                  const traits = sp.automaticTraits.filter(t => t.id.startsWith(kind));
+                  return traits.length > 0 && (
+                    <div key={kind} className={color}>
+                      {label}: {traits.map(t => `${traitLabel(t)} (${kind === 'nachteil' ? '-' : ''}${getTraitCost(t)} AP)`).join(', ')}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );

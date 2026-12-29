@@ -41,8 +41,7 @@ export interface Species {
   geGrundwert: number;
   propertyMods: PropertyMod[];
   usualCultures: string[];
-  automaticAdvantages: string[];
-  automaticDisadvantages: string[];
+  automaticTraits: PackageTrait[]; // Vor-/Nachteile, in den Spezies-AP enthalten
   description: string;
 }
 
@@ -93,6 +92,20 @@ export type TraitCheck =
   | { level: number; type: 'trait' | 'forbid'; trait: string; min: number };
 
 // Vorteil, Nachteil oder Sonderfertigkeit aus dem Regel-Wiki
+// Auswahl eines Eintrags mit eigenem Preis, z. B. eine Persönlichkeitsschwäche oder ein Gift
+export interface TraitOption {
+  label: string;
+  cost: number;
+  group?: string; // Überschrift in der Auswahl
+  manual?: boolean; // „Andere“: AP von Hand
+  specs?: string[]; // Unterauswahl (landet in `spec`), z. B. gegen wen sich Vorurteile richten; damit mehrfach wählbar
+  specLabel?: string;
+  maxPaid?: number; // nur so viele bringen AP, weitere 0
+  excludes?: string[];
+  caster?: boolean; // nur mit (true) bzw. ohne (false) Vorteil Zauberer
+  prerequisites?: string;
+}
+
 export interface Trait {
   id: string;
   kind: TraitKind;
@@ -103,7 +116,13 @@ export interface Trait {
   apText: string;
   prerequisites: string;
   costs?: number[]; // AP je Stufe (Stufe I = Index 0)
-  options?: { label: string; cost: number }[]; // z. B. A-/B-/C-/D-Fertigkeit
+  options?: TraitOption[]; // z. B. A-/B-/C-/D-Fertigkeit
+  once?: boolean; // jede Auswahl nur einmal (außer mit Unterauswahl)
+  maxOptions?: number; // höchstens so viele verschiedene
+  onePerGroup?: boolean;
+  perLevel?: boolean; // Preis der Auswahl gilt je Stufe
+  rankedOptions?: boolean; // Fertigkeitsspezialisierung: je Talent 1×, 2×, 3× der Preis, ab FW 6/12/18
+  apRange?: { min: number; max: number; default: number }; // Preis legt der Meister fest
   perUnit?: boolean; // mehrfach wählbar (pro Talent, pro Giftart, …)
   ranked?: boolean; // Merkmals-/Aspektkenntnis: `costs` gelten für die erste, zweite, dritte Wahl
   lead?: PropertyKey; // Leiteigenschaft einer Tradition; fehlt, wenn sie keine hat
@@ -117,9 +136,10 @@ export interface ChosenTrait {
   paidLevel?: number; // nur abgeleitet (getOwnTrait): bis zu dieser Stufe schon durch die Profession abgedeckt
   option?: string;
   spec?: string; // Spezifikation, z. B. das Talent bei Begabung
-  ap?: number; // nur für Einträge ohne auswertbare Kosten
-  source?: 'profession'; // aus der Profession abgeleitet, nicht entfernbar
-  free?: boolean; // im Professionspaket enthalten
+  ap?: number; // von Hand: Einträge ohne festen Preis und Auswahl „Andere“
+  boughtBack?: number; // zurückgekaufte permanente AsP eines Traditionsartefakts
+  source?: 'profession' | 'species'; // daraus abgeleitet, nicht entfernbar
+  free?: boolean; // in den AP des Professionspakets bzw. der Spezies enthalten
 }
 
 export type ProfessionCategory = 'kämpfer' | 'ordensleute' | 'profane' | 'zauberer' | 'geweihte';

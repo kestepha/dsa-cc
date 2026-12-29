@@ -1,12 +1,13 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageChoice, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageChoice, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind, TraitOption } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
+import { DERIVED_MODS } from '../data/derivedValues';
 import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
 import { SPECIES } from '../data/species';
 import { CULTURES } from '../data/cultures';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { TALENTS } from '../data/talents';
-import { PROFESSION_BY_ID } from '../data/professions';
+import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
 import { COMBAT_TECHNIQUES, LANGUAGES, SCRIPTS, SPELL_BY_NAME, SPELLS } from '../data/reference';
 
 export const BASE_PROPERTY_VALUE = 8;
@@ -308,37 +309,55 @@ export function canIncreaseTalent(character: Character, talent: Talent): { allow
   return { allowed: true };
 }
 
-// 20 + Leiteigenschaft (manche Traditionen nur zur Hälfte, aufgerundet) ± Hohe/Niedrige Astral-/Karmalkraft; bei mehreren Traditionen zählt die höchste
-function getEnergy(character: Character, kind: 'magisch' | 'karmal', power: 'astralkraft' | 'karmalkraft'): number {
-  const traits = getAllTraits(character);
-  const levels = (id: string) => Math.max(0, ...traits.filter(t => t.id === id).map(t => t.level));
-  const leads = traits.filter(t => t.id.startsWith(`${kind}:tradition-`)).map(t => {
+// 20 + Leiteigenschaft (manche Traditionen nur zur Hälfte, aufgerundet); bei mehreren Traditionen zählt die höchste
+function getEnergy(character: Character, kind: 'magisch' | 'karmal'): number {
+  const leads = getAllTraits(character).filter(t => t.id.startsWith(`${kind}:tradition-`)).map(t => {
     const { lead, leadHalf } = TRAIT_BY_ID.get(t.id) ?? {};
     return lead ? Math.ceil(character.properties[lead] / (leadHalf ? 2 : 1)) : 0;
   });
-  return 20 + Math.max(0, ...leads) + levels(`vorteil:hohe-${power}`) - levels(`nachteil:niedrige-${power}`);
+  return 20 + Math.max(0, ...leads);
 }
+
+// Permanente AsP eines Traditionsartefakts: Bindung 2 (Bannschwert je nach Waffe), Volumenerweiterung 1 je Stufe; sonst 0
+const SWORD_ASP: Record<string, number> = { Dolche: 2, Schwerter: 4, 'Zweihandschwerter*': 8 };
+export function getPermanentAsp(t: ChosenTrait): number {
+  if (t.id === 'magisch:bindung-des-bannschwerts') return SWORD_ASP[t.option ?? ''] ?? 2;
+  if (/^magisch:bindung-(der|des)-/.test(t.id)) return 2;
+  return /^magisch:([a-z]+-)?volumenerweiterung/.test(t.id) ? t.level : 0;
+}
+
+// Zurückgekauft für je 2 AP (https://dsa.ulisses-regelwiki.de/Erfahrung.html); für KaP gilt dasselbe, aber keine SF kostet permanente KaP
+const ASP_BUY_BACK_COST = 2;
+export const getBoughtBackAsp = (t: ChosenTrait) => Math.min(t.boughtBack ?? 0, getPermanentAsp(t));
+
+// Bindungen aus der Profession (`free`) zählen nicht: Die Paket-AP enthalten den Rückkauf schon (14 statt 10 AP)
+const getLostAsp = (traits: ChosenTrait[]) => traits.filter(t => !t.free).reduce((sum, t) => sum + getPermanentAsp(t) - getBoughtBackAsp(t), 0);
 
 // Basiswerte nach https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-12-basiswerte-berechnen.html
 // (die Beispiele dort runden .5 auf). Wundschwelle = KO/2 wie in Blanco.pdf.
-// shortcut: Vor-/Nachteile ändern nur AE und KE, nicht LE, SchiP usw.; nachrüsten laut NEXT_STEPS.md
 export function getDerivedValues(character: Character): Record<DerivedKey, number | null> {
   const p = character.properties;
   const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
   const { magic, karma } = getCalling(character);
+  const traits = getAllTraits(character);
+  // höchste Stufe je Eintrag: Profession und eigene Wahl können denselben mitbringen
+  const level = (id: string) => Math.max(0, ...traits.filter(t => t.id === id).map(t => t.level));
+  const mod = (key: DerivedKey) => Object.entries(DERIVED_MODS[key] ?? {}).reduce((sum, [id, perLevel]) => sum + perLevel * level(id), 0);
+  const oneLegged = traits.some(t => t.id === 'nachteil:verstuemmelt' && t.option === 'Einbeinig');
   const fromSpecies = (base: number | undefined, add: number) => (base === undefined ? null : base + add);
+  const speed = species && (oneLegged ? Math.round(species.geGrundwert / 2) : species.geGrundwert); // Einbeinig halbiert nur den Grundwert
   return {
-    LE: fromSpecies(species?.leGrundwert, 2 * p.KO),
-    AE: magic ? getEnergy(character, 'magisch', 'astralkraft') : null,
-    KE: karma ? getEnergy(character, 'karmal', 'karmalkraft') : null,
-    SK: fromSpecies(species?.skGrundwert, Math.round((p.MU + p.KL + p.IN) / 6)),
-    ZK: fromSpecies(species?.zaGrundwert, Math.round((2 * p.KO + p.KK) / 6)),
-    AW: Math.round(p.GE / 2),
-    INI: Math.round((p.MU + p.GE) / 2),
-    GS: species?.geGrundwert ?? null,
-    WS: Math.round(p.KO / 2),
-    SchiP: eg?.fatePoints ?? null,
+    LE: fromSpecies(species?.leGrundwert, 2 * p.KO + mod('LE')),
+    AE: magic ? Math.max(0, getEnergy(character, 'magisch') + mod('AE') - getLostAsp(traits)) : null,
+    KE: karma ? getEnergy(character, 'karmal') + mod('KE') : null,
+    SK: fromSpecies(species?.skGrundwert, Math.round((p.MU + p.KL + p.IN) / 6) + mod('SK')),
+    ZK: fromSpecies(species?.zaGrundwert, Math.round((2 * p.KO + p.KK) / 6) + mod('ZK')),
+    AW: Math.round(p.GE / 2) + mod('AW'),
+    INI: Math.round((p.MU + p.GE) / 2) + mod('INI'),
+    GS: fromSpecies(speed, mod('GS')),
+    WS: Math.round(p.KO / 2) + mod('WS'),
+    SchiP: eg ? Math.max(0, eg.fatePoints + mod('SchiP')) : null,
   };
 }
 
@@ -347,20 +366,75 @@ function isValidChosenTrait(c: ChosenTrait): boolean {
   const t = typeof c === 'object' && c !== null ? TRAIT_BY_ID.get(c.id) : undefined;
   return !!t && Number.isInteger(c.level) && c.level >= 1 && c.level <= t.maxLevel
     && (c.option === undefined || !t.options || t.options.some(o => o.label === c.option))
-    && (c.spec === undefined || typeof c.spec === 'string') && (c.ap === undefined || isNum(c.ap));
+    && (c.spec === undefined || typeof c.spec === 'string') && (c.ap === undefined || isNum(c.ap))
+    && (c.boughtBack === undefined || (Number.isInteger(c.boughtBack) && c.boughtBack >= 0));
 }
 
 // --- Vorteile, Nachteile, Sonderfertigkeiten
+
+// Gewählte Auswahl; Professionen nennen sie nur in `spec` („Musizieren (Trommeln)“)
+function getTraitOption(t: Trait, c: ChosenTrait): TraitOption | undefined {
+  return t.options?.find(o => c.option !== undefined ? o.label === c.option : c.spec === o.label || c.spec?.startsWith(`${o.label} `));
+}
 
 // AP eines gewählten Eintrags (für Nachteile der Betrag der Gutschrift)
 // among: Liste, aus der `chosen` stammt; nur für Einträge nötig, deren Preis mit jeder weiteren Wahl steigt
 export function getTraitCost(chosen: ChosenTrait, among: ChosenTrait[] = []): number {
   const t = TRAIT_BY_ID.get(chosen.id);
   if (!t || chosen.free) return 0;
+  if (getBoughtBackAsp(chosen)) return getTraitCost({ ...chosen, boughtBack: 0 }, among) + ASP_BUY_BACK_COST * getBoughtBackAsp(chosen);
   if (t.ranked && t.costs) return t.costs[Math.min(Math.max(0, among.filter(c => c.id === chosen.id).indexOf(chosen)), t.costs.length - 1)];
   if (t.costs) return t.costs.slice(chosen.paidLevel ?? 0, chosen.level).reduce((a, b) => a + b, 0);
-  if (t.options) return t.options.find(o => o.label === chosen.option)?.cost ?? t.options[0].cost;
-  return Math.max(0, chosen.ap ?? 0);
+  if (t.apRange) return Math.min(t.apRange.max, Math.max(t.apRange.min, chosen.ap ?? t.apRange.default));
+  // ältere Spielstände: AP von Hand statt Auswahl
+  const option = getTraitOption(t, chosen) ?? (chosen.source ? t.options?.[0] : undefined);
+  if (!option || option.manual) return Math.max(0, chosen.ap ?? 0);
+  const rank = Math.max(0, among.filter(c => c.id === chosen.id && getTraitOption(t, c) === option).indexOf(chosen));
+  if (option.maxPaid && rank >= option.maxPaid) return 0;
+  return option.cost * (t.rankedOptions ? Math.min(rank + 1, MAX_SPECIALISATIONS) : t.perLevel ? chosen.level : 1);
+}
+
+const MAX_SPECIALISATIONS = 3; // je Talent, ab FW 6/12/18
+
+// Nicht wählbare Auswahlen eines Eintrags mit Grund; index: Eintrag in character.traits, dessen Auswahl geändert wird
+export function getTraitOptionProblems(character: Character, id: string, index = -1): Map<string, string> {
+  const problems = new Map<string, string>();
+  const t = TRAIT_BY_ID.get(id);
+  if (!t?.options) return problems;
+  const own = character.traits[index];
+  const without = { ...character, traits: character.traits.filter((_, i) => i !== index) };
+  const all = getAllTraits(without);
+  const same = all.filter(c => c.id === id);
+  const taken = same.map(c => getTraitOption(t, c));
+  const isCaster = all.some(c => c.id === 'vorteil:zauberer');
+  const talents = t.rankedOptions ? getTalentValues(character) : {};
+
+  const exceedsCap = getCapCheck(without, t.kind);
+
+  const getProblem = (o: TraitOption): string | undefined => {
+    const count = taken.filter(x => x === o).length;
+    const clash = taken.find(x => x && o.excludes?.includes(x.label));
+    if (o.caster !== undefined && o.caster !== isCaster) return `Nur ${o.caster ? 'mit' : 'ohne'} Vorteil Zauberer`;
+    if (t.once && count && !o.specs && !o.manual) return 'Bereits gewählt';
+    if (clash) return `Nicht zusammen mit ${clash.label}`;
+    if (t.onePerGroup && taken.some(x => x?.group === o.group)) return `${o.group} bereits gewählt`;
+    if (t.maxOptions && !count && new Set(taken).size >= t.maxOptions) return `Höchstens ${t.maxOptions} verschiedene`;
+    if (t.rankedOptions && count >= MAX_SPECIALISATIONS) return `Höchstens ${MAX_SPECIALISATIONS}-mal je Talent`;
+    if (t.rankedOptions && (talents[o.label] ?? 0) < 6 * (count + 1)) return `FW ${6 * (count + 1)} nötig`;
+    const pick: ChosenTrait = { id, level: own?.level ?? 1, option: o.label, ap: own?.ap };
+    return exceedsCap(getTraitCost(pick, [...same, pick]));
+  };
+  for (const o of t.options) {
+    const problem = getProblem(o);
+    if (problem) problems.set(o.label, problem);
+  }
+  return problems;
+}
+
+// Vorauswahl beim Hinzufügen: die erste wählbare mit festem Preis
+export function getFreeTraitOption(character: Character, id: string): string | undefined {
+  const problems = getTraitOptionProblems(character, id);
+  return TRAIT_BY_ID.get(id)?.options?.find(o => !o.manual && !problems.has(o.label))?.label;
 }
 
 export function getTraitKindAP(traits: ChosenTrait[], kinds: TraitKind[]): number {
@@ -383,7 +457,7 @@ export function getTraitRecommendation(character: Character, id: string): { reco
 // ignoreIndex: Index in character.traits (der geprüfte Eintrag selbst)
 export function getUnmetPrerequisites(character: Character, id: string, level: number, ignoreIndex = -1): string[] {
   const t = TRAIT_BY_ID.get(id);
-  const others = [...(getProfessionPackage(character)?.traits ?? []), ...character.traits.filter((_, i) => i !== ignoreIndex)];
+  const others = [...getGivenTraits(character), ...character.traits.filter((_, i) => i !== ignoreIndex)];
   const levelOf = (tid: string) => Math.max(0, ...others.filter(c => c.id === tid).map(c => c.level));
   const roman = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n - 1] ?? String(n);
   const unmet: string[] = [];
@@ -404,19 +478,42 @@ export function getUnmetPrerequisites(character: Character, id: string, level: n
 
 const isRepeatable = (t: Trait) => t.perUnit || t.ranked || !!t.options || (!t.costs && !t.options);
 
+// Stufe, die die Spezies automatisch mitbringt; die Wahl beginnt dann eine Stufe darüber
+export function getSpeciesTraitLevel(character: Character, id: string): number {
+  const t = TRAIT_BY_ID.get(id);
+  return !t || isRepeatable(t) ? 0 : Math.max(0, ...getSpeciesTraits(character).filter(c => c.id === id).map(c => c.level));
+}
+
+// AP für die 80-AP-Grenzen: Automatisches der Spezies kostet nichts extra, zählt aber mit („Verbrauchte AP für Vorteile/Nachteile“ der Spezies)
+export function getCapAP(character: Character, kind: 'vorteil' | 'nachteil'): number {
+  return getTraitKindAP([...getAllTraits(character), ...getSpeciesTraits(character).map(t => ({ ...t, free: false }))], [kind]);
+}
+
+// Grund, falls weitere `cost` AP die 80-AP-Grenze für Vor- bzw. Nachteile überschreiten
+function getCapCheck(character: Character, kind: TraitKind): (cost: number) => string | undefined {
+  if (kind !== 'vorteil' && kind !== 'nachteil') return () => undefined;
+  const used = getCapAP(character, kind);
+  const max = kind === 'vorteil' ? MAX_ADVANTAGE_AP : MAX_DISADVANTAGE_AP;
+  return cost => used + cost > max ? `Mehr als ${max} AP ${kind === 'vorteil' ? 'für Vorteile' : 'aus Nachteilen'}` : undefined;
+}
+
 // Hinzufügen erlaubt? Prüft Doppelwahl, Voraussetzungen und die 80-AP-Grenzen für Vor- und Nachteile
 export function canAddTrait(character: Character, id: string): { allowed: boolean; reason?: string } {
   const t = TRAIT_BY_ID.get(id);
   if (!t) return { allowed: false, reason: 'Unbekannter Eintrag' };
   const all = getAllTraits(character);
-  if (!isRepeatable(t) && all.some(c => c.id === id)) return { allowed: false, reason: 'Bereits gewählt' };
+  const speciesLevel = getSpeciesTraitLevel(character, id);
+  if (!isRepeatable(t) && (speciesLevel >= t.maxLevel || all.some(c => c.id === id && c.source !== 'species'))) return { allowed: false, reason: 'Bereits gewählt' };
   if (t.ranked && all.filter(c => c.id === id).length >= t.costs!.length) return { allowed: false, reason: `Höchstens ${t.costs!.length}-mal wählbar` };
-  const unmet = getUnmetPrerequisites(character, id, 1);
+  const unmet = getUnmetPrerequisites(character, id, speciesLevel + 1);
   if (unmet.length) return { allowed: false, reason: `Voraussetzung fehlt: ${unmet.join(', ')}` };
-  const cost = getTraitCost({ id, level: 1, option: t.options?.[0].label });
-  if (t.kind === 'vorteil' && getTraitKindAP(all, ['vorteil']) + cost > MAX_ADVANTAGE_AP) return { allowed: false, reason: `Mehr als ${MAX_ADVANTAGE_AP} AP für Vorteile` };
-  if (t.kind === 'nachteil' && getTraitKindAP(all, ['nachteil']) + cost > MAX_DISADVANTAGE_AP) return { allowed: false, reason: `Mehr als ${MAX_DISADVANTAGE_AP} AP aus Nachteilen` };
-  return { allowed: true };
+  if (t.options) {
+    const allowed = getFreeTraitOption(character, id) !== undefined;
+    return allowed ? { allowed } : { allowed, reason: [...getTraitOptionProblems(character, id).values()][0] };
+  }
+  const cost = getTraitCost({ id, level: speciesLevel + 1, paidLevel: speciesLevel });
+  const reason = getCapCheck(character, t.kind)(cost);
+  return reason ? { allowed: false, reason } : { allowed: true };
 }
 
 // --- Profession: Paket mit Variante und Auswahlen
@@ -480,7 +577,7 @@ export function getProfessionPackage(character: Character): ProfessionPackage | 
   };
 }
 
-// Selbst gewählter Eintrag neben dem Paket: null, solange die Profession ihn mitbringt (er bleibt gespeichert und gilt ohne sie wieder);
+// Selbst gewählter Eintrag neben dem Mitgebrachten: null, solange Spezies oder Profession ihn mitbringt (er bleibt gespeichert und gilt ohne sie wieder);
 // eine höhere Stufe kostet nur den Unterschied
 export function getOwnTrait(c: ChosenTrait, fromPackage: ChosenTrait[]): ChosenTrait | null {
   const t = TRAIT_BY_ID.get(c.id);
@@ -488,10 +585,21 @@ export function getOwnTrait(c: ChosenTrait, fromPackage: ChosenTrait[]): ChosenT
   return !paidLevel ? c : paidLevel >= c.level ? null : { ...c, paidLevel };
 }
 
-// Alle Vor-/Nachteile und SF: aus der Profession abgeleitete zuerst, dann die selbst gewählten
+export function getSpeciesTraits(character: Character): ChosenTrait[] {
+  const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
+  return (species?.automaticTraits ?? []).map(t => ({ ...t, source: 'species', free: true }));
+}
+
+// Von Spezies und Profession mitgebracht; was die Spezies schon hat, verlangt die Profession nicht noch einmal
+export function getGivenTraits(character: Character): ChosenTrait[] {
+  const fromSpecies = getSpeciesTraits(character);
+  return [...fromSpecies, ...(getProfessionPackage(character)?.traits ?? []).flatMap(c => getOwnTrait(c, fromSpecies) ?? [])];
+}
+
+// Alle Vor-/Nachteile und SF: aus Spezies und Profession abgeleitete zuerst, dann die selbst gewählten
 export function getAllTraits(character: Character): ChosenTrait[] {
-  const fromPackage = getProfessionPackage(character)?.traits ?? [];
-  return [...fromPackage, ...character.traits.flatMap(c => getOwnTrait(c, fromPackage) ?? [])];
+  const given = getGivenTraits(character);
+  return [...given, ...character.traits.flatMap(c => getOwnTrait(c, given) ?? [])];
 }
 
 // --- Zauber & Liturgien (https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-8-steigerungen-vornehmen.html):
@@ -504,10 +612,9 @@ const isSpell = (kind?: string) => kind === 'Zauber' || kind === 'Ritual';
 
 // Vorteil Zauberer bzw. Geweihter: gewählt, aus der Profession oder (Zauberer) automatisch durch die Spezies
 export function getCalling(character: Character): { magic: boolean; karma: boolean } {
-  const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
   const traits = getAllTraits(character);
   return {
-    magic: !!species?.automaticAdvantages.includes('Zauberer') || traits.some(t => t.id === 'vorteil:zauberer'),
+    magic: traits.some(t => t.id === 'vorteil:zauberer'),
     karma: traits.some(t => t.id === 'vorteil:geweihter'),
   };
 }
@@ -846,6 +953,57 @@ export function canSelectProfession(character: Character, id: string): { allowed
   const tooHigh = PROPERTY_KEYS.filter(k => eg && (min[k] ?? 0) > getPropertyMax(eg.maxProperty, base[k]));
   if (tooHigh.length) return { allowed: false, reason: `Mindestwert über dem Maximum: ${tooHigh.map(k => `${k} ${min[k]}`).join(', ')}` };
   return { allowed: true };
+}
+
+// --- Übliche Professionen der Kultur: das Wiki nennt sie als Text („alle außer Ritter und Gladiator“, „Hexe, Magier (selten)“)
+
+export type ProfessionUsage = 'üblich' | 'selten' | 'sehr selten';
+
+// Sammelbegriffe -> Tradition, abweichende Namen -> Professions-ID
+const USUAL_TRADITIONS: Record<string, RegExp> = {
+  hex: /^magisch:tradition-hexen$/, magier: /^magisch:tradition-gildenmagier$/, druid: /^magisch:tradition-druiden$/, animist: /^magisch:tradition-animisten$/,
+  zaubertanzer: /^magisch:tradition-zaubertaenzer$/, 'brobim-geod': /^magisch:tradition-brobim-geoden$/, schaman: /^karmal:tradition-.*schaman/,
+  'intuitiver zauberer': /^magisch:tradition-intuitive-zauberer$/, 'intuitive zauberer': /^magisch:tradition-intuitive-zauberer$/,
+  magiedilettant: /^magisch:tradition-intuitive-zauberer$/, magiedilettanten: /^magisch:tradition-intuitive-zauberer$/,
+  'alle echsenpriester': /^karmal:tradition-(chr-ssir-ssr|h-szint|zsahh)-kult$/,
+};
+const USUAL_ALIASES: Record<string, string> = {
+  kunstler: 'kuensterlin', philosoph: 'zyklopaeische-philosophin', oyomyaa: 'priesterin-der-vier-ojomyaa', stammesjager: 'jaeger', ritter: 'ritter-der-streitenden-koenigreiche',
+};
+
+// 'Bäuerin' und 'Bauer', 'Botin' und 'Bote', 'Borongeweihte' und 'Borongeweihter' gleich schreiben
+const neutral = (name: string) => name.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').trim()
+  .replace(/in(?= |$)/g, '').replace(/geweihter$/, 'geweiht').replace(/e$/, '');
+
+function isProfessionTerm(p: Profession, term: string): boolean {
+  const key = neutral(term);
+  return p.name.split(/[()/]/).some(part => part.trim() !== '' && neutral(part) === key) || USUAL_ALIASES[key] === p.id
+    || !!p.requiredTraits?.some(t => USUAL_TRADITIONS[key]?.test(t.id));
+}
+
+// Die genannten Begriffe mit den passenden Professionen; `except`: „alle außer …“, gilt nur für weltliche Professionen
+export function getUsualProfessionTerms(cultureId: string): { except: boolean; terms: { name: string; usage: ProfessionUsage | null; ids: string[] }[] }[] {
+  // je nach Wiki-Seite ein Feld, Unterpunkte oder eigene Felder je Art ('Weltliche Profession', 'Zaubererprofessionen')
+  const fields = (CULTURE_DETAILS[cultureId]?.details ?? []).flatMap(d => [d, ...(d.items ?? [])]).filter(d => d.value && /^(Übliche |Weltliche |Zauberer|Geweihten)Profession(en)?$/i.test(d.label));
+  return fields.map(({ value }) => {
+    const except = value.startsWith('alle außer ');
+    const terms = value.replace('alle außer ', '').split(/,\s*(?![^(]*\))|\s+und\s+(?![^(]*\))/).filter(t => !/^(–|keine)?$/.test(t.trim())).map(text => {
+      const name = text.match(/\(nur ([^)]*)\)/)?.[1] ?? text.replace(/\s*\(.*\)/, '').replace(/\s+(sehr )?selten$/, '');
+      const rare = text.match(/(sehr )?selten/)?.[0] as ProfessionUsage | undefined;
+      return { name, usage: rare ?? (except ? null : 'üblich' as const), ids: PROFESSIONS.filter(p => isProfessionTerm(p, name)).map(p => p.id) };
+    });
+    return { except, terms };
+  });
+}
+
+// Professions-ID -> üblich/selten; leer, wenn das Wiki zur Kultur nichts nennt
+export function getUsualProfessions(cultureId: string): Map<string, ProfessionUsage> {
+  const usual = new Map<string, ProfessionUsage>();
+  for (const { except, terms } of getUsualProfessionTerms(cultureId)) {
+    if (except) for (const p of PROFESSIONS) if (['kämpfer', 'ordensleute', 'profane'].includes(p.category)) usual.set(p.id, 'üblich');
+    for (const { usage, ids } of terms) for (const id of ids) if (usage) usual.set(id, usage); else usual.delete(id);
+  }
+  return usual;
 }
 
 // --- Kampftechniken (https://dsa.ulisses-regelwiki.de/Heldenerschaffung/schritt-9-kampftechniken-berechnen.html)

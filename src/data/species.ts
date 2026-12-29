@@ -13,8 +13,7 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: 1, choices: ['MU', 'KL', 'IN', 'CH', 'FF', 'GE', 'KO', 'KK'] },
     ],
     usualCultures: ['andergaster', 'bornlaender', 'horasier', 'maraskaner', 'mittelreicher', 'nordaventurier', 'nostrier', 'suedaventurier', 'svellttaler', 'zyklopaeer'],
-    automaticAdvantages: [],
-    automaticDisadvantages: [],
+    automaticTraits: [],
     description: 'Die verbreitetste Spezies Aventuriens. Vielfältig in Kulturen und Talenten.',
   },
   {
@@ -31,8 +30,7 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: -2, choices: ['KL', 'KK'] },
     ],
     usualCultures: ['auelfen', 'firnelfen', 'waldelfen'],
-    automaticAdvantages: ['Zauberer', 'Zweistimmiger Gesang'],
-    automaticDisadvantages: [],
+    automaticTraits: [{ id: 'vorteil:zauberer', level: 1 }, { id: 'vorteil:zweistimmiger-gesang', level: 1 }],
     description: 'Uralte, magiebegabte Wesen, eins mit der Natur. Besitzen 20 AsP durch Zauberer-Vorteil.',
   },
   {
@@ -47,8 +45,7 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: 1, choices: ['MU', 'KL', 'IN', 'CH', 'FF', 'GE', 'KO', 'KK'] },
     ],
     usualCultures: ['andergaster', 'auelfen', 'bornlaender', 'firnelfen', 'horasier', 'mittelreicher', 'nivesen', 'nordaventurier', 'nostrier', 'svellttaler', 'thorwaler', 'waldelfen'],
-    automaticAdvantages: [],
-    automaticDisadvantages: [],
+    automaticTraits: [],
     description: 'Kinder zweier Welten, vereinen sie elische Anmut mit menschliche Vielseitigkeit.',
   },
   {
@@ -65,8 +62,7 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: -2, choices: ['CH', 'GE'] },
     ],
     usualCultures: ['ambosszwerge', 'brillantzwerge', 'erzzwerge', 'huegelzwerge'],
-    automaticAdvantages: [],
-    automaticDisadvantages: [],
+    automaticTraits: [],
     description: 'Robuste, zähe Bergbewohner, meisterhafte Schmiede und Krieger.',
   },
   {
@@ -82,8 +78,7 @@ export const SPECIES: Species[] = [
       { property: 'CH', value: -1 },
     ],
     usualCultures: ['orkland', 'raeuberbande', 'svellttaler', 'thorwaler'],
-    automaticAdvantages: ['Zäher Hund (20 AP)'],
-    automaticDisadvantages: [],
+    automaticTraits: [{ id: 'vorteil:zaeher-hund', level: 1 }],
     description: 'Zähe und widerstandsfähige Mischlinge mit orkischer Stärke.',
   },
   {
@@ -99,8 +94,7 @@ export const SPECIES: Species[] = [
       { property: 'KO', value: 1 },
     ],
     usualCultures: ['holberk', 'nordaventurier', 'svellttaler'],
-    automaticAdvantages: ['Zäher Hund (20 AP)'],
-    automaticDisadvantages: [],
+    automaticTraits: [{ id: 'vorteil:zaeher-hund', level: 1 }],
     description: 'Nachfahren von Orks und Menschen, robuster als ihre Vorfahren.',
   },
   {
@@ -117,8 +111,12 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: -1, choices: ['MU', 'KL'] },
     ],
     usualCultures: ['bornlaender_goblin', 'nordaventurier_goblin', 'raeuberbande', 'stammesgoblins'],
-    automaticAdvantages: ['Dunkelsicht I (10 AP)', 'Herausragender Sinn (Gehör) (12 AP)', 'Herausragender Sinn (Geruch & Geschmack) (6 AP)', 'Krankheitsresistenz I (10 AP)'],
-    automaticDisadvantages: [],
+    automaticTraits: [
+      { id: 'vorteil:dunkelsicht', level: 1 },
+      { id: 'vorteil:herausragender-sinn', level: 1, option: 'Sicht/Gehör', spec: 'Gehör' },
+      { id: 'vorteil:herausragender-sinn', level: 1, option: 'Geruch & Geschmack', spec: 'Geruch & Geschmack' },
+      { id: 'vorteil:krankheitsresistenz', level: 1 },
+    ],
     description: 'Kleine, flinke Wesen mit scharfen Sinnen und großer Anpassungsfähigkeit.',
   },
   {
@@ -135,8 +133,7 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: -1, choices: ['KL', 'CH'] },
     ],
     usualCultures: ['orkland', 'raeuberbande', 'svellttaler', 'thorwaler'],
-    automaticAdvantages: [],
-    automaticDisadvantages: [],
+    automaticTraits: [],
     description: 'Starke, zähe Kämpfer mit ausgeprägtem Überlebenswillen.',
   },
   {
@@ -153,8 +150,7 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: -2, choices: ['KL', 'KK'] },
     ],
     usualCultures: ['nai_ashyrr'],
-    automaticAdvantages: ['Zauberer', 'Zweistimmiger Gesang'],
-    automaticDisadvantages: [],
+    automaticTraits: [{ id: 'vorteil:zauberer', level: 1 }, { id: 'vorteil:zweistimmiger-gesang', level: 1 }],
     description: 'Mysteriöse nächtliche Wesen mit angeborener magie. Besitzen 20 AsP durch Zauberer-Vorteil.',
   },
   {
@@ -171,8 +167,11 @@ export const SPECIES: Species[] = [
       { property: 'CHOICE', value: -1, choices: ['MU', 'KK'] },
     ],
     usualCultures: ['achaz_rha', 'ctki_ssrr', 'stammesachaz'],
-    automaticAdvantages: ['Dunkelsicht I (10 AP)', 'Zusätzliche Gliedmaße (Schwanz) (5 AP)'],
-    automaticDisadvantages: ['Kältestarre (-15 AP)'],
+    automaticTraits: [
+      { id: 'vorteil:dunkelsicht', level: 1 },
+      { id: 'vorteil:zusaetzliche-gliedmassen-schwanz', level: 1 },
+      { id: 'nachteil:kaeltestarre', level: 1 },
+    ],
     description: 'Echsenwesen aus den Dschungeln und Sümpfen Aventuriens mit natürlichem Panzer und Dunkelsicht.',
   },
 ];

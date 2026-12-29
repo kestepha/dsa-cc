@@ -1,24 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
 import { TRAITS, TRAIT_BY_ID } from '../data/traits';
-import { canAddTrait, getOwnTrait, getProfessionPackage, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
-import type { ChosenTrait, Trait, TraitKind } from '../types/character';
+import { canAddTrait, getBoughtBackAsp, getPermanentAsp, getOwnTrait, getGivenTraits, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitOptionProblems, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
+import type { ChosenTrait, Trait, TraitKind, TraitOption } from '../types/character';
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 function costSummary(t: Trait): string {
   if (t.costs) return t.costs.every(c => c === t.costs![0]) ? `${t.costs[0]} AP${t.maxLevel > 1 ? ' / Stufe' : ''}` : `${t.costs.join('/')} AP`;
-  if (t.options) return `${Math.min(...t.options.map(o => o.cost))}–${Math.max(...t.options.map(o => o.cost))} AP`;
+  if (t.apRange) return `${t.apRange.min}–${t.apRange.max} AP`;
+  if (t.options) {
+    const costs = t.options.filter(o => !o.manual).map(o => o.cost);
+    return `${Math.min(...costs)}–${Math.max(...costs) * (t.rankedOptions ? 3 : t.perLevel ? t.maxLevel : 1)} AP`;
+  }
   return 'AP siehe Wiki';
 }
 
 // Ein Abschnitt (z. B. Vorteile oder Kampfsonderfertigkeiten): Auswahlliste mit Empfehlungen oben, darunter die gewählten Einträge
 export default function TraitSection({ kind, title }: { kind: TraitKind; title: string }) {
   const character = useCharacterStore(s => s.character);
-  const fromProfession = (getProfessionPackage(character)?.traits ?? []).filter(c => TRAIT_BY_ID.get(c.id)?.kind === kind);
+  const given = getGivenTraits(character).filter(c => TRAIT_BY_ID.get(c.id)?.kind === kind);
   const chosen = character.traits.filter(c => TRAIT_BY_ID.get(c.id)?.kind === kind)
-    .flatMap(own => { const c = getOwnTrait(own, fromProfession); return c ? [{ c, index: character.traits.indexOf(own) }] : []; });
-  const sum = getTraitKindAP([...fromProfession, ...chosen.map(x => x.c)], [kind]);
+    .flatMap(own => { const c = getOwnTrait(own, given); return c ? [{ c, index: character.traits.indexOf(own) }] : []; });
+  const sum = getTraitKindAP([...given, ...chosen.map(x => x.c)], [kind]);
 
   return (
     <section className="mb-6">
@@ -27,12 +31,12 @@ export default function TraitSection({ kind, title }: { kind: TraitKind; title: 
         <span className="ap-badge whitespace-nowrap">{kind === 'nachteil' ? '+' : ''}{sum} AP</span>
       </div>
       <TraitPicker kind={kind} />
-      {chosen.length + fromProfession.length === 0 ? (
+      {chosen.length + given.length === 0 ? (
         <p className="text-abyss-300 text-sm italic mt-2">Noch nichts gewählt.</p>
       ) : (
         <ul className="mt-3 space-y-2">
-          {fromProfession.map((c, i) => <ProfessionRow key={`p${i}`} c={c} />)}
-          {chosen.map(x => <ChosenRow key={x.index} index={x.index} cost={getTraitCost(x.c, character.traits)} />)}
+          {given.map((c, i) => <GivenRow key={`p${i}`} c={c} />)}
+          {chosen.map(x => <ChosenRow key={x.index} index={x.index} cost={getTraitCost(x.c, [...given, ...chosen.map(y => y.c)])} />)}
         </ul>
       )}
     </section>
@@ -153,8 +157,8 @@ function TraitPicker({ kind }: { kind: TraitKind }) {
   );
 }
 
-// Aus der Profession (Voraussetzung oder Paket): fest, nicht entfernbar
-function ProfessionRow({ c }: { c: ChosenTrait }) {
+// Aus der Spezies oder der Profession (Voraussetzung oder Paket): fest, nicht entfernbar
+function GivenRow({ c }: { c: ChosenTrait }) {
   const t = TRAIT_BY_ID.get(c.id)!;
   return (
     <li className="p-3 rounded-lg bg-abyss-700/20 border border-gold-500/30 border-dashed">
@@ -163,7 +167,7 @@ function ProfessionRow({ c }: { c: ChosenTrait }) {
           <a href={t.url} target="_blank" rel="noreferrer" className="font-cinzel font-semibold text-gold-300 hover:text-gold-200 underline decoration-gold-500/40">
             {t.name}{t.maxLevel > 1 ? ` ${ROMAN[c.level - 1]}` : ''}{c.spec ? ` (${c.spec})` : ''} ↗
           </a>
-          <span className="text-[10px] text-gold-400 border border-gold-500/30 rounded px-1">{c.free ? 'Professionspaket' : 'Voraussetzung der Profession'}</span>
+          <span className="text-[10px] text-gold-400 border border-gold-500/30 rounded px-1">{c.source === 'species' ? 'Spezies' : c.free ? 'Professionspaket' : 'Voraussetzung der Profession'}</span>
         </span>
         <span className="ap-badge whitespace-nowrap">{c.free ? 'enthalten' : `${t.kind === 'nachteil' ? '+' : ''}${getTraitCost(c)} AP`}</span>
       </div>
@@ -192,6 +196,41 @@ function ThemeSelect({ index }: { index: number }) {
   );
 }
 
+// Unterauswahl, z. B. Vorurteile gegen Elfen; eigene Angaben über „Andere …“ (dann ist `spec` ein Freitext, auch leer)
+function SpecSelect({ index, option }: { index: number; option: TraitOption }) {
+  const traits = useCharacterStore(s => s.character.traits);
+  const updateTrait = useCharacterStore(s => s.updateTrait);
+  const { id, spec } = traits[index];
+  const taken = traits.filter((c, i) => i !== index && c.id === id && c.option === option.label).map(c => c.spec);
+  const isCustom = spec !== undefined && !option.specs!.includes(spec);
+  return (
+    <>
+      <label className="flex items-center gap-1 text-abyss-200">
+        {option.specLabel}
+        <select
+          value={spec === undefined ? '' : isCustom ? 'custom' : spec}
+          onChange={e => updateTrait(index, { spec: e.target.value === 'custom' ? '' : e.target.value })}
+          className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100"
+        >
+          <option value="" disabled>bitte wählen</option>
+          {option.specs!.map(s => <option key={s} value={s} disabled={taken.includes(s)}>{s}</option>)}
+          <option value="custom">Andere …</option>
+        </select>
+      </label>
+      {isCustom && (
+        <input
+          type="text"
+          placeholder="Eigene Angabe"
+          value={spec}
+          onChange={e => updateTrait(index, { spec: e.target.value })}
+          aria-label={`${option.label}: eigene Angabe`}
+          className="flex-1 min-w-[10rem] bg-abyss-900/60 border border-gold-500/30 rounded px-2 py-0.5 text-parchment-100 placeholder-abyss-400"
+        />
+      )}
+    </>
+  );
+}
+
 function ChosenRow({ index, cost }: { index: number; cost: number }) {
   const character = useCharacterStore(s => s.character);
   const updateTrait = useCharacterStore(s => s.updateTrait);
@@ -200,6 +239,20 @@ function ChosenRow({ index, cost }: { index: number; cost: number }) {
   const t = TRAIT_BY_ID.get(c.id)!;
   const unmet = getUnmetPrerequisites(character, c.id, c.level, index);
   const rec = getTraitRecommendation(character, c.id);
+  const permanentAsp = getPermanentAsp(c);
+  const option = t.options?.find(o => o.label === c.option);
+  const optionProblems = getTraitOptionProblems(character, c.id, index);
+  const optionGroups = [...new Set(t.options?.map(o => o.group))];
+  const isManual = option ? option.manual : !t.costs && !t.options;
+  const selectOption = (label: string) => {
+    const next = t.options!.find(o => o.label === label);
+    updateTrait(index, { option: label, ...(option?.specs || next?.specs ? { spec: undefined } : {}) });
+  };
+  const renderOption = (o: TraitOption) => (
+    <option key={o.label} value={o.label} disabled={o !== option && optionProblems.has(o.label)}>
+      {o.label}{o.manual ? '' : ` (${o.cost} AP${t.perLevel ? ' / Stufe' : ''})`}{optionProblems.has(o.label) ? ` – ${optionProblems.get(o.label)}` : ''}
+    </option>
+  );
 
   return (
     <li className="p-3 rounded-lg bg-abyss-700/40 border border-gold-500/20">
@@ -218,29 +271,38 @@ function ChosenRow({ index, cost }: { index: number; cost: number }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 mt-2 text-xs">
-        {t.maxLevel > 1 && t.costs && (
+        {t.maxLevel > 1 && (t.costs || t.perLevel) && (
           <label className="flex items-center gap-1 text-abyss-200">
             Stufe
             <select value={c.level} onChange={e => updateTrait(index, { level: Number(e.target.value) })} className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100">
-              {t.costs.map((_, i) => <option key={i} value={i + 1}>{ROMAN[i]}</option>)}
+              {Array.from({ length: t.maxLevel }, (_, i) => <option key={i} value={i + 1}>{ROMAN[i]}</option>)}
             </select>
           </label>
         )}
         {t.options && (
           <label className="flex items-center gap-1 text-abyss-200">
             Variante
-            <select value={c.option} onChange={e => updateTrait(index, { option: e.target.value })} className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100">
-              {t.options.map(o => <option key={o.label} value={o.label}>{o.label} ({o.cost} AP)</option>)}
+            <select value={option?.label ?? ''} onChange={e => selectOption(e.target.value)} className="max-w-[16rem] bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100">
+              {!option && <option value="" disabled>bitte wählen</option>}
+              {optionGroups.map(g => g ? <optgroup key={g} label={g}>{t.options!.filter(o => o.group === g).map(renderOption)}</optgroup> : t.options!.filter(o => !o.group).map(renderOption))}
             </select>
           </label>
         )}
-        {!t.costs && !t.options && (
-          <label className="flex items-center gap-1 text-abyss-200" title={t.apText}>
-            AP
-            <input type="number" min={0} value={c.ap ?? ''} onChange={e => updateTrait(index, { ap: Math.max(0, Number(e.target.value) || 0) })} className="w-16 bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100" />
+        {permanentAsp > 0 && (
+          <label className="flex items-center gap-1 text-abyss-200" title={`Kostet ${permanentAsp} permanente AsP; Rückkauf für 2 AP je AsP`}>
+            AsP zurückgekauft
+            <select value={getBoughtBackAsp(c)} onChange={e => updateTrait(index, { boughtBack: Number(e.target.value) })} className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100">
+              {Array.from({ length: permanentAsp + 1 }, (_, n) => <option key={n} value={n}>{n} von {permanentAsp} (+{2 * n} AP)</option>)}
+            </select>
           </label>
         )}
-        {t.ranked ? <ThemeSelect index={index} /> : <input
+        {isManual && (
+          <label className="flex items-center gap-1 text-abyss-200" title={t.apText}>
+            AP
+            <input type="number" min={t.apRange?.min ?? 0} max={t.apRange?.max} value={c.ap ?? t.apRange?.default ?? ''} onChange={e => updateTrait(index, { ap: Math.max(0, Number(e.target.value) || 0) })} className="w-16 bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100" />
+          </label>
+        )}
+        {t.ranked ? <ThemeSelect index={index} /> : option?.specs ? <SpecSelect index={index} option={option} /> : <input
           type="text"
           placeholder="Spezifikation (optional)"
           value={c.spec ?? ''}
@@ -251,6 +313,8 @@ function ChosenRow({ index, cost }: { index: number; cost: number }) {
       </div>
 
       {!t.costs && !t.options && <p className="mt-1 text-xs text-abyss-300">Wiki: {t.apText || 'keine AP-Angabe'}</p>}
+      {option && optionProblems.has(option.label) && <p className="mt-1 text-xs text-red-400">{option.label}: {optionProblems.get(option.label)}</p>}
+      {option?.prerequisites && <p className="mt-1 text-xs text-abyss-300">Voraussetzungen für {option.label}: {option.prerequisites}</p>}
       {unmet.length > 0 && <p className="mt-1 text-xs text-red-400">Voraussetzung fehlt: {unmet.join(', ')}</p>}
       {t.prerequisites && !/^(keine|–|-)\.?$/i.test(t.prerequisites.trim()) && <p className="mt-1 text-xs text-abyss-300">Voraussetzungen laut Wiki: {t.prerequisites}</p>}
     </li>

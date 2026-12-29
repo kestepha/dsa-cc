@@ -5,7 +5,7 @@ import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, getKnowledgeThemes, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { applySpeciesMods, getFreeTraitOption, getKnowledgeThemes, getSpeciesTraitLevel, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -71,6 +71,13 @@ function withMinProperties(character: Character): Character {
   const properties = { ...character.properties };
   for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], Math.min(min[k] ?? 0, getPropertyMax(maxProperty, base[k])));
   return { ...character, properties };
+}
+
+// Profession wechseln oder entfernen: gekaufte Eigenschaftspunkte verfallen, die erste Wahl behält sie
+function withProfession(character: Character, professionId: string): Character {
+  const { speciesId, propertyChoices } = character.speciesChoice;
+  const properties = character.professionId ? applySpeciesMods(speciesId, propertyChoices) : character.properties;
+  return withMinProperties({ ...character, properties, professionId, professionVariant: '', professionChoices: {}, spellCuts: {} });
 }
 
 // FW eines Zaubers setzen: unter dem Paketwert in `spellCuts`, sonst in `spells`; -1 entfernt, ohne FW gilt wieder das Paket
@@ -147,13 +154,13 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
 
   // Changing culture can drop the profession's cultureConstraint, so the profession is reset
   setCultura: (cultureId) => set(s => (
-    cultureId === s.character.cultureId ? s : { character: { ...s.character, cultureId, professionId: '', professionVariant: '', professionChoices: {}, spellCuts: {} } }
+    cultureId === s.character.cultureId ? s : { character: withProfession({ ...s.character, cultureId }, '') }
   )),
 
   // Mindestwerte der Profession werden angehoben (kostet Eigenschafts-AP) und sind danach gesperrt
   setProfession: (professionId) => set(s => {
     if (professionId === s.character.professionId || !canSelectProfession(s.character, professionId).allowed) return s;
-    return { character: withMinProperties({ ...s.character, professionId, professionVariant: '', professionChoices: {}, spellCuts: {} }) };
+    return { character: withProfession(s.character, professionId) };
   }),
 
   setProfessionVariant: (variantId) => set(s => ({ character: { ...s.character, professionVariant: variantId } })),
@@ -175,9 +182,11 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
   addTrait: (id) => set(s => {
     if (!canAddTrait(s.character, id).allowed) return s;
     const t = TRAIT_BY_ID.get(id);
-    const option = t?.options?.[0].label;
+    const option = getFreeTraitOption(s.character, id);
     const spec = t?.ranked && getKnowledgeThemes(s.character, id).find(x => x.ready && !x.taken)?.theme;
-    return { character: { ...s.character, traits: [...s.character.traits, { id, level: 1, ...(option ? { option } : {}), ...(spec ? { spec } : {}) }] } };
+    const speciesLevel = getSpeciesTraitLevel(s.character, id);
+    const traits = speciesLevel ? s.character.traits.filter(c => c.id !== id) : s.character.traits; // ruhende eigene Wahl ersetzen
+    return { character: { ...s.character, traits: [...traits, { id, level: speciesLevel + 1, ...(option ? { option } : {}), ...(spec ? { spec } : {}) }] } };
   }),
 
   updateTrait: (index, patch) => set(s => ({

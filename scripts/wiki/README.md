@@ -8,6 +8,7 @@ Erzeugen die Spieldaten in `src/data/` aus dem [DSA Regel-Wiki](https://dsa.ulis
 | `crawl.py traits` | Kategorieseiten Vor-/Nachteile, Sonderfertigkeiten | `.wiki-cache/traits.json` (Index) |
 | `crawl.py professions` | Professionsseiten | `.wiki-cache/professions.json` (Index) |
 | `gen_traits.py` | beide Indizes, `cultureDetails.ts` | `traits.json`, `traitRecommendations.json` |
+| `gen_trait_options.py` | `traits.json`, `talents.ts`, Seiten zu Giften, Krankheiten, Berufsgeheimnissen, Talenten | Auswahlen und AP einzelner Einträge in `traits.json` |
 | `gen_reference.py` | Kampftechniken, Sprachen/Schriften, Zauber-/Liturgielisten und jede Zauber-/Liturgieseite (Probe, Faktor, Merkmal/Aspekt, Verbreitung, Anfang der Wirkung) | `combatTechniques.json`, `languages.json`, `spells.json` |
 | `gen_professions.py` | Professions-Index, `traits.json`, Referenzdaten, `talents.ts`, `species.ts`, `cultures.ts` | `professions.json` |
 
@@ -19,6 +20,7 @@ python3 gen_cultures.py          # zuerst: gen_traits.py liest cultureDetails.ts
 python3 crawl.py traits
 python3 crawl.py professions
 python3 gen_traits.py 2> bericht.txt
+python3 gen_trait_options.py 2> bericht_auswahlen.txt   # immer nach gen_traits.py
 python3 gen_reference.py
 python3 gen_professions.py 2> bericht_professionen.txt
 cd ../.. && npm test && npm run build
