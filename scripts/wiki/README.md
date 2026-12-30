@@ -7,10 +7,13 @@ Erzeugen die Spieldaten in `src/data/` aus dem [DSA Regel-Wiki](https://dsa.ulis
 | `gen_cultures.py` | Kulturseiten, Talentgruppen | `talents.ts`, `cultureDetails.ts`, `apCost` in `cultures.ts` |
 | `crawl.py traits` | Kategorieseiten Vor-/Nachteile, Sonderfertigkeiten | `.wiki-cache/traits.json` (Index) |
 | `crawl.py professions` | Professionsseiten | `.wiki-cache/professions.json` (Index) |
-| `gen_traits.py` | beide Indizes, `cultureDetails.ts` | `traits.json`, `traitRecommendations.json` |
+| `gen_traits.py` | Index der Vor-/Nachteile und SF, `cultureDetails.ts`, bisherige `traits.json` und `traitRecommendations.json` | `traits.json`, `traitRecommendations.json` |
 | `gen_trait_options.py` | `traits.json`, `talents.ts`, Seiten zu Giften, Krankheiten, Berufsgeheimnissen, Talenten | Auswahlen und AP einzelner Einträge in `traits.json` |
 | `gen_reference.py` | Kampftechniken, Sprachen/Schriften, Zauber-/Liturgielisten und jede Zauber-/Liturgieseite (Probe, Faktor, Merkmal/Aspekt, Verbreitung, Anfang der Wirkung) | `combatTechniques.json`, `languages.json`, `spells.json` |
 | `gen_professions.py` | Professions-Index, `traits.json`, Referenzdaten, `talents.ts`, `species.ts`, `cultures.ts` | `professions.json` |
+| `gen_profession_notes.py` | `professions.json`, `traits.json`, Referenzdaten | wertet in `professions.json` aus, was `gen_professions.py` nur als Text (`notes`) übernimmt |
+| `gen_profession_prices.py` | `professions.json`, `traits.json`, Referenzdaten, Professionsseiten des umgebauten Wikis | Paketpreise, Links und geänderte Paketteile in `professions.json` |
+| `gen_profession_new.py` (liest mit `profession_page.py`) | `professions.json`, Professionsseiten des umgebauten Wikis | neue Professionen und Varianten, Kampftechnik-Auswahlen und -Budgets, berechnete Preise in `professions.json`; Empfehlungen der neuen Professionen in `traitRecommendations.json` |
 
 ## Alles neu erzeugen
 
@@ -23,6 +26,9 @@ python3 gen_traits.py 2> bericht.txt
 python3 gen_trait_options.py 2> bericht_auswahlen.txt   # immer nach gen_traits.py
 python3 gen_reference.py
 python3 gen_professions.py 2> bericht_professionen.txt
+python3 gen_profession_notes.py 2> bericht_texte.txt   # immer nach gen_professions.py
+python3 gen_profession_prices.py 2> bericht_preise.txt   # danach
+python3 gen_profession_new.py 2> bericht_neu.txt   # zuletzt
 cd ../.. && npm test && npm run build
 ```
 
@@ -36,6 +42,10 @@ Jede geladene Seite liegt in `.wiki-cache/` (nicht im Git). Ein zweiter Lauf geh
 
 - `gen_cultures.py`, `CULTURE_PAGES`: Zuordnung Kultur-ID → Wiki-Seite. Neue Kulturen hier und in `cultures.ts` eintragen.
 - Professions-IDs sind der Wiki-Titel als Slug (`slug()` in `wikilib.py`); `gen_traits.py` und `gen_professions.py` müssen dieselben IDs erzeugen.
+- `gen_traits.py`, `COMBINED`: Sammelseiten mit mehreren Einträgen (Paktgeschenke, Homunculusfähigkeiten); deren IDs kommen über die URL aus der bisherigen `traits.json`, weil Namen mehrfach vorkommen. Die Empfehlungen je Profession werden übernommen, nicht neu gelesen. Meldet der Bericht „nicht mehr im Wiki“, die alte ID in `RENAMED_TRAITS` (`src/data/traits.ts`) eintragen, sonst lassen sich alte Speicherstände nicht laden.
 - `gen_trait_options.py`, `ITEMS`: Berufsgeheimnisse ohne AP in der Wiki-Tabelle → Seite des Gegenstands; `MOVED`: Ersatz für leere Krankheitsseiten.
+- `gen_profession_notes.py`, `TYPOS`: Schreibfehler im Wiki; `EXTRA`: von Hand geprüfte Angaben je Profession/Variante, `DONE`: die dadurch erledigten Texte.
+- `gen_profession_prices.py`, `PAGES`/`PACKS`: Profession bzw. Variante → Paket im neuen Wiki, wenn der Name abweicht; `KEEP`: Kampftechniken nicht übernehmen. Das Skript bricht ab, wenn `gen_profession_new.py` schon gelaufen ist, weil es dessen Korrekturen überschreiben würde.
+- `gen_profession_new.py`, `COMPUTED`: Preise, die wir aus den Paketteilen berechnen, weil das Wiki sich widerspricht oder keinen nennt (der Test „charges for every package what its parts cost“ meldet Abweichungen); `SEPARATE`: Pakete, die eigene Professionen werden; `FROM_TEXT`: von Hand übertragene Varianten; `FREE`: freie Zauber-Budgets, die nicht im Preis stehen.
 - `gen_professions.py`, `SUBGROUPS`: Zuordnung der Kategorien (Kämpfer, Ordensleute, Profane, Zauberer, Geweihte).
 - Der Bericht auf stderr listet Einträge ohne auswertbare AP (im Tool von Hand eingetragen) und Empfehlungen, die keinem Eintrag zugeordnet werden konnten.

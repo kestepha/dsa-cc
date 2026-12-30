@@ -101,6 +101,7 @@ export interface TraitOption {
   specLabel?: string;
   maxPaid?: number; // nur so viele bringen AP, weitere 0
   excludes?: string[];
+  forbids?: string; // Trait-ID, die der Held nicht schon haben darf
   caster?: boolean; // nur mit (true) bzw. ohne (false) Vorteil Zauberer
   prerequisites?: string;
   needs?: { talents?: Record<string, number>; traits?: string[]; options?: string[] }; // prüfbarer Teil von `prerequisites`
@@ -194,10 +195,26 @@ export interface ProfessionVariant {
   combatTechniques?: Record<string, number>;
   combatChoices?: PackageChoice<string>[];
   spells?: Record<string, number>; // ersetzt den Paketwert oder kommt dazu
+  removeSpells?: string[];
   spellChoices?: PackageChoice<PackageSpell>[]; // ersetzt die Auswahlen des Grundpakets
+  requiredTraits?: PackageTrait[]; // zusätzlich zu denen der Profession, kosten AP
+  cultureConstraint?: string[];
+  languageAP?: { ap: number; scripts: boolean }; // ersetzt das Budget der Profession
   addTraits?: PackageTrait[];
   removeTraits?: string[];
+  removeSpecs?: string[]; // ersetzte Fertigkeitsspezialisierungen des Grundpakets
   notes?: string[];
+  removeNotes?: string[]; // Texte des Grundpakets, die hier nicht gelten
+  talentBudget?: null; // ohne das Budget des Grundpakets
+}
+
+// AP im Paket für Talente nach Wahl: eine Gruppe (`others`: ohne die Talente des Pakets) oder eine Liste, höchstens bis FW `max`
+export interface TalentBudget {
+  ap: number;
+  group?: TalentGroup;
+  others?: boolean;
+  talents?: string[];
+  max?: number;
 }
 
 // Profession aus dem Regel-Wiki (generiert von scripts/wiki/gen_professions.py)
@@ -208,16 +225,21 @@ export interface Profession {
   category: ProfessionCategory;
   apCost: number;
   prerequisites: string;
+  erfahrungsgradId?: string; // Mindest-Erfahrungsgrad („brillant“, „legendär“)
   minProperties?: Partial<Record<PropertyKey, number>>;
   requiredTraits?: PackageTrait[]; // kosten zusätzlich AP
   speciesConstraint?: string[];
   cultureConstraint?: string[];
   packageTraits?: PackageTrait[]; // im AP-Wert enthalten
   languageAP?: { ap: number; scripts: boolean }; // „Sprachen (und Schriften) für insgesamt N AP“
+  talentBudget?: TalentBudget;
+  specChoice?: string[]; // Fertigkeitsspezialisierung für eines dieser Talente, im AP-Wert enthalten
+  traitChoice?: (PackageTrait & { name: string })[]; // eine dieser SF, im AP-Wert enthalten; `name` ist der Auswahltext
   curseAP?: number; // „Flüche für insgesamt N AP“
   spellCredit?: Record<string, number>; // im AP-Wert enthaltenes Guthaben je Zauber, nur im Grundpaket
   combatTechniques?: Record<string, number>;
   combatChoices?: PackageChoice<string>[];
+  combatBudget?: { ap: number; options: string[] }; // frei verteilbare AP für diese Kampftechniken, im AP-Wert enthalten
   talents?: Record<string, number>;
   spells?: PackageSpell[];
   spellChoices?: PackageChoice<PackageSpell>[];

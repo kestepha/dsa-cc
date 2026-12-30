@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { compareSpells, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter } from './apCalculator';
+import { compareSpells, canSelectProfession, getTalentCredit, getCombatCredit, getPackageTraits, getPermanentAsp, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter, migrateCharacter, exportCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
 import { TALENTS } from '../data/talents';
-import { TRAITS } from '../data/traits';
+import { isCompanionTrait, RENAMED_TRAITS, TRAIT_BY_ID, TRAIT_RECOMMENDATIONS, TRAITS } from '../data/traits';
 import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
 import type { Character } from '../types/character';
 
@@ -376,8 +376,8 @@ describe('Zauber & Liturgien lernen', () => {
       store().setErfahrungsgrad(eg);
       return [values(), rudel(), store().character.properties.MU, getProfessionPackage(store().character)?.apCost];
     };
-    expect(at('kompetent')).toEqual([[12, 8], [1], 13, 480]);
-    expect(at('meisterlich')).toEqual([[12, 12], [2], 16, 680]);
+    expect(at('kompetent')).toEqual([[12, 8], [1], 13, 474]);
+    expect(at('meisterlich')).toEqual([[12, 12], [2], 16, 674]);
     expect(at('legendär').slice(0, 2)).toEqual([[12, 12], [2]]); // darüber gilt weiter „Meisterlich“
     expect([at('unerfahren')[0], at('unerfahren')[3]]).toEqual([[10, undefined], 380]); // darunter „Erfahren“
     expect(isValidCharacter(store().character)).toBe(true);
@@ -395,7 +395,7 @@ describe('Zauber & Liturgien lernen', () => {
     const spells = (id: string, name: string) => grades.map(g => pkg(id, g).spells.find(s => s.name === name)?.value);
     expect(spells('elementarist-erfahren-kompetent-meisterlich', 'Dschinnenruf')).toEqual([undefined, 10, 14]);
     expect(spells('nekromantin-erfahren-kompetent-meisterlich', 'Skelettarius')).toEqual([10, 12, 14]);
-    expect(grades.map(g => pkg('nekromantin-erfahren-kompetent-meisterlich', g)).map(p => [levels(p, 'magisch:rudelerschaffung'), p.talents.Alchimie])).toEqual([[[], 5], [[1], 6], [[2], 11]]);
+    expect(grades.map(g => pkg('nekromantin-erfahren-kompetent-meisterlich', g)).map(p => [levels(p, 'magisch:rudelerschaffung-untote'), p.talents.Alchimie])).toEqual([[[], 5], [[1], 6], [[2], 11]]);
   });
 
   it('lets the Elementarist pick one faxius, leib and wand spell of any element', () => {
@@ -804,7 +804,7 @@ describe('Profession', () => {
     expect(bindings('adoru-magier-dorukha-goetterblut')).toEqual([['magisch:bindung-des-stabes', 'Adoru-Zepter']]);
     expect(bindings('weissmagier-der-schule-des-magischen-wissens-zu-methumis')).toEqual([['magisch:bindung-des-stabes', undefined]]);
     for (const id of ['rashduler-daemonologe', 'schwarzmagier-nach-shanada-von-ben-oni', 'schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak'])
-      expect(bindings(id)).toEqual([['magisch:bindung-des-bannschwerts', 'Schwerter'], ['magisch:bindung-des-stabes', undefined]]);
+      expect(bindings(id)).toEqual([['magisch:bindung-des-bannschwerts', 'Dolche'], ['magisch:bindung-des-stabes', undefined]]);
   });
 
   it('finds the Zauberstil although the profession page spells it differently', () => {
@@ -893,7 +893,7 @@ describe('Profession', () => {
     store().setProfession('streuner');
     store().setProfessionVariant('dieb-in');
     const pkg = getProfessionPackage(store().character)!;
-    expect([pkg.apCost, pkg.talents['Taschendiebstahl']]).toEqual([218, 7]);
+    expect([pkg.apCost, pkg.talents['Taschendiebstahl']]).toEqual([221, 7]);
   });
 
   it('pays languages and scripts from the package budget first', () => {
@@ -997,7 +997,7 @@ describe('Einträge mit Auswahl', () => {
   it('prices items by complexity, poisons without a fixed level by QS 6', () => {
     const cost = (id: string, label: string) => TRAITS.find(t => t.id === id)!.options!.find(o => o.label === label)?.cost;
     const secret = 'allgemein:berufsgeheimnisse-geheimwissen';
-    expect(['Florett', 'Fernrohr, groß', 'Fernrohr, klein', 'Tarnelixier (Harmlose Gestalt)', 'Tulmadron-Abbau', 'Panzerarm'].map(l => cost(secret, l))).toEqual([3, 5, 3, 3, expect.any(Number), undefined]);
+    expect(['Florett', 'Fernrohr, groß', 'Fernrohr, klein', 'Tarnelixier (Harmlose Gestalt)', 'Tulmadron-Abbau', 'Belmartfieber', 'Panzerarm'].map(l => cost(secret, l))).toEqual([3, 5, 3, 3, expect.any(Number), 1, undefined]);
     expect(['Fliegenpilz', 'Angstgift', 'Serpentialisgift'].map(l => cost('vorteil:immunitaet-gegen-gift', l))).toEqual([expect.any(Number), 3, 3]);
     expect(['Krätze', 'Schamlausbefall'].map(l => cost('vorteil:immunitaet-gegen-krankheit', l))).toEqual([2, 1]);
   });
@@ -1021,5 +1021,285 @@ describe('Einträge mit Auswahl', () => {
     store().loadCharacter(c);
     store().addTrait('vorteil:hass-auf');
     expect(store().character.traits.slice(-1)[0].option).toBe('Selten (5 AP)');
+  });
+});
+
+describe('Professionspakete: früher nur als Text', () => {
+  const hero = (professionId: string, professionVariant = '', more: Partial<Character> = {}): Character => ({ ...store().character, erfahrungsgradId: 'erfahren', professionId, professionVariant, ...more });
+  const pkg = (id: string, variant = '', more: Partial<Character> = {}) => getProfessionPackage(hero(id, variant, more))!;
+
+  it('includes talents and combat techniques the wiki misspells', () => {
+    expect(pkg('apothekarius').talents['Heilkunde Krankheiten']).toBe(7);
+    expect(pkg('adlige').talents['Brett- & Glücksspiel']).toBe(3);
+    expect(pkg('amazone').talents.Reiten).toBe(8);
+    expect(pkg('gildenlose-magierin-nach-rafim-bey').talents).toMatchObject({ Betören: 3, Etikette: 4 });
+    expect(pkg('hirte').combatTechniques.Schleudern).toBe(10);
+    expect(pkg('heilerin', 'medicus-a').talents['Heilkunde Krankheiten']).toBe(8);
+    expect(pkg('echsenreiter', 'flugechsenreiter').talents).toMatchObject({ Fliegen: 8, Reiten: 0 });
+  });
+
+  it('offers combat technique choices written as „A oder B“ or as a list', () => {
+    expect(pkg('ardarit', '', { professionChoices: { 'kt:0': ['Fechtwaffen'] } }).combatTechniques.Fechtwaffen).toBe(12);
+    expect(pkg('jaeger', 'kopfgeldjaeger-in', { professionChoices: { 'kt:0': ['Schwerter'] } }).combatTechniques.Schwerter).toBe(12);
+    expect(pkg('gladiatorin', 'grubenkaempfer-in', { professionChoices: { 'kt:0': ['Schwerter'] } }).combatTechniques.Schwerter).toBeUndefined();
+  });
+
+  it('charges ordained variants for Geweihter and Tradition and gives them their liturgies', () => {
+    const c = hero('ardarit', 'rondrageweihter-ardarit');
+    const given = getAllTraits(c).filter(t => ['vorteil:geweihter', 'karmal:tradition-rondrakirche'].includes(t.id));
+    expect(given.map(t => getTraitCost(t) > 0)).toEqual([true, true]);
+    const spells = getSpellEntries(c);
+    expect(spells.find(s => s.name === 'Opfergang')?.value).toBe(6);
+    expect(spells.filter(s => s.kind === 'Segnung')).toHaveLength(12);
+  });
+
+  it('replaces spells in variants', () => {
+    expect(pkg('adoru-magier-dorukha-goetterblut', 'humus').spells.map(s => s.name).sort()).toEqual(['Dornenwand', 'Eichenleib', 'Humofaxius', 'Humosphaero', 'Manifesto', 'Pflanzenform', 'Weisheit der Bäume']);
+    expect(pkg('adoru-magier-dorukha-goetterblut', 'humus').spellChoices.map(c => c.options[0].name)).toEqual(['Feuerspiel']); // nur der Zaubertrick, nicht Erz/Feuer
+    const names = pkg('zauberweber-der-shakagra', 'elementarist').spells.map(s => s.name);
+    expect([names.includes('Sturmlied'), names.includes('Sklavenlied'), names.includes('Analys Arkanstruktur')]).toEqual([true, false, false]);
+  });
+
+  it('gives elf songs and limits elven professions to elves', () => {
+    expect(pkg('bewahrerin').spells.find(s => s.name === 'Freundschaftslied')?.value).toBe(4);
+    store().setSpecies('mensch');
+    expect(canSelectProfession(store().character, 'bewahrerin').allowed).toBe(false);
+  });
+
+  it('applies minimum properties, language budget and culture of a variant', () => {
+    store().setErfahrungsgrad('erfahren');
+    store().setSpecies('mensch');
+    store().setCultura('andergaster');
+    store().setProfession('sklavin');
+    store().setProfessionVariant('minensklave-in');
+    expect(store().character.properties.KK).toBeGreaterThanOrEqual(13);
+    expect(pkg('kuensterlin', 'musicus-a').languageAP?.ap).toBe(20);
+    store().setProfession('bardin');
+    store().setProfessionVariant('skalde-in');
+    expect(store().character.professionVariant).toBe('');
+    store().setCultura('thorwaler');
+    store().setProfession('bardin');
+    store().setProfessionVariant('skalde-in');
+    expect(store().character.professionVariant).toBe('skalde-in');
+  });
+
+  it('pays craft talents from the package budget first', () => {
+    const talents = (Holzbearbeitung: number) => hero('runenschoepfer-runahoefundur', '', { talents: { Holzbearbeitung } });
+    const ap = (c: Character) => calculateAPBreakdown(c).talents;
+    const start = pkg('runenschoepfer-runahoefundur').talents.Holzbearbeitung ?? 0;
+    expect(getTalentCredit(talents(0))).toMatchObject({ budget: 24, spent: 0 });
+    expect(ap(talents(1))).toBe(0);
+    expect(ap(talents(10 - start))).toBe(2 * 2); // bis FW 8 aus dem Budget, 9 und 10 kosten je 2 AP
+  });
+
+  it('lets the Entdecker pick the specialised talent', () => {
+    const c = hero('entdecker', '', { professionChoices: { spec: ['Geographie'] } });
+    expect(getAllTraits(c).find(t => t.spec === 'Geographie')?.free).toBe(true);
+  });
+
+  it('treats SF the wiki lists in the wrong field as part of the package', () => {
+    const c = hero('drachenjaeger');
+    expect(getAllTraits(c).map(t => t.free)).toEqual([true, true, true]);
+    expect(pkg('drachenjaeger').languageAP?.ap).toBe(8);
+    expect(pkg('neersander-krieger').traits.some(t => t.id === 'kampf:belastungsgewoehnung' && t.free)).toBe(true); // nur in den Voraussetzungen genannt
+    expect(getAllTraits(hero('fleischer')).filter(t => t.spec === 'Lebensmittelbearbeitung')).toHaveLength(1);
+  });
+
+  it('swaps a specialisation instead of adding one', () => {
+    expect(getAllTraits(hero('haendler', 'geldwechsler-in')).map(t => t.spec)).toEqual(['Rechnen']);
+  });
+
+  it('uses the prices of the rebuilt wiki together with what they now include', () => {
+    expect(pkg('fleischer').apCost).toBe(234);
+    expect(pkg('landwehrsoldat').apCost).toBe(243);
+    const has = (p: ReturnType<typeof pkg>, id: string) => p.traits.some(t => t.id === id && t.free);
+    expect([pkg('klippag-schwertgeselle').apCost, has(pkg('klippag-schwertgeselle'), 'kampf:klippag-stil')]).toEqual([376, true]);
+    expect([pkg('amazone').apCost, has(pkg('amazone'), 'kampf:berittener-kampf')]).toEqual([290, true]);
+    const lord = pkg('herr-der-erde-luftherr', 'feuerherr'); // die Varianten hatten keine eigenen Zauber
+    expect([lord.apCost, lord.spells.some(s => s.name === 'Ignifaxius'), lord.spells.some(s => s.name === 'Orcanofaxius')]).toEqual([349, true, false]);
+    expect(pkg('viehtreiber-2').profession.name).toBe('Walfänger');
+  });
+});
+
+describe('Pakete aus dem umgebauten Wiki', () => {
+  const hero = (professionId: string, professionVariant = '', extra: Partial<Character> = {}): Character => ({ ...store().character, professionId, professionVariant, ...extra });
+  const pkg = (id: string, variant = '', extra: Partial<Character> = {}) => getProfessionPackage(hero(id, variant, extra))!;
+
+  // Steigerungskosten eines Werts: Faktor je Punkt, ab 13 ein Vielfaches
+  const FACTOR = { A: 1, B: 2, C: 3, D: 4 };
+  const steps = (sf: 'A' | 'B' | 'C' | 'D', from: number, to: number) => Array.from({ length: Math.max(0, to - from) }, (_, i) => FACTOR[sf] * Math.max(1, from + i + 1 - 11)).reduce((a, b) => a + b, 0);
+  const ktCost = (name: string, value: number) => steps(COMBAT_TECHNIQUES.find(k => k.name === name)!.sf, 6, value);
+  const spellCost = (name: string, value?: number | null) => {
+    const s = SPELL_BY_NAME.get(name);
+    return s?.sf && value != null ? FACTOR[s.sf] + steps(s.sf, 0, value) : 1; // Zaubertricks und Segnungen 1 AP
+  };
+  const packageValue = (p: typeof PROFESSIONS[number], v?: NonNullable<typeof p.variants>[number]) => {
+    const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
+    const spells = { ...Object.fromEntries((p.spells ?? []).filter(s => !v?.removeSpells?.includes(s.name)).map(s => [s.name, s.value])), ...v?.spells };
+    const traits = getPackageTraits(p, v);
+    return sum(Object.entries({ ...p.talents, ...v?.talents }).map(([n, x]) => steps(TALENTS.find(t => t.name === n)!.sf, 0, x)))
+      + sum(Object.entries({ ...p.combatTechniques, ...v?.combatTechniques }).map(([n, x]) => ktCost(n, x)))
+      + sum((v?.combatChoices ?? p.combatChoices ?? []).map(c => c.count * Math.min(...c.options.map(n => ktCost(n, c.value ?? 6)))))
+      + sum(Object.entries(spells).map(([n, x]) => spellCost(n, x)))
+      + sum((v?.spellChoices ?? p.spellChoices ?? []).map(c => c.count * Math.min(...c.options.map(o => spellCost(o.name, c.value)))))
+      + sum(traits.map(t => getTraitCost({ ...t, source: 'profession' }) + 2 * getPermanentAsp({ ...t, source: 'profession' }))) // samt Rückkauf der permanenten AsP
+      + sum([(v?.languageAP ?? p.languageAP)?.ap ?? 0, p.curseAP ?? 0, (v?.talentBudget === null ? 0 : p.talentBudget?.ap) ?? 0, p.combatBudget?.ap ?? 0, p.specChoice ? 2 : 0, p.traitChoice ? Math.min(...p.traitChoice.map(t => getTraitCost({ ...t, source: 'profession' }))) : 0, v ? 0 : sum(Object.values(p.spellCredit ?? {}))])
+      + sum([...(p.notes ?? []).filter(n => !v?.removeNotes?.includes(n)), ...(v?.notes ?? [])].map(n => +(n.match(/^(?!Vorteil |Nachteil |Sonderfertigkeit ).*\((\d+) AP\)$/)?.[1] ?? 0))); // SF, die es in den Daten noch nicht gibt
+  };
+
+  it('charges for every package what its parts cost', () => {
+    const wrong = PROFESSIONS.flatMap(p => [undefined, ...(p.variants ?? [])].map(v => ({ id: v ? `${p.id} / ${v.id}` : p.id, ap: (v ?? p).apCost, value: packageValue(p, v) }))).filter(x => x.ap !== x.value);
+    expect(wrong).toEqual([]);
+  });
+
+  it('asks for two different combat techniques where the wiki names two values', () => {
+    expect(pkg('soldatin').combatChoices.map(c => c.value)).toEqual([12, 10]);
+    const c = pkg('soldatin', '', { professionChoices: { 'kt:0': ['Schwerter'], 'kt:1': ['Schwerter'] } });
+    expect(c.combatChoices[1].options).not.toContain('Schwerter');
+    const both = pkg('soldatin', '', { professionChoices: { 'kt:0': ['Schwerter'], 'kt:1': ['Stangenwaffen'] } });
+    expect(both.combatTechniques).toMatchObject({ Schwerter: 12, Stangenwaffen: 10 });
+    expect(pkg('soldatin', 'bogenschuetze-in').combatChoices.map(c => c.value)).toEqual([10]);
+  });
+
+  it('lets the Haremswächter pick Finte I or Wuchtschlag I, each with its own minimum', () => {
+    const at = (erfahrungsgradId: string) => canSelectProfession({ ...store().character, erfahrungsgradId }, 'haremswaechter').reason;
+    store().setSpecies('mensch');
+    store().setCultura('novadis');
+    store().setProfession('haremswaechter');
+    const given = () => getAllTraits(store().character).filter(t => ['kampf:finte', 'kampf:wuchtschlag'].includes(t.id));
+    const { GE, KK } = store().character.properties;
+    expect([given(), Math.max(GE, KK) < 13]).toEqual([[], true]);
+    store().setProfessionChoice('trait', ['Wuchtschlag I']);
+    expect(given()).toEqual([{ id: 'kampf:wuchtschlag', level: 1, source: 'profession', free: true }]);
+    expect(store().character.properties).toMatchObject({ GE, KK: 13 });
+    expect(canDecreaseProperty('KK', store().character).allowed).toBe(false);
+    store().setProfessionChoice('trait', ['Finte I']);
+    expect([given().map(t => t.id), store().character.properties.GE, canDecreaseProperty('KK', store().character).allowed]).toEqual([['kampf:finte'], 13, true]);
+    expect([at('erfahren'), at('unerfahren')]).toEqual([undefined, expect.stringContaining('Mindestwert')]);
+  });
+
+  it('lets Firun- and Ifirngeweihte pick their Geländekunde', () => {
+    const names = (id: string) => pkg(id).traitChoice.map(o => o.name);
+    expect(names('ifirngeweihte')).toEqual(['Eis- und Schneekundig', 'Gebirgskundig', 'Steppenkundig', 'Waldkundig']);
+    expect(names('firungeweihter')).toEqual(['Eis- und Schneekundig', 'Gebirgskundig', 'Steppenkundig', 'Sumpfkundig', 'Waldkundig']);
+    const terrain = (professionChoices: Character['professionChoices']) => pkg('firungeweihter', '', { professionChoices }).traits.filter(t => t.id === 'allgemein:gelaendekunde').map(t => t.spec);
+    expect([terrain({}), terrain({ trait: ['Sumpfkundig'] })]).toEqual([[], ['Sumpfkundig']]);
+  });
+
+  it('pays combat techniques from the free budget of the package first', () => {
+    const c = (points: Record<string, number>) => hero('stammeskriegerin', '', { combatTechniques: points });
+    const ap = (points: Record<string, number>) => calculateAPBreakdown(c(points)).combatTechniques;
+    expect(getCombatCredit(c({}))).toMatchObject({ budget: 42, spent: 0 });
+    expect(ap({ Schwerter: 6 })).toBe(0); // 18 AP
+    expect(ap({ Schwerter: 6, Stangenwaffen: 6, Raufen: 4 })).toBe(18 + 18 + 8 - 42);
+    expect(ap({ Lanzen: 1 })).toBeGreaterThan(0); // steht nicht auf der Liste
+  });
+
+  it('needs the level of experience for brillante and legendäre professions', () => {
+    const at = (erfahrungsgradId: string) => canSelectProfession(hero('', '', { erfahrungsgradId }), 'hofmagier-brillant').allowed;
+    expect([at('erfahren'), at('brillant'), at('legendär')]).toEqual([false, true, true]);
+    store().setErfahrungsgrad('brillant');
+    store().setSpecies('mensch');
+    store().setCultura('mittelreicher');
+    store().setProfession('hofmagier-brillant');
+    expect(store().character.professionId).toBe('hofmagier-brillant');
+    store().setErfahrungsgrad('erfahren');
+    expect(store().character.professionId).toBe('');
+  });
+
+  it('offers professions and variants that only the rebuilt wiki lists', () => {
+    expect([pkg('offizierin', 'kavallerieoffizierin').apCost, pkg('papageienhexe-der-napewanha').apCost, pkg('graumagier-der-drachenei-akademie-zu-khunchom', 'pfad-des-haendlers').apCost]).toEqual([257, 377, 339]);
+    expect(pkg('golembauer', '', { erfahrungsgradId: 'meisterlich' }).apCost).toBe(675);
+    expect(pkg('harodische-pflanzenkundlerin').apCost).toBe(297);
+    expect(pkg('harodische-pflanzenkundlerin', 'mit-gelaendekunde-gm-h').apCost).toBe(312);
+    const ids = PROFESSIONS.map(p => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of PROFESSIONS) for (const list of [p.packageTraits, p.requiredTraits, ...(p.variants ?? []).flatMap(v => [v.addTraits, v.requiredTraits])]) for (const t of list ?? []) expect(TRAITS.some(x => x.id === t.id), `${p.id}: ${t.id}`).toBe(true);
+  });
+});
+
+describe('Neue Einträge aus dem Wiki', () => {
+  const trait = (id: string) => TRAIT_BY_ID.get(id);
+  const trees = (id: string) => (trait(id)?.checks ?? []).flatMap(c => ('trait' in c ? [`${c.type} ${c.trait}`] : []));
+
+  it('knows every trait a package or recommendation refers to', () => {
+    const used = [
+      ...PROFESSIONS.flatMap(p => [p, ...(p.variants ?? [])].flatMap(o => [...('packageTraits' in o ? o.packageTraits ?? [] : []), ...('traitChoice' in o ? o.traitChoice ?? [] : []), ...('addTraits' in o ? o.addTraits ?? [] : []), ...(o.requiredTraits ?? [])].map(t => t.id).concat('removeTraits' in o ? o.removeTraits ?? [] : []))),
+      ...[TRAIT_RECOMMENDATIONS.culture, TRAIT_RECOMMENDATIONS.profession].flatMap(r => Object.values(r).flatMap(x => [...(x.recommended ?? []), ...(x.unsuitable ?? [])])),
+      ...TRAITS.flatMap(t => (t.checks ?? []).flatMap(c => ('trait' in c ? [c.trait] : []))),
+    ];
+    expect([...new Set(used)].filter(id => !trait(id))).toEqual([]);
+  });
+
+  it('has the new SF and keeps the ones whose wiki pages can no longer be read', () => {
+    expect([trait('magisch:zirkelmeister-untote')?.costs, trait('magisch:rudelerschaffung-transmutationen')?.costs, trait('magisch:rudelerschaffung-untote')?.costs]).toEqual([[12], [20, 25, 30], [10, 15, 20]]);
+    expect(['magisch:alraunenschrei', 'magisch:feenflut', 'magisch:elementare-haerte-2'].filter(id => !trait(id))).toEqual([]);
+    expect(TRAITS.filter(t => t.name.startsWith('Paktgeschenke ('))).toEqual([]);
+    for (const id of ['karmal:macht-der-purpurnen-toga', 'karmal:macht-der-namenlosen-klinge']) {
+      expect([trait(id)?.maxLevel, trait(id)?.costs?.[12]]).toEqual([13, 13]);
+      expect(trees(id)).toEqual(['trait karmal:tradition-namenloser-kult']);
+    }
+    expect(TRAITS.filter(t => / [,;]/.test(t.prerequisites)).map(t => t.id)).toEqual([]);
+  });
+
+  it('reads Paktgeschenke and Homunculusfähigkeiten from the combined wiki pages', () => {
+    const of = (category: string) => TRAITS.filter(t => t.category === category);
+    expect(of('Homunculusfähigkeiten')).toHaveLength(19);
+    expect(of('Homunculusfähigkeiten').filter(t => !t.costs || !t.prerequisites.startsWith('Kreaturenart: '))).toEqual([]);
+    expect([trait('magisch:homunculusfluch')?.costs, trait('magisch:homunculusfluch')?.prerequisites]).toEqual([[12], 'Kreaturenart: Flatter-Homunculus']);
+    // IDs bleiben, auch bei gleichem Namen (Elementar-, Feen- und Dämonenpakt) und geändertem Namen
+    expect(['magisch:raub-der-lebenskraft', 'magisch:raub-der-lebenskraft-2', 'magisch:elementare-haerte', 'magisch:elementare-haerte-2', 'magisch:macht-wieder-daemonen'].map(id => [trait(id)?.name, trait(id)?.costs, trait(id)?.prerequisites])).toEqual([
+      ['Raub der Lebenskraft', [12], ''], ['Raub der Lebenskraft', [20], 'Feenpakt Stufe II, Domäne Finsternis'],
+      ['Elementare Härte', [25], 'Element Erz, Elementarpakt Stufe I'], ['Elementare Härte', [25], 'Feenpakt Stufe I, Domäne Berg'],
+      ['Macht wider Dämonen', [15], 'Feenpakt Stufe II, Domäne Licht'],
+    ]);
+    expect(trait('magisch:dunkles-abbild-der-buendnisgabe')?.costs).toEqual([25, 25, 25]);
+  });
+
+  it('prices Blut der Anderswelt like the Feenblut-Vorteil it copies, but not one the hero has', () => {
+    const id = 'magisch:blut-der-anderswelt';
+    const labels = trait(id)?.options?.map(o => o.label) ?? [];
+    expect(labels).toHaveLength(15);
+    expect(labels.filter(l => l.startsWith('Feenblut'))).toEqual([]);
+    expect([getTraitCost({ id, level: 1, option: 'Dickes Fell' }), getTraitCost({ id, level: 1, option: 'Glatte Haut' })]).toEqual([15, 5]);
+    const problems = getTraitOptionProblems({ ...store().character, traits: [{ id: 'vorteil:glatte-haut', level: 1 }] }, id);
+    expect([problems.get('Glatte Haut'), problems.get('Seesprache')]).toEqual(['Vorteil Glatte Haut bereits vorhanden', undefined]);
+  });
+
+  it('does not sell Homunculusfähigkeiten to the hero, but still loads heroes that have one', () => {
+    const ids = TRAITS.filter(t => t.category === 'Homunculusfähigkeiten').map(t => t.id);
+    expect(ids.filter(id => canAddTrait(store().character, id).allowed || !isCompanionTrait(trait(id)!))).toEqual([]);
+    expect(TRAITS.filter(isCompanionTrait)).toHaveLength(19);
+    const saved = { ...store().character, traits: [{ id: 'magisch:alraunenbeere', level: 1 }] };
+    expect(isValidCharacter(migrateCharacter(JSON.parse(exportCharacter(saved))))).toBe(true);
+  });
+
+  it('asks tribal SF for the Keulenweihe of their own tribe', () => {
+    for (const tribe of ['achaz', 'ferkina', 'fjarninger', 'tairach', 'trollzacker']) expect(trees(`karmal:keulenwurf-${tribe}`)).toEqual([`trait karmal:keulenweihe-${tribe}`]);
+    expect(trees('karmal:tairachs-magieentzug')).toEqual(['trait karmal:keulenweihe-tairach', 'forbid karmal:blutende-keule-tairach']);
+    expect(trees('karmal:friedensaura')).toEqual(['trait karmal:tradition-tsakirche', 'forbid karmal:licht-des-prismas']);
+    expect(trees('karmal:aura-der-friedfertigkeit')).toContain('trait karmal:tradition-traviakirche');
+  });
+
+  it('gives the Nekromantin Zirkelmeister (Untote) instead of a note', () => {
+    const p = getProfessionPackage({ ...store().character, professionId: 'nekromantin-erfahren-kompetent-meisterlich', erfahrungsgradId: 'meisterlich' })!;
+    expect([p.apCost, p.traits.some(t => t.id === 'magisch:zirkelmeister-untote' && t.free), p.variant?.notes]).toEqual([680, true, undefined]);
+  });
+
+  it('gives the Seenritter with style the SF instead of a note', () => {
+    const v = PROFESSIONS.find(p => p.id === 'ritter-der-streitenden-koenigreiche')!.variants!.find(x => x.id === 'seenritter-mit-stil')!;
+    expect([v.apCost, v.addTraits, v.notes]).toEqual([292, [{ id: 'kampf:seenritter', level: 1 }], ['Reiten FW 8 → 10']]);
+  });
+
+  it('translates renamed SF only in files saved before the renaming', () => {
+    const file = (extra: object) => ({ ...store().character, traits: [{ id: 'karmal:aura-der-friedfertigkeit', level: 1 }, { id: 'karmal:glueckskind', level: 1 }, { id: 'vorteil:glueck', level: 2 }], ...extra });
+    const old = migrateCharacter(file({})) as Character;
+    expect(old.traits).toEqual([{ id: 'karmal:friedensaura', level: 1 }, { id: 'karmal:glueck-mit-dir', level: 1 }, { id: 'vorteil:glueck', level: 2 }]);
+    expect(isValidCharacter(old)).toBe(true);
+    const saved = JSON.parse(exportCharacter({ ...store().character, traits: [{ id: 'karmal:aura-der-friedfertigkeit', level: 1 }] }));
+    expect((migrateCharacter(saved) as Character).traits).toEqual([{ id: 'karmal:aura-der-friedfertigkeit', level: 1 }]);
+    expect(migrateCharacter(saved)).not.toHaveProperty('version');
+    expect(Object.values(RENAMED_TRAITS).filter(id => !trait(id))).toEqual([]);
+    for (const bad of [null, 5, { traits: 'x' }, { traits: [null] }]) expect(isValidCharacter(migrateCharacter(bad))).toBe(false);
   });
 });

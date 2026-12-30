@@ -7,7 +7,7 @@ Braucht traits.json, combatTechniques.json und spells.json (gen_traits.py, gen_r
 talents.ts, species.ts und cultures.ts aus src/data/. Schreibt professions.json (ohne Zielordner nach src/data/).
 Nicht auswertbare Teile landen als `notes` in den Daten und als Bericht auf stderr.
 """
-import json, os, re, sys
+import functools, json, os, re, sys
 from collections import Counter
 from crawl import nav_links
 from wikilib import BASE, CACHE, DATA, ROMAN, fetch, field, page_lines, slug, split_top
@@ -33,6 +33,7 @@ GRADED = {
 }
 # Schreibweise auf den Professionsseiten -> Name der SF, (Spezifikation), [Option]
 SF_ALIASES = {
+    'Seenritter-Stil': 'Seenritter',
     'Bindung des Adoru-Zepters': 'Bindung des Stabes (Adoru-Zepter)',  # laut Wiki-Seite 'Adoru-Zepter' dieselbe SF unter anderem Namen
     'Bindung des Schwerts': 'Bindung des Bannschwerts [Schwerter]',
     'Rashduler Dämomologen': 'Scholar der Rashduler Dämonologen',
@@ -73,6 +74,12 @@ cultures = {n.lower(): i for i, n in re.findall(r"id: '([^']+)', name: '([^']+)'
 
 def match_trait(text, kinds):
     """'Prinzipientreue II (Boronkirche) (–20 AP)' -> {'id', 'level', 'spec'} oder None."""
+    hit = find_trait(text, tuple(kinds))
+    return hit and dict(hit)
+
+
+@functools.lru_cache(None)  # der Abgleich mit über 2000 Einträgen dauert, dieselben SF kommen hundertfach vor
+def find_trait(text, kinds):
     s = re.sub(r'\s*\(\s*[–-]?\s*\d+\s*AP\)\s*$', '', text.strip())
     s = re.sub(r'\s*\[[^\]]*\]', '', s)
     s = re.sub(r'^(Vorteile?|Nachteile?|Sonderfertigkeit(en)?|SF)\s*:?\s+', '', s).strip()
@@ -99,7 +106,7 @@ def match_trait(text, kinds):
     best = None  # 'Fertigkeitsspezialisierung Gassenwissen' -> Fertigkeitsspezialisierung (Talente), Spezifikation Gassenwissen
     for t in cand:
         base = re.sub(r'\s*(\(.*\)|…)\s*$', '', t['name']).lower()
-        if len(base) >= 5 and re.match(re.escape(base) + r' (?!(?:des|der) )', low) and (not best or len(base) > best[0]):
+        if len(base) >= 5 and low.startswith(base + ' ') and not low[len(base) + 1:].startswith(('des ', 'der ')) and (not best or len(base) > best[0]):
             best = (len(base), t, s[len(base):].strip())
     if best:
         return {'id': best[1]['id'], 'level': min(level, best[1]['maxLevel']), 'spec': best[2]}
@@ -108,7 +115,7 @@ def match_trait(text, kinds):
 
 def package_trait(m, option=None):
     t = next(x for x in traits if x['id'] == m['id'])
-    if t.get('options'):
+    if t.get('options') and not any(m.get('spec', '').startswith(o['label']) for o in t['options']):  # Fertigkeitsspezialisierung nennt das Talent in `spec`
         labels = [o['label'] for o in t['options']]
         m['option'] = option if option in labels else labels[0]
     return m
@@ -173,7 +180,7 @@ def parse_valued(text, known_names, kind_for):
 
 def find_spell(name):
     """Eintrag aus spells.json; '(Elfen)' u. Ä. nennt nur die Tradition, in der der Zauber gelernt wurde."""
-    base = re.sub(r'\s*\((Elfen|Hexen|Druiden)\)$', '', name)
+    base = re.sub(r'\s*\((Elfen|Hexen|Druiden|Scharlatane|Gildenmagier)\)$', '', name)
     # Kurznamen zuerst: 'Hagelschlag' ist im Paket das Ritual, nicht der gleichnamige Hexenfluch
     return spells.get(SPELL_ALIASES.get(base, name).lower()) or spells.get(base.lower())
 
@@ -319,7 +326,7 @@ def parse_sf(text, pid):
             curses = int(m.group(1))
             continue
         seg = SF_ALIASES.get(seg, seg)
-        hit = match_trait(seg, SF_KINDS) if seg != 'Zirkelmeister (Untote)' else None  # gibt es im Wiki nicht, nur für Dämonen, Geister …
+        hit = match_trait(seg, SF_KINDS)
         if hit:
             option = re.search(r'\[(.*)\]$', seg)
             traits_.append(package_trait(hit, option and option.group(1)))

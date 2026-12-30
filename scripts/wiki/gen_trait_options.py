@@ -79,13 +79,14 @@ ITEMS = {
     'Bernsteinbrille': 'RK_Ausr_Bernsteinbrille', 'Koschbasalt-Kästchen': 'koschbasaltkaestchen', 'Phiole': 'RK_Ausr_Phiole',
     'Fernrohr, groß': 'RK_Ausr_Fernrohr', 'Fernrohr, klein': 'RK_Ausr_Fernrohr', 'Fernrohr, zusammenschiebbar': 'RK_Ausr_Fernrohr',
     'Tarnelixier (Harmlose Gestalt)': 'her_a_elixiere/tarnelixier-harmlose-gestalt',
+    'Belmartfieber': 'GR_Krankheiten/profane-krankheiten/belmartfieber',
 }
 def item_prices():
     out = {}
     for name, page in zip(ITEMS, fetch_all([p + '.html' for p in ITEMS.values()])):
         text = clean(main_html(page))
         if name.startswith('Fernrohr, '): text = text[text.index(name):]  # eine Seite, ein Preis je Größe
-        ap = re.search(r'komp\s*\(\s*(\d+)\s*AP\s*\)|AP-Wert \(Berufsgeheimnis\):\s*(\d+)', text)
+        ap = re.search(r'komp\s*\(\s*(\d+)\s*AP\s*\)|AP-Wert \(\s*Berufsgeheimnis\s*\)\s*:\s*(\d+)', text)
         if ap: out[name] = ap[1] or ap[2]
         else: report.append(f'{name}: keine Komplexität auf {ITEMS[name]}')
     return out
@@ -161,7 +162,9 @@ patch = {
     'allgemein:fertigkeitsspezialisierung-talente': {'options': specialisations(), 'rankedOptions': True},
     'magisch:bindung-daemonen': {'options': [opt(d, c) for d, c in zip(DEMONS, (10, 20, 40))], 'once': True},
     'magisch:wahrer-name-spezieller-daemon': {'options': [opt(d, c, specLabel='Dämon') for d, c in zip(DEMONS, (10, 20, 30))]},
-    **{f'magisch:{v}': {'costs': [0]} for v in ('blutdurst-der-fledermaus', 'gestaltwandlung', 'hypnose')},  # beherrschen die Vampire von Anfang an
+    **{f'magisch:{v}': {'costs': [0]} for v in ('blutdurst-der-fledermaus', 'gestaltwandlung', 'hypnose', 'blick-des-gargyls')},  # beherrschen Vampire bzw. Gargyle von Anfang an
+    # kostet so viel wie der nachgeahmte Feenblut-Vorteil; das sind die, die ein Ahnenblut 'Feenblut (…)' voraussetzen
+    'magisch:blut-der-anderswelt': {'options': [opt(r['name'], r['costs'][0], forbids=r['id'], prerequisites=re.sub(r'\*|(?<=\() | (?=\))', '', r['prerequisites']).replace('Vorteil Dschinnenblut (Rosendschinn) oder ', '').replace('Vorteil ', '').replace('Feenblut (', 'Fee des Pakts (')) for r in rows if r['kind'] == 'vorteil' and 'Feenblut (' in r['prerequisites']], 'once': True, 'maxOptions': 1},
     'karmal:recherchegespuer': {'options': research(), 'onePerGroup': True},
 }
 

@@ -5,7 +5,7 @@ import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, getFreeTraitOption, getKnowledgeThemes, getSpeciesTraitLevel, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { applySpeciesMods, getFreeTraitOption, getKnowledgeThemes, getSpeciesTraitLevel, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, canSelectVariant, reachesGrade, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -105,7 +105,9 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const base = applySpeciesMods(speciesId, propertyChoices);
     const fits = eg && PROPERTY_KEYS.every(k => props[k] <= getPropertyMax(eg.maxProperty, base[k])) && calculatePropertySum(props) <= eg.maxPropertySum;
     const properties = fits ? props : base;
-    return { character: withMinProperties({ ...s.character, erfahrungsgradId: id, properties }) }; // das Paket kann mit dem Erfahrungsgrad wechseln
+    const character = { ...s.character, erfahrungsgradId: id, properties };
+    if (!reachesGrade(character, PROFESSION_BY_ID.get(character.professionId)?.erfahrungsgradId)) return { character: withProfession(character, '') };
+    return { character: withMinProperties(character) }; // das Paket kann mit dem Erfahrungsgrad wechseln
   }),
 
   setSpecies: (speciesId) => set(s => {
@@ -163,10 +165,14 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     return { character: withProfession(s.character, professionId) };
   }),
 
-  setProfessionVariant: (variantId) => set(s => ({ character: { ...s.character, professionVariant: variantId } })),
+  setProfessionVariant: (variantId) => set(s => {
+    const variant = PROFESSION_BY_ID.get(s.character.professionId)?.variants?.find(v => v.id === variantId);
+    if (variantId && !(variant && canSelectVariant(s.character, variant).allowed)) return s;
+    return { character: withMinProperties({ ...s.character, professionVariant: variantId }) };
+  }),
 
   setProfessionChoice: (key, options) => set(s => ({
-    character: { ...s.character, professionChoices: { ...s.character.professionChoices, [key]: options } },
+    character: withMinProperties({ ...s.character, professionChoices: { ...s.character.professionChoices, [key]: options } }),
   })),
 
   setLanguage: (name, level) => set(s => {

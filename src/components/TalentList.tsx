@@ -1,7 +1,7 @@
 import { useCharacterStore } from '../store/characterStore';
 import { TALENTS } from '../data/talents';
 import { CULTURES } from '../data/cultures';
-import { canIncreaseTalent, getBoughtTalentPoints, getProfessionPackage, getStepCost, getTalentAP, getTalentValues } from '../utils/apCalculator';
+import { canIncreaseTalent, getBoughtTalentPoints, getProfessionPackage, getStepCost, getTalentAP, getTalentCredit, getTalentValues } from '../utils/apCalculator';
 import type { TalentGroup } from '../types/character';
 
 const GROUPS: TalentGroup[] = ['Körpertalente', 'Gesellschaftstalente', 'Naturtalente', 'Wissenstalente', 'Handwerkstalente'];
@@ -66,6 +66,7 @@ export default function TalentList() {
   const character = useCharacterStore(s => s.character);
   const culture = CULTURES.find(c => c.id === character.cultureId);
   const pkg = getProfessionPackage(character);
+  const credit = getTalentCredit(character);
   const profession = pkg && `${pkg.profession.name}${pkg.variant ? ` (${pkg.variant.name})` : ''}`;
 
   return (
@@ -80,6 +81,12 @@ export default function TalentList() {
         Mit + und − kaufst du Punkte mit AP. Den Höchstwert bestimmt der Erfahrungsgrad.
         Spalten: Probe, Steigerungsfaktor, Fertigkeitswert, bezahlte AP.
       </p>
+      {credit.budget > 0 && (
+        <p className="text-sm text-abyss-100 mb-4">
+          Aus dem Professionspaket: <span className="text-gold-400">{credit.spent} von {credit.budget} AP</span> verbraucht für {credit.talents.join(', ')}{credit.max && ` (höchstens bis FW ${credit.max})`}.
+          Steigerungen dieser Talente zahlen zuerst dieses Guthaben.
+        </p>
+      )}
       <TalentGroups />
     </div>
   );

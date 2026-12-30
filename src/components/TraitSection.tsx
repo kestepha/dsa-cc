@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
-import { TRAITS, TRAIT_BY_ID } from '../data/traits';
+import { isCompanionTrait, TRAITS, TRAIT_BY_ID } from '../data/traits';
 import { canAddTrait, getBoughtBackAsp, getPermanentAsp, getOwnTrait, getGivenTraits, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitOptionProblems, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
 import type { ChosenTrait, Trait, TraitKind, TraitOption } from '../types/character';
 
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII'];
 
 function costSummary(t: Trait): string {
   if (t.costs) return t.costs.every(c => c === t.costs![0]) ? `${t.costs[0]} AP${t.maxLevel > 1 ? ' / Stufe' : ''}` : `${t.costs.join('/')} AP`;
@@ -62,7 +62,7 @@ function TraitPicker({ kind }: { kind: TraitKind }) {
   // Gruppen: Empfohlen (Kultur/Profession) → Wiki-Kategorien → untypisch/ungeeignet
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const items = TRAITS.filter(t => t.kind === kind && (!q || t.name.toLowerCase().includes(q)))
+    const items = TRAITS.filter(t => t.kind === kind && !isCompanionTrait(t) && (!q || t.name.toLowerCase().includes(q)))
       .map(t => ({ t, rec: getTraitRecommendation(character, t.id), check: canAddTrait(character, t.id) }))
       .sort((a, b) => a.t.name.localeCompare(b.t.name, 'de'));
     const recommended = items.filter(i => i.rec.recommended.length && !i.rec.unsuitable.length);

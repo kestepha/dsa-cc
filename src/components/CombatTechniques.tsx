@@ -1,6 +1,6 @@
 import { useCharacterStore } from '../store/characterStore';
 import { COMBAT_TECHNIQUES } from '../data/reference';
-import { COMBAT_TECHNIQUE_START, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, getCombatTechniqueAP, getCombatTechniqueValues, getProfessionPackage, getStepCost } from '../utils/apCalculator';
+import { COMBAT_TECHNIQUE_START, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, getCombatCredit, getCombatTechniqueAP, getCombatTechniqueValues, getProfessionPackage, getStepCost } from '../utils/apCalculator';
 import ProfessionChoice from './ProfessionChoice';
 
 export default function CombatTechniques() {
@@ -8,6 +8,7 @@ export default function CombatTechniques() {
   const pkg = getProfessionPackage(character);
   const changeCombatTechnique = useCharacterStore(s => s.changeCombatTechnique);
   const values = getCombatTechniqueValues(character);
+  const credit = getCombatCredit(character);
 
   return (
     <div className="dark-panel">
@@ -19,12 +20,18 @@ export default function CombatTechniques() {
         Mit + und − kaufst du Punkte mit AP, bis zum Höchstwert des Erfahrungsgrads.
         AT = KtW + 1 je 3 volle Punkte MU über 8, PA = KtW/2 (aufgerundet) + Bonus der Leiteigenschaft, FK = KtW + Bonus aus FF.
       </p>
-      {pkg?.profession.combatChoices && (
+      {!!pkg?.combatChoices.length && (
         <div className="space-y-2 mb-4">
-          {pkg.profession.combatChoices.map((c, i) => (
+          {pkg.combatChoices.map((c, i) => (
             <ProfessionChoice key={i} choiceKey={`kt:${i}`} count={c.count} value={c.value} options={c.options.map(name => ({ name }))} label={`${pkg.profession.name}: Kampftechnik`} />
           ))}
         </div>
+      )}
+      {credit.budget > 0 && (
+        <p className="text-sm text-abyss-100 mb-4">
+          Aus dem Professionspaket: <span className="text-gold-400">{credit.spent} von {credit.budget} AP</span> verbraucht für {credit.options.join(', ')}.
+          Steigerungen dieser Kampftechniken zahlen zuerst dieses Guthaben.
+        </p>
       )}
       {[false, true].map(ranged => (
         <section key={String(ranged)} className="mb-6 last:mb-0">

@@ -14,7 +14,7 @@ import Sonderfertigkeiten from './components/Sonderfertigkeiten';
 import CombatTechniques from './components/CombatTechniques';
 import Spells from './components/Spells';
 import Languages from './components/Languages';
-import { getSpellsTitle, isValidCharacter } from './utils/apCalculator';
+import { exportCharacter, getSpellsTitle, isValidCharacter, migrateCharacter } from './utils/apCalculator';
 
 const STEPS = [
   { title: 'Erfahrungsgrad', icon: '⚔' },
@@ -61,7 +61,7 @@ function App() {
   };
 
   const handleExport = () => {
-    const data = JSON.stringify(character, null, 2);
+    const data = exportCharacter(character);
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -79,7 +79,7 @@ function App() {
     const reader = new FileReader();
     reader.onload = (evt) => {
       try {
-        const data: unknown = JSON.parse(evt.target?.result as string);
+        const data = migrateCharacter(JSON.parse(evt.target?.result as string));
         if (!isValidCharacter(data)) {
           throw new Error('Ungültiges Character-Format');
         }
@@ -264,7 +264,7 @@ function App() {
               Exportiere deinen Charakter als JSON-Datei, um ihn später wieder zu laden.
             </p>
             <pre className="bg-abyss-900 rounded-lg p-4 text-xs text-abyss-100 overflow-auto max-h-60 border border-abyss-600/30 mb-4">
-              {JSON.stringify(character, null, 2)}
+              {exportCharacter(character)}
             </pre>
             <div className="flex gap-3">
               <button onClick={handleExport} className="fantasy-btn">

@@ -5,7 +5,7 @@ BASE = 'https://dsa.ulisses-regelwiki.de/'
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, '.wiki-cache')
 DATA = os.path.join(ROOT, 'src', 'data')
-ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII']
 
 
 def cache_file(path):

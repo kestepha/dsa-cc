@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
 import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
 import type { ProfessionCategory } from '../types/character';
-import { canSelectProfession, getGradeVariant, getProfessionPackage, getUsualProfessions, isGraded, type ProfessionUsage } from '../utils/apCalculator';
+import { canSelectProfession, canSelectVariant, getGradeVariant, getProfessionPackage, getUsualProfessions, isGraded, type ProfessionUsage } from '../utils/apCalculator';
 import ProfessionDetails from './ProfessionDetails';
 
 const CATEGORY_LABELS: Record<ProfessionCategory, { label: string; icon: string }> = {
@@ -154,7 +154,10 @@ export default function ProfessionSelector() {
                 <select value={character.professionVariant} onChange={e => setProfessionVariant(e.target.value)}
                   className="bg-abyss-900/60 border border-gold-500/30 rounded px-1 py-0.5 text-parchment-100">
                   <option value="">Grundprofession ({preview.apCost} AP)</option>
-                  {preview.variants.map(v => <option key={v.id} value={v.id}>{v.name} ({v.apCost} AP)</option>)}
+                  {preview.variants.map(v => {
+                    const check = canSelectVariant(character, v);
+                    return <option key={v.id} value={v.id} disabled={!check.allowed}>{v.name} ({v.apCost} AP){check.reason ? ` – ${check.reason}` : ''}</option>;
+                  })}
                 </select>
               </label>
             )}

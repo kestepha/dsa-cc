@@ -2,7 +2,7 @@ import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageCh
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { DERIVED_MODS } from '../data/derivedValues';
-import { TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
+import { isCompanionTrait, RENAMED_TRAITS, TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
 import { SPECIES } from '../data/species';
 import { CULTURES } from '../data/cultures';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
@@ -146,8 +146,8 @@ export function calculateAPBreakdown(character: Character): APCostBreakdown {
   const advantages = getTraitKindAP(traits, ['vorteil']);
   const disadvantages = getTraitKindAP(traits, ['nachteil']);
   const specialAbilities = getTraitKindAP(traits, ['allgemein', 'kampf', 'magisch', 'karmal']);
-  const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0);
-  const combatTechniques = COMBAT_TECHNIQUES.reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0);
+  const talents = TALENTS.reduce((sum, t) => sum + getTalentAP(character, t), 0) - getTalentCredit(character).spent;
+  const combatTechniques = COMBAT_TECHNIQUES.reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0) - getCombatCredit(character).spent;
   const curses = getCurseAP(character);
   const spells = getSpellEntries(character).reduce((sum, e) => sum + e.ap, 0) - Math.min(curses.budget, curses.spent) - getSpellCredit(character).spent;
   const languages = getLanguageAP(character).charged;
@@ -229,6 +229,17 @@ export function canDecreaseProperty(prop: PropertyKey, character: Character): { 
  * Check an imported file before it replaces the character. Each property must be at least
  * its species base and at most its maximum (EG maximum shifted by the species mod).
  */
+// Version 2: IDs aus dem umgebauten Wiki (`RENAMED_TRAITS`); ältere Dateien haben keine `version`
+const FILE_VERSION = 2;
+export const exportCharacter = (character: Character): string => JSON.stringify({ version: FILE_VERSION, ...character }, null, 2);
+
+export function migrateCharacter(data: unknown): unknown {
+  if (typeof data !== 'object' || data === null) return data;
+  const { version, ...character } = data as { version?: number; traits?: unknown };
+  if (version !== undefined || !Array.isArray(character.traits)) return character;
+  return { ...character, traits: character.traits.map(t => (typeof t?.id === 'string' ? { ...t, id: RENAMED_TRAITS[t.id] ?? t.id } : t)) };
+}
+
 export function isValidCharacter(data: unknown): data is Character {
   if (typeof data !== 'object' || data === null) return false;
   const c = data as Character;
@@ -297,6 +308,20 @@ export function getTalentAP(character: Character, talent: Talent): number {
   return stepsCost(talent.sf, getTalentPackageValue(character, talent.name), getBoughtTalentPoints(character, talent));
 }
 
+// AP aus dem Professionspaket für Talente nach Wahl: gekaufte Punkte in diesen Talenten bezahlt zuerst das Budget
+export function getTalentCredit(character: Character): { budget: number; spent: number; talents: string[]; max?: number } {
+  const pkg = getProfessionPackage(character);
+  const p = pkg?.profession;
+  const b = pkg?.variant?.talentBudget === null ? undefined : p?.talentBudget;
+  if (!p || !b) return { budget: 0, spent: 0, talents: [] };
+  const talents = TALENTS.filter(t => (b.talents ? b.talents.includes(t.name) : t.group === b.group) && !(b.others && p.talents?.[t.name]));
+  const cost = talents.reduce((sum, t) => {
+    const start = getTalentPackageValue(character, t.name);
+    return sum + stepsCost(t.sf, start, Math.min(getBoughtTalentPoints(character, t), (b.max ?? Infinity) - start));
+  }, 0);
+  return { budget: b.ap, spent: Math.min(b.ap, cost), talents: talents.map(t => t.name), max: b.max };
+}
+
 export function getTalentValues(character: Character): Record<string, number> {
   return Object.fromEntries(TALENTS.map(t => [t.name, getTalentPackageValue(character, t.name) + getBoughtTalentPoints(character, t)]));
 }
@@ -305,7 +330,9 @@ export function canIncreaseTalent(character: Character, talent: Talent): { allow
   const value = getTalentPackageValue(character, talent.name) + getBoughtTalentPoints(character, talent);
   const max = getTalentMax(character);
   if (value >= max) return { allowed: false, reason: `Höchstwert ${max} des Erfahrungsgrads erreicht` };
-  if (calculateAPBreakdown(character).remaining < getStepCost(talent.sf, value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  const raised = { ...character, talents: { ...character.talents, [talent.name]: getBoughtTalentPoints(character, talent) + 1 } };
+  const price = getStepCost(talent.sf, value + 1) - (getTalentCredit(raised).spent - getTalentCredit(character).spent);
+  if (price > 0 && calculateAPBreakdown(character).remaining < price) return { allowed: false, reason: 'Nicht genügend AP' };
   return { allowed: true };
 }
 
@@ -415,6 +442,7 @@ export function getTraitOptionProblems(character: Character, id: string, index =
     const count = taken.filter(x => x === o).length;
     const clash = taken.find(x => x && o.excludes?.includes(x.label));
     if (o.caster !== undefined && o.caster !== isCaster) return `Nur ${o.caster ? 'mit' : 'ohne'} Vorteil Zauberer`;
+    if (o.forbids && all.some(c => c.id === o.forbids)) return `Vorteil ${o.label} bereits vorhanden`;
     if (t.once && count && !o.specs && !o.manual) return 'Bereits gewählt';
     if (clash) return `Nicht zusammen mit ${clash.label}`;
     if (t.onePerGroup && taken.some(x => x?.group === o.group)) return `${o.group} bereits gewählt`;
@@ -507,6 +535,7 @@ function getCapCheck(character: Character, kind: TraitKind): (cost: number) => s
 export function canAddTrait(character: Character, id: string): { allowed: boolean; reason?: string } {
   const t = TRAIT_BY_ID.get(id);
   if (!t) return { allowed: false, reason: 'Unbekannter Eintrag' };
+  if (isCompanionTrait(t)) return { allowed: false, reason: 'Kauft der Homunculus, nicht der Held' };
   const all = getAllTraits(character);
   const speciesLevel = getSpeciesTraitLevel(character, id);
   if (!isRepeatable(t) && (speciesLevel >= t.maxLevel || all.some(c => c.id === id && c.source !== 'species'))) return { allowed: false, reason: 'Bereits gewählt' };
@@ -532,6 +561,8 @@ export interface ProfessionPackage {
   traits: ChosenTrait[]; // Voraussetzungen (kosten AP) und Paket-SF (frei), Quelle 'profession'
   talents: Record<string, number>;
   combatTechniques: Record<string, number>; // Kampftechnikwerte aus dem Paket (Start 6 nicht eingerechnet)
+  combatChoices: PackageChoice<string>[];
+  traitChoice: NonNullable<Profession['traitChoice']>;
   spells: PackageSpell[];
   spellChoices: PackageChoice<PackageSpell>[];
   spellCredit: Record<string, number>;
@@ -541,14 +572,18 @@ export interface ProfessionPackage {
 // Professionen mit Paketen je Erfahrungsgrad (erfahren/kompetent/meisterlich): das höchste passende, darunter und bei „Erfahren“ das Grundpaket
 export const isGraded = (p: Profession) => !!p.variants?.some(v => v.erfahrungsgradId);
 export function getGradeVariant(character: Character, p: Profession): ProfessionVariant | undefined {
-  const ap = (id?: string) => ERFAHRUNGSGRADE.find(e => e.id === id)?.ap ?? Infinity;
-  return p.variants?.filter(v => ap(v.erfahrungsgradId) <= ap(character.erfahrungsgradId)).pop(); // aufsteigend sortiert
+  return p.variants?.filter(v => v.erfahrungsgradId && reachesGrade(character, v.erfahrungsgradId)).pop(); // aufsteigend sortiert
+}
+
+export function reachesGrade(character: Character, erfahrungsgradId?: string): boolean {
+  const ap = (id?: string) => ERFAHRUNGSGRADE.find(e => e.id === id)?.ap ?? 0;
+  return ap(erfahrungsgradId) <= ap(character.erfahrungsgradId);
 }
 
 // Paket-SF mit Variante; eine höhere Stufe ersetzt die niedrigere (Finte I -> Finte II)
 export function getPackageTraits(p: Profession, variant?: ProfessionVariant): PackageTrait[] {
   const added = variant?.addTraits ?? [];
-  return [...(p.packageTraits ?? []).filter(t => !added.some(a => a.id === t.id && a.level > t.level)), ...added]
+  return [...(p.packageTraits ?? []).filter(t => !(t.spec && variant?.removeSpecs?.includes(t.spec)) && !added.some(a => a.id === t.id && a.level > t.level)), ...added]
     .filter(t => !variant?.removeTraits?.includes(t.id));
 }
 
@@ -561,25 +596,33 @@ export function getProfessionPackage(character: Character): ProfessionPackage | 
   const p = PROFESSION_BY_ID.get(character.professionId);
   if (!p) return null;
   const variant = isGraded(p) ? getGradeVariant(character, p) : p.variants?.find(v => v.id === character.professionVariant);
-  const combatTechniques = { ...p.combatTechniques };
-  (variant?.combatChoices ?? p.combatChoices)?.forEach((c, i) => {
-    for (const name of getChoice(character, `kt:${i}`, c.options, c.count)) combatTechniques[name] = Math.max(combatTechniques[name] ?? 0, c.value ?? 0);
+  const combatTechniques = { ...p.combatTechniques, ...variant?.combatTechniques };
+  const picked: string[] = []; // „eine auf 12, eine andere auf 10“: jede Kampftechnik nur einmal
+  const combatChoices = (variant?.combatChoices ?? p.combatChoices ?? []).map((choice, i) => {
+    const c = { ...choice, options: choice.options.filter(o => !picked.includes(o)) };
+    const chosen = getChoice(character, `kt:${i}`, c.options, c.count);
+    for (const name of chosen) combatTechniques[name] = Math.max(combatTechniques[name] ?? 0, c.value ?? 0);
+    picked.push(...chosen);
+    return c;
   });
-  Object.assign(combatTechniques, variant?.combatTechniques);
-  const spells = (p.spells ?? []).map(sp => (variant?.spells?.[sp.name] !== undefined ? { ...sp, value: variant.spells[sp.name] } : sp));
+  const spells = (p.spells ?? []).filter(sp => !variant?.removeSpells?.includes(sp.name)).map(sp => (variant?.spells?.[sp.name] !== undefined ? { ...sp, value: variant.spells[sp.name] } : sp));
   for (const [name, value] of Object.entries(variant?.spells ?? {})) if (!spells.some(sp => sp.name === name)) spells.push({ name, value });
   const spellChoices = variant?.spellChoices ?? p.spellChoices ?? [];
   spellChoices.forEach((c, i) => {
     const chosen = getChoice(character, `spell:${i}`, c.options.map(o => o.name), c.count);
     spells.push(...c.options.filter(o => chosen.includes(o.name)).map(o => ({ ...o, ...(c.value !== null ? { value: c.value } : {}) })));
   });
+  // SF zur Wahl: Mindestwerte (GE 13 für Finte I) gelten erst mit der Wahl, unerreichbare entfallen
+  const traitChoice = (p.traitChoice ?? []).filter(t => checkMinProperties(character, getTraitMinProperties(t)).allowed);
+  const pickedTraits = traitChoice.filter(t => getChoice(character, 'trait', traitChoice.map(o => o.name), 1).includes(t.name)).map(({ name: _, ...t }) => t);
   const traits: ChosenTrait[] = [
-    ...(p.requiredTraits ?? []).map(t => ({ ...t, source: 'profession' as const })),
-    ...getPackageTraits(p, variant).map(t => ({ ...t, source: 'profession' as const, free: true })),
+    ...[...(p.requiredTraits ?? []), ...(variant?.requiredTraits ?? [])].map(t => ({ ...t, source: 'profession' as const })),
+    ...[...getPackageTraits(p, variant), ...pickedTraits, ...getChoice(character, 'spec', p.specChoice ?? [], 1).map(spec => ({ id: 'allgemein:fertigkeitsspezialisierung-talente', level: 1, spec }))]
+      .map(t => ({ ...t, source: 'profession' as const, free: true })),
   ];
   return {
-    profession: p, variant, apCost: variant?.apCost ?? p.apCost, minProperties: { ...p.minProperties, ...variant?.minProperties }, traits,
-    talents: { ...p.talents, ...variant?.talents }, combatTechniques, spells, spellChoices, spellCredit: (!variant && p.spellCredit) || {}, languageAP: p.languageAP ?? null,
+    profession: p, variant, apCost: variant?.apCost ?? p.apCost, minProperties: { ...p.minProperties, ...variant?.minProperties, ...Object.assign({}, ...pickedTraits.map(getTraitMinProperties)) }, traits, traitChoice,
+    talents: { ...p.talents, ...variant?.talents }, combatTechniques, combatChoices, spells, spellChoices, spellCredit: (!variant && p.spellCredit) || {}, languageAP: variant?.languageAP ?? p.languageAP ?? null,
   };
 }
 
@@ -951,11 +994,26 @@ export function canRaiseSpell(character: Character, entry: SpellEntry): { allowe
 export function canSelectProfession(character: Character, id: string): { allowed: boolean; reason?: string } {
   const p = PROFESSION_BY_ID.get(id);
   if (!p) return { allowed: false, reason: 'Unbekannte Profession' };
+  if (!reachesGrade(character, p.erfahrungsgradId)) return { allowed: false, reason: `Erfahrungsgrad ${ERFAHRUNGSGRADE.find(e => e.id === p.erfahrungsgradId)?.name} nötig` };
   if (p.speciesConstraint?.length && !p.speciesConstraint.includes(character.speciesChoice.speciesId)) return { allowed: false, reason: 'Andere Spezies nötig' };
   if (p.cultureConstraint?.length && !p.cultureConstraint.includes(character.cultureId)) return { allowed: false, reason: 'Andere Kultur nötig' };
+  const choices = p.traitChoice?.map(t => checkMinProperties(character, getTraitMinProperties(t)));
+  if (choices?.every(c => !c.allowed)) return choices[0];
+  return checkMinProperties(character, { ...p.minProperties, ...(isGraded(p) && getGradeVariant(character, p)?.minProperties) });
+}
+
+export function canSelectVariant(character: Character, v: ProfessionVariant): { allowed: boolean; reason?: string } {
+  if (v.cultureConstraint && !v.cultureConstraint.includes(character.cultureId)) return { allowed: false, reason: 'Andere Kultur nötig' };
+  return checkMinProperties(character, v.minProperties ?? {});
+}
+
+function getTraitMinProperties(t: PackageTrait): Partial<Record<PropertyKey, number>> {
+  return Object.fromEntries((TRAIT_BY_ID.get(t.id)?.checks ?? []).flatMap(c => (c.type === 'property' && c.level <= t.level ? [[c.property, c.min]] : [])));
+}
+
+function checkMinProperties(character: Character, min: Partial<Record<PropertyKey, number>>): { allowed: boolean; reason?: string } {
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
   const base = applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
-  const min = { ...p.minProperties, ...(isGraded(p) && getGradeVariant(character, p)?.minProperties) };
   const tooHigh = PROPERTY_KEYS.filter(k => eg && (min[k] ?? 0) > getPropertyMax(eg.maxProperty, base[k]));
   if (tooHigh.length) return { allowed: false, reason: `Mindestwert über dem Maximum: ${tooHigh.map(k => `${k} ${min[k]}`).join(', ')}` };
   return { allowed: true };
@@ -1034,11 +1092,21 @@ export function getCombatTechniqueAP(character: Character, kt: CombatTechnique):
   return stepsCost(kt.sf, getCombatTechniquePackageValue(character, kt.name), getBoughtCombatTechniquePoints(character, kt));
 }
 
+// Frei verteilbare Kampftechnik-AP aus dem Professionspaket: Steigerungen dieser Techniken zahlen zuerst das Guthaben
+export function getCombatCredit(character: Character): { budget: number; spent: number; options: string[] } {
+  const b = getProfessionPackage(character)?.profession.combatBudget;
+  if (!b) return { budget: 0, spent: 0, options: [] };
+  const cost = COMBAT_TECHNIQUES.filter(kt => b.options.includes(kt.name)).reduce((sum, kt) => sum + getCombatTechniqueAP(character, kt), 0);
+  return { budget: b.ap, spent: Math.min(b.ap, cost), options: b.options };
+}
+
 export function canIncreaseCombatTechnique(character: Character, kt: CombatTechnique): { allowed: boolean; reason?: string } {
   const value = getCombatTechniquePackageValue(character, kt.name) + getBoughtCombatTechniquePoints(character, kt);
   const max = getCombatTechniqueMax(character);
   if (value >= max) return { allowed: false, reason: `Höchstwert ${max} des Erfahrungsgrads erreicht` };
-  if (calculateAPBreakdown(character).remaining < getStepCost(kt.sf, value + 1)) return { allowed: false, reason: 'Nicht genügend AP' };
+  const credit = getCombatCredit(character);
+  const price = getStepCost(kt.sf, value + 1) - (credit.options.includes(kt.name) ? credit.budget - credit.spent : 0);
+  if (price > 0 && calculateAPBreakdown(character).remaining < price) return { allowed: false, reason: 'Nicht genügend AP' };
   return { allowed: true };
 }
 

@@ -1,15 +1,16 @@
 """Vorteile, Nachteile und Sonderfertigkeiten samt Empfehlungen aus dem Regel-Wiki erzeugen.
 
-  python3 scripts/wiki/crawl.py traits && python3 scripts/wiki/crawl.py professions
+  python3 scripts/wiki/crawl.py traits
   python3 scripts/wiki/gen_traits.py [zielordner]
 
-Liest die Seiten aus .wiki-cache/, die Kulturtexte aus src/data/cultureDetails.ts und die Professionen aus
-src/data/professions.ts. Schreibt traits.json und traitRecommendations.json (ohne Zielordner nach src/data/).
+Liest die Seiten aus .wiki-cache/ und die Kulturtexte aus src/data/cultureDetails.ts. Die Empfehlungen je Profession
+werden aus dem Stand in src/data/ übernommen. Schreibt traits.json und traitRecommendations.json (ohne Zielordner nach src/data/).
 Einträge ohne auswertbare AP und nicht zugeordnete Empfehlungen gehen als Bericht nach stderr.
 """
 import json, os, re, sys
 from collections import Counter
-from wikilib import CACHE, DATA, ROMAN, fetch, field, page_lines, slug, split_top
+from concurrent.futures import ThreadPoolExecutor
+from wikilib import BASE, CACHE, DATA, ROMAN, clean, fetch, field, main_html, page_lines, slug, split_top
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else DATA
 PROPS = 'MU|KL|IN|CH|FF|GE|KO|KK'
@@ -27,11 +28,15 @@ CATEGORY = {
     'karmale_traditionauswahl.html': 'Karmale Traditionen', 'liturgiestilsonderfertigkeitenauswahl.html': 'Liturgiestilsonderfertigkeiten',
     'predigtauswahl.html': 'Predigten', 'visionauswahl.html': 'Visionen', 'zeremonialgegenstands_sf_auswahl.html': 'Zeremonialgegenstand-Sonderfertigkeiten',
 }
+# Sammelseiten: alle Einträge stehen als Zeilen eines Vergleichs auf einer Seite
+COMBINED = {'SF_Paktgeschenke-Elementar.html': 'SF_Paktgeschenke.html', 'SF_Paktgeschenke/paktgeschenke-feen.html': 'SF_Paktgeschenke.html',
+            'msf_Homunculusfaehigkeiten.html': 'msf_Homunculusfaehigkeiten.html'}
+LEVEL = 'XIII|XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I'
 report = []
 
 def base_and_levels(name):
     name = re.sub(r'\b(I)/(?:II/)*(II|III|IV|V)\b', r'\1-\2', name)
-    m = re.match(r'^(.*?)\s+(I|II|III|IV|V|VI|VII)\s*-\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)(\s*\(.*\))?\s*$', name)
+    m = re.match(rf'^(.*?)\s+({LEVEL})\s*-\s*({LEVEL})(\s*\(.*\))?\s*$', name)
     if m: return (m.group(1) + (m.group(4) or '')).strip(), ROMAN.index(m.group(3)) + 1
     return name, 1
 num = lambda s: [int(x) for x in re.findall(r'\d+', s)]
@@ -41,7 +46,7 @@ def parse_cost(text, max_level):
     t = re.sub(r'(?<!\w)-\s*(\d)', r'\1', t)  # Nachteile: Vorzeichen weg, Kosten werden als Gutschrift verbucht
     t = re.sub(r'\bgratis\b', '0 Abenteuerpunkte', t)
     t = t.replace('Abenteuerpunkt(e)', 'Abenteuerpunkte').replace('- Talent', '-Talent')
-    if re.fullmatch(r'\d+', t): t += ' Abenteuerpunkte'
+    t = re.sub(r'^(\d+(?:/\d+)*)(?= pro Stufe$|$)', r'\1 Abenteuerpunkte', t)  # nur '12', '10/15/20' oder '13 pro Stufe'
     t = re.sub(r'\bAP\b', 'Abenteuerpunkte', t)
     t = re.sub(r'Abenteuerpunkte?\s*\(\s*pro Stufe\s*\)', 'Abenteuerpunkte pro Stufe', t, flags=re.I)
     t = re.sub(r'\s+', ' ', t)
@@ -92,32 +97,55 @@ def parse_prereq(text, max_level):
     for seg in split_top(text):
         m = re.match(r'^Stufe\s+([IVX]+)\s*:\s*(.*)$', seg)
         if m and m.group(1) in ROMAN: level = ROMAN.index(m.group(1)) + 1; seg = m.group(2).strip()
-        if not re.fullmatch(r'(keine|–|-)\.?', seg, re.I): reqs.append({'level': level, 'text': seg})
+        seg = seg.strip(' .')
+        if not re.fullmatch(r'(keine|–|-)?', seg, re.I): reqs.append({'level': level, 'text': seg})
     return reqs
+
+def combined_entries(page):
+    """(Pfad, Titel, Zeilen) je Eintrag einer Sammelseite"""
+    body = re.sub(r'<!--.*?-->|<(style|script)\b.*?</\1>', '', main_html(page), flags=re.S)
+    out = []
+    for row in re.split(r'<div class="(?:pgRow|wfRow|hcItem)\b[^>]*>\s*', body)[1:]:
+        path, name = re.match(r'<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', row, re.S).groups()
+        get = lambda pattern: clean(m[1]) if (m := re.search(pattern, row, re.S)) else ''
+        kinds = re.sub(r' ,', ',', get(r'<strong>Kreaturenarten:</strong>(.*?)</p>'))  # nur bei Homunculusfähigkeiten
+        ap = get(r'<strong>AP-Wert:\s*</strong>(.*?)</p>') or get(r'<p class="hcWerte">\s*<strong[^>]*>(.*?)</strong>')
+        need = get(r'<strong>Voraussetzung(?:en)?:\s*</strong>(.*?)</p>') or (kinds and f'Kreaturenart: {kinds}')
+        out.append((path, clean(name), [f'AP-Wert: {ap}', f'Voraussetzung: {need}']))
+    assert out, 'Sammelseite ohne Einträge: hat sich das Format geändert?'
+    return out
 
 # --- traits
 idx = json.load(open(os.path.join(CACHE, 'traits.json')))
 traits, seen_ids = [], {}
-for p, info in idx.items():
-    title, lines = page_lines(fetch(p))
+with ThreadPoolExecutor(24) as pool: pages = list(pool.map(fetch, idx))  # einzeln dauert das Lesen Minuten
+entries = [(p, info, *page_lines(page)) for (p, info), page in zip(idx.items(), pages) if p not in COMBINED]
+entries += [(p, {'group': 'magisch', 'root': root}, title, lines) for u, root in COMBINED.items() for p, title, lines in combined_entries(fetch(u))]
+old_rows = json.load(open(os.path.join(DATA, 'traits.json')))
+old_ids = {r['url'].replace(BASE, ''): r['id'].split(':')[1] for r in old_rows}  # gleiche Namen je Pakt: die ID hängt an der Seite
+for p, info, title, lines in entries:
     if not title: continue
     name, max_level = base_and_levels(title)
     kind = info['group']
     ap_text = field(lines, 'AP-Wert')
     prereq = field(lines, 'Voraussetzungen') or field(lines, 'Voraussetzung')
+    prereq = re.sub(r'\.,', ',', re.sub(r'\s+([,;.])', r'\1', prereq))  # aus den Links im Text: 'Keulenweihe , keine …'
+    prereq = re.sub(r'\)\. (?=Ab Stufe)', '); ', prereq)
     cost = parse_cost(ap_text, max_level) if ap_text else {}
     if 'costs' in cost and not cost.get('ranked') and len(cost['costs']) != max_level:
         if len(cost['costs']) == 1: cost['costs'] = cost['costs'] * max_level
         else: report.append(f'level mismatch {title}: {ap_text}'); max_level = len(cost['costs'])
     if not cost: report.append(f'manual cost [{kind}] {title}: {ap_text!r}')
     tid = f'{kind}:{slug(name)}'
-    if tid in seen_ids: tid = f'{tid}-{seen_ids[tid] + 1}'; seen_ids[tid.rsplit("-", 1)[0]] += 1
+    if info['root'] in COMBINED.values() and p in old_ids: tid = f'{kind}:{old_ids[p]}'; seen_ids[tid] = 1
+    elif tid in seen_ids: tid = f'{tid}-{seen_ids[tid] + 1}'; seen_ids[tid.rsplit("-", 1)[0]] += 1
     else: seen_ids[tid] = 1
     url = 'https://dsa.ulisses-regelwiki.de/' + p
     t = {'id': tid, 'kind': kind, 'name': name, 'maxLevel': max_level, 'url': url,
          'category': CATEGORY.get(info['root'], 'Vorteile' if kind == 'vorteile' else 'Nachteile' if kind == 'nachteile' else ''),
          'apText': ap_text, 'prerequisites': prereq,
-         'reqs': parse_prereq(prereq, max_level)}
+         'reqs': parse_prereq(prereq, max_level),
+         'tribe': re.sub(r'(schamanen?|-?kult|kirche)$', '', field(lines, 'Tradition'), flags=re.I)}
     t.update(cost)
     lead = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH'}.get(field(lines, 'Leiteigenschaft'))
     if lead and name.startswith('Tradition ('):
@@ -128,13 +156,13 @@ for p, info in idx.items():
 # resolve prerequisite segments to checks
 by_name = {}
 for t in traits: by_name.setdefault(t['name'].lower(), []).append(t)
-def find_trait(s, kinds=None):
+def find_trait(s, tribe=''):
     s = re.sub(r'^(die\s+)?(Vorteil|Nachteil|Sonderfertigkeit|SF|Tradition)\s+', '', s.strip(), flags=re.I).strip()
     m = re.match(r'^(.*?)\s+(I|II|III|IV|V|VI|VII)$', s)
     nm, lvl = (m.group(1), ROMAN.index(m.group(2)) + 1) if m else (s, 1)
-    for cand in (s.lower(), nm.lower()):
-        hits = [t for t in by_name.get(cand, []) if not kinds or t['kind'] in kinds]
-        if hits: return hits[0]['id'], (lvl if cand == nm.lower() and m else 1)
+    # 'Keulenweihe' meint die des eigenen Stamms: 'Keulenweihe (Achaz)'
+    for cand in (f'{s} ({tribe})'.lower(), s.lower(), nm.lower()):
+        if hits := by_name.get(cand): return hits[0]['id'], (lvl if cand == nm.lower() and m else 1)
     return None, 0
 for t in traits:
     checks = []
@@ -146,14 +174,14 @@ for t in traits:
             for k, v in props: checks.append({'level': r['level'], 'type': 'property', 'property': k, 'min': int(v)})
             continue
         neg = re.match(r'^(kein|keine|keinen|nicht)\s+(.*)$', seg, re.I)
-        tid, lvl = find_trait(neg.group(2) if neg else seg)
+        tid, lvl = find_trait(neg.group(2) if neg else seg, t['tribe'])
         if tid and tid != t['id']:
             checks.append({'level': r['level'], 'type': 'forbid' if neg else 'trait', 'trait': tid, 'min': lvl, 'text': seg}); continue
         if tid == t['id']: continue  # vorherige Stufe derselben SF
         own = re.sub(r'\s*\(.*\)$', '', t['name']).lower()
         if re.sub(r'\s+(I|II|III|IV|V|VI|VII)$', '', seg).strip().lower() == own: continue
         checks.append({'level': r['level'], 'type': 'text', 'text': seg})
-    t['checks'] = checks; del t['reqs']
+    t['checks'] = checks; del t['reqs'], t['tribe']
 
 # --- recommendations
 def match_items(text, kinds):
@@ -187,8 +215,7 @@ def match_items(text, kinds):
         elif not hit: misses.append(item)
     return ids, misses
 ordered = sorted(traits, key=lambda t: '(*)' in t['name'])  # Einträge mit (*) nur als Ausweichtreffer
-SFK = ['allgemein', 'kampf', 'magisch', 'karmal']
-rec = {'culture': {}, 'profession': {}}
+rec = {'culture': {}}
 cult = open(os.path.join(DATA, 'cultureDetails.ts')).read()
 for cid, block in re.findall(r"\n  '([^']+)': \{(.*?)\n  \},", cult, re.S):
     vals = dict(re.findall(r"\{ label: '([^']+)', value: '((?:[^'\\]|\\.)*)'", block))
@@ -200,24 +227,6 @@ for cid, block in re.findall(r"\n  '([^']+)': \{(.*?)\n  \},", cult, re.S):
         r_.setdefault(key, []).extend(ids)
         if miss: report.append(f'culture {cid} {label} unmatched: {miss}')
     rec['culture'][cid] = r_
-prof_urls = {}
-STYLE_FIELDS = ['Passender Talentstil', 'Passender Kampfstil', 'Passende Kampfstil-SF', 'Passender Zauberstil', 'Passender Liturgiestil']
-seen_prof = Counter()
-for page, info in json.load(open(os.path.join(CACHE, 'professions.json'))).items():
-    title, lines = page_lines(fetch(page))
-    pid = slug(title.rstrip('*').strip())  # gleiche IDs wie gen_professions.py
-    seen_prof[pid] += 1
-    if seen_prof[pid] > 1: pid = f'{pid}-{seen_prof[pid]}'
-    prof_urls[pid] = 'https://dsa.ulisses-regelwiki.de/' + page
-    r_ = {}
-    for key, label, kinds in [('recommended', 'Empfohlene Vorteile', ['vorteile']), ('recommended', 'Empfohlene Nachteile', ['nachteile']),
-                              ('unsuitable', 'Ungeeignete Vorteile', ['vorteile']), ('unsuitable', 'Ungeeignete Nachteile', ['nachteile']),
-                              ('recommended', 'Sonderfertigkeiten', SFK)] + [('recommended', f, SFK) for f in STYLE_FIELDS]:
-        ids, miss = match_items(re.sub(r'\s*\(\d+ AP\)', '', field(lines, label)), kinds)
-        r_.setdefault(key, []).extend(i for i in ids if i not in r_.get(key, []))
-        if miss and label != 'Sonderfertigkeiten': report.append(f'profession {pid} ({title}) {label} unmatched: {miss}')
-    rec['profession'][pid] = r_
-
 # --- Ausgabe: Kinds wie in src/types/character.ts (TraitKind), Freitext-Voraussetzungen bleiben nur in `prerequisites`
 KIND = {'vorteile': 'vorteil', 'nachteile': 'nachteil', 'allgemein': 'allgemein', 'kampf': 'kampf', 'magisch': 'magisch', 'karmal': 'karmal'}
 fix = lambda i: KIND[i.split(':', 1)[0]] + ':' + i.split(':', 1)[1]
@@ -235,11 +244,13 @@ for t in traits:
     if checks: r['checks'] = checks
     rows.append(r)
 ids = {r['id'] for r in rows}
+report += [f"nicht mehr im Wiki (umbenannt? dann in RENAMED_TRAITS eintragen): {r['id']}" for r in old_rows if r['id'] not in ids]
 assert len(ids) == len(rows), 'doppelte IDs'
 assert all(c['trait'] in ids for r in rows for c in r.get('checks', []) if 'trait' in c)
 open(os.path.join(OUT, 'traits.json'), 'w').write('[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in rows) + '\n]\n')
 out = {src: {k: {kk: [fix(i) for i in vv] for kk, vv in v.items()} for k, v in m.items()} for src, m in rec.items()}
-out['professionUrls'] = prof_urls
+old = json.load(open(os.path.join(DATA, 'traitRecommendations.json')))  # die Professionen lassen sich im umgebauten Wiki nicht neu crawlen
+out.update({k: old[k] for k in ('profession', 'professionUrls')})
 open(os.path.join(OUT, 'traitRecommendations.json'), 'w').write(json.dumps(out, ensure_ascii=False, indent=1) + '\n')
 print('\n'.join(report), file=sys.stderr)
-print(Counter(r['kind'] for r in rows), len(rec['profession']), 'Professionen, ohne AP-Auswertung:', sum(1 for x in report if x.startswith('manual')), file=sys.stderr)
+print(Counter(r['kind'] for r in rows), 'ohne AP-Auswertung:', sum(1 for x in report if x.startswith('manual')), file=sys.stderr)
