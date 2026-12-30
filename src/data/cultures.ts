@@ -1,6 +1,9 @@
 import type { Culture } from '../types/character';
 
 // apCost = Kulturpaket-AP laut Regel-Wiki (Details und Links in cultureDetails.ts)
+// Früher eigene Platzhalter; das Wiki meint mit „Bornland“ und „Nordaventurien“ bei Goblins dieselben Kulturen wie bei Menschen
+export const RENAMED_CULTURES: Record<string, string> = { bornlaender_goblin: 'bornlaender', nordaventurier_goblin: 'nordaventurier' };
+
 export const CULTURES: Culture[] = [
   // Menschenkulturen - Mittelländer
   { id: 'andergaster', name: 'Andergaster', speciesIds: ['mensch'], apCost: 20, description: 'Kriegerische Kultur aus dem Norden des Mittelreichs.' },
@@ -37,7 +40,7 @@ export const CULTURES: Culture[] = [
   { id: 'novadis', name: 'Novadis', speciesIds: ['mensch'], apCost: 25, description: 'Wüstennomaden mit strengen Traditionen.' },
 
   // Menschenkulturen - Waldmenschen
-  { id: 'waldmenschen', name: 'Waldmenschen', speciesIds: ['mensch'], apCost: 42, description: 'Urbewohner des Dschungels, eins mit der Natur.' },
+  { id: 'waldmenschen', name: 'Waldmenschen', speciesIds: ['mensch'], apCost: 42, description: 'Urbewohner des Dschungels, eins mit der Natur. Dazu zählen auch die Tocamuyac.' },
   { id: 'utulus', name: 'Utulus', speciesIds: ['mensch'], apCost: 40, description: 'Bewohner des südlichen Utulus.' },
 
   // Elfenkulturen
@@ -52,15 +55,13 @@ export const CULTURES: Culture[] = [
   { id: 'brillantzwerge', name: 'Brillantzwerge', speciesIds: ['zwerg'], apCost: 29, description: 'Edelsteinzwerge, berühmt für ihre Juwelierkunst.' },
   { id: 'erzzwerge', name: 'Erzzwerge', speciesIds: ['zwerg'], apCost: 34, description: 'Die älteste Zwergrasse, Hüter des tiefsten Gesteins.' },
   { id: 'huegelzwerge', name: 'Hügelzwerge', speciesIds: ['zwerg'], apCost: 13, description: 'Freundliche Zwerge der Hügel, geschickte Handwerker.' },
-  { id: 'wildzwerge', name: 'Wildzwerge', speciesIds: ['zwerg'], apCost: 17, description: 'Unfreie Höhlenbewohner, die Rogolan sprechen, oft Jäger, Heiler oder Stammeskrieger.' },
+  { id: 'wildzwerge', name: 'Wildzwerge', speciesIds: ['zwerg'], apCost: 17, description: 'Auch Brobim genannt: unfreie Höhlenbewohner, die Rogolan sprechen, oft Jäger, Heiler oder Stammeskrieger.' },
 
   // Ork/Goblin/Holberker Kulturen
   { id: 'orkland', name: 'Orkland', speciesIds: ['ork', 'halbork'], apCost: 40, description: 'Stammeskultur der Orks, geprägt von Stärke und Tradition.' },
   { id: 'raeuberbande', name: 'Räuberbande', speciesIds: ['halbork', 'ork', 'goblin'], apCost: 34, description: 'Gesetzloses Leben abseits der Zivilisation.' },
   { id: 'holberk', name: 'Holberk', speciesIds: ['holberker'], apCost: 27, description: 'Die Kultur der Holberker, zwischen Menschen und Orks.' },
-  { id: 'stammesgoblins', name: 'Stammesgoblins', speciesIds: ['goblin'], apCost: 25, description: 'Stammesleben der Goblins in Höhlen und Wäldern.' },
-  { id: 'bornlaender_goblin', name: 'Bornland (Goblin)', speciesIds: ['goblin'], apCost: 25, description: 'Goblins, die sich im Bornland angesiedelt haben.' },
-  { id: 'nordaventurier_goblin', name: 'Nordaventurien (Goblin)', speciesIds: ['goblin'], apCost: 25, description: 'Goblins in den Nordmarken Aventuriens.' },
+  { id: 'stammesgoblins', name: 'Stammesgoblins', speciesIds: ['goblin'], apCost: 25, description: 'Stammesleben der Goblins in Höhlen und Wäldern. Das Regel-Wiki nennt noch kein Kulturpaket; 25 AP sind ein Platzhalter.', hidden: true },
 
   // Achaz Kulturen
   { id: 'achaz_rha', name: 'Achaz-Rha', speciesIds: ['achaz'], apCost: 55, description: 'Die zivilisierteste Achaz-Kultur mit eigener Schrift.' },

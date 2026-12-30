@@ -110,7 +110,7 @@ export const SPECIES: Species[] = [
       { property: 'GE', value: 1 },
       { property: 'CHOICE', value: -1, choices: ['MU', 'KL'] },
     ],
-    usualCultures: ['bornlaender_goblin', 'nordaventurier_goblin', 'raeuberbande', 'stammesgoblins'],
+    usualCultures: ['bornlaender', 'nordaventurier', 'raeuberbande', 'stammesgoblins'],
     automaticTraits: [
       { id: 'vorteil:dunkelsicht', level: 1 },
       { id: 'vorteil:herausragender-sinn', level: 1, option: 'Sicht/Gehör', spec: 'Gehör' },

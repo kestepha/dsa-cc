@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
-import { CULTURES } from '../data/cultures';
+import { getSelectableCultures } from '../utils/apCalculator';
 import { SPECIES } from '../data/species';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 
@@ -40,7 +40,7 @@ export default function CultureSelector() {
   }
 
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'de');
-  const available = CULTURES.filter(c => c.speciesIds.includes(speciesId));
+  const available = getSelectableCultures(character);
   const isUsual = (id: string) => !!species?.usualCultures.includes(id);
   const groups = [
     { label: 'Übliche Kulturen', items: available.filter(c => isUsual(c.id)).sort(byName) },

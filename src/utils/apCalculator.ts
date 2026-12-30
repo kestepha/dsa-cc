@@ -4,7 +4,7 @@ import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/
 import { DERIVED_MODS } from '../data/derivedValues';
 import { isCompanionTrait, RENAMED_TRAITS, TRAIT_BY_ID, TRAIT_RECOMMENDATIONS } from '../data/traits';
 import { SPECIES } from '../data/species';
-import { CULTURES } from '../data/cultures';
+import { CULTURES, RENAMED_CULTURES } from '../data/cultures';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { TALENTS } from '../data/talents';
 import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
@@ -233,9 +233,15 @@ export function canDecreaseProperty(prop: PropertyKey, character: Character): { 
 const FILE_VERSION = 2;
 export const exportCharacter = (character: Character): string => JSON.stringify({ version: FILE_VERSION, ...character }, null, 2);
 
+// Kulturen der Spezies; eine ausgeblendete nur, wenn ein alter Speicherstand sie schon hat
+export const getSelectableCultures = (character: Character) =>
+  CULTURES.filter(c => c.speciesIds.includes(character.speciesChoice.speciesId) && (!c.hidden || c.id === character.cultureId));
+
 export function migrateCharacter(data: unknown): unknown {
   if (typeof data !== 'object' || data === null) return data;
-  const { version, ...character } = data as { version?: number; traits?: unknown };
+  const { version, ...character } = data as { version?: number; traits?: unknown; cultureId?: string };
+  const renamed = RENAMED_CULTURES[character.cultureId ?? ''];
+  if (renamed) character.cultureId = renamed;
   if (version !== undefined || !Array.isArray(character.traits)) return character;
   return { ...character, traits: character.traits.map(t => (typeof t?.id === 'string' ? { ...t, id: RENAMED_TRAITS[t.id] ?? t.id } : t)) };
 }

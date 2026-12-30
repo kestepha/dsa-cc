@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { compareSpells, canSelectProfession, getTalentCredit, getCombatCredit, getPackageTraits, getPermanentAsp, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter, migrateCharacter, exportCharacter } from './apCalculator';
+import { getSelectableCultures, compareSpells, canSelectProfession, getTalentCredit, getCombatCredit, getPackageTraits, getPermanentAsp, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter, migrateCharacter, exportCharacter } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { SPECIES } from '../data/species';
 import { PROFESSIONS } from '../data/professions';
 import { TALENTS } from '../data/talents';
 import { isCompanionTrait, RENAMED_TRAITS, TRAIT_BY_ID, TRAIT_RECOMMENDATIONS, TRAITS } from '../data/traits';
+import { CULTURES } from '../data/cultures';
 import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
 import type { Character } from '../types/character';
 
@@ -1289,6 +1290,27 @@ describe('Neue Einträge aus dem Wiki', () => {
   it('gives the Seenritter with style the SF instead of a note', () => {
     const v = PROFESSIONS.find(p => p.id === 'ritter-der-streitenden-koenigreiche')!.variants!.find(x => x.id === 'seenritter-mit-stil')!;
     expect([v.apCost, v.addTraits, v.notes]).toEqual([292, [{ id: 'kampf:seenritter', level: 1 }], ['Reiten FW 8 → 10']]);
+  });
+
+  it('gives goblins the wiki cultures instead of the two placeholder duplicates', () => {
+    expect(SPECIES.flatMap(s => s.usualCultures).filter(id => !CULTURES.some(c => c.id === id))).toEqual([]);
+    expect(SPECIES.find(s => s.id === 'goblin')!.usualCultures).toEqual(['bornlaender', 'nordaventurier', 'raeuberbande', 'stammesgoblins']);
+    expect(PROFESSIONS.flatMap(p => [p, ...(p.variants ?? [])].flatMap(o => o.cultureConstraint ?? [])).filter(id => !CULTURES.some(c => c.id === id))).toEqual([]);
+    const goblin = { ...store().character, speciesChoice: { speciesId: 'goblin', propertyChoices: {} }, cultureId: 'bornlaender' };
+    expect(canSelectProfession(goblin, 'goblinischer-rattenfaenger').allowed).toBe(true);
+    // alte Dateien mit und ohne `version`
+    for (const extra of [{}, { version: 2 }]) {
+      expect(migrateCharacter({ ...goblin, cultureId: 'bornlaender_goblin', ...extra })).toMatchObject({ cultureId: 'bornlaender' });
+      expect(migrateCharacter({ ...goblin, cultureId: 'nordaventurier_goblin', ...extra })).toMatchObject({ cultureId: 'nordaventurier' });
+    }
+    expect(migrateCharacter(goblin)).toMatchObject({ cultureId: 'bornlaender' });
+  });
+
+  it('hides Stammesgoblins until their Kulturpaket is known, except for heroes that already have it', () => {
+    const goblin = { ...store().character, speciesChoice: { speciesId: 'goblin', propertyChoices: {} } };
+    const ids = (cultureId: string) => getSelectableCultures({ ...goblin, cultureId }).map(c => c.id).sort();
+    expect(ids('')).toEqual(['bornlaender', 'nordaventurier', 'raeuberbande']);
+    expect(ids('stammesgoblins')).toContain('stammesgoblins');
   });
 
   it('translates renamed SF only in files saved before the renaming', () => {

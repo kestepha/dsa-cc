@@ -51,6 +51,7 @@ export interface Culture {
   speciesIds: string[];
   apCost: number;
   description: string;
+  hidden?: boolean; // nicht wählbar, solange Werte fehlen
 }
 
 export interface CultureDetail {

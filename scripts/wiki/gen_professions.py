@@ -270,10 +270,12 @@ def categories(index):
 
 def lookup(table, name):
     """Spezies/Kultur-ID zu einem Wiki-Namen; erlaubt Kurzformen ('Thorwal' -> Thorwaler, 'Zyklopeninseln' -> Zyklopäer)."""
+    plain = lambda s: s.replace('ä', 'a')  # 'Bornland' -> Bornländer
     n = name.lower()
     if n in table:
         return table[n]
     for k, v in table.items():
+        k, n = plain(k), plain(n)
         common = len(os.path.commonprefix([k, n]))
         if common >= 6 or (common >= 4 and (k.startswith(n) or n.startswith(k))):
             return v
