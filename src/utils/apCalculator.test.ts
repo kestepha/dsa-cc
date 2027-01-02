@@ -7,7 +7,7 @@ import { PROFESSIONS } from '../data/professions';
 import { TALENTS } from '../data/talents';
 import { isCompanionTrait, RENAMED_TRAITS, TRAIT_BY_ID, TRAIT_RECOMMENDATIONS, TRAITS } from '../data/traits';
 import { CULTURES } from '../data/cultures';
-import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
+import { COMBAT_TECHNIQUES, RENAMED_SCRIPTS, SCRIPTS, SPELL_BY_NAME, SPELLS } from '../data/reference';
 import type { Character, TraitCondition } from '../types/character';
 
 const store = () => useCharacterStore.getState();
@@ -1400,6 +1400,29 @@ describe('Neue Einträge aus dem Wiki', () => {
     expect([trees('vorteil:guter-geschmack'), trees('nachteil:schlechter-geschmack')[0]]).toEqual([['forbid nachteil:schlechter-geschmack'], 'forbid vorteil:guter-geschmack']);
     expect(TRAIT_RECOMMENDATIONS.culture.engasaler!.recommended).toContain('nachteil:schlechter-geschmack');
     expect(TRAIT_RECOMMENDATIONS.culture.engasaler!.unsuitable).toContain('vorteil:guter-geschmack');
+  });
+
+  it('translates renamed scripts only in files saved before the renaming', () => {
+    const scripts = ['Kusliker Zeichen', 'Arkanil', 'Drakhard-Zinke', 'Khami- Hieroglyphen'];
+    const hero = { ...store().character, scripts };
+    for (const extra of [{}, { version: 3 }]) {
+      const old = migrateCharacter({ ...hero, ...extra }) as Character;
+      expect(old.scripts).toEqual(['Kusliker Zeichen', 'Arkanil (Rohalsschrift)', 'Drakhard-Zinken', 'Khami-Hieroglyphen']);
+      expect(isValidCharacter(old)).toBe(true);
+      expect(getLanguageAP(old).scripts).toBe(20);
+    }
+    // „Arkanil“ ohne Zusatz ist jetzt nur noch die Schrift aus Myranor
+    const saved = JSON.parse(exportCharacter({ ...store().character, scripts: ['Arkanil'] }));
+    expect((migrateCharacter(saved) as Character).scripts).toEqual(['Arkanil']);
+    for (const bad of ['x', [null]]) expect(isValidCharacter(migrateCharacter({ ...hero, scripts: bad }))).toBe(false);
+    expect(Object.values(RENAMED_SCRIPTS).filter(n => !SCRIPTS.some(s => s.name === n))).toEqual([]);
+  });
+
+  it('charges the Myranor price for scripts that cost more there', () => {
+    const cost = (name: string) => getLanguageAP({ ...store().character, scripts: [name] }).scripts;
+    expect([cost('Hjaldingsche Runen'), cost('Hjaldingsche Runen (Myranor)')]).toEqual([2, 4]);
+    // der Name ist der Schlüssel: gleichnamige Schriften müssen gleich viel kosten
+    expect(SCRIPTS.filter(s => SCRIPTS.some(x => x.name === s.name && x.cost !== s.cost)).map(s => s.name)).toEqual([]);
   });
 
   it('translates renamed SF only in files saved before the renaming', () => {

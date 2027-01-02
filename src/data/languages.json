@@ -613,7 +613,7 @@
    "region": "Myranor",
    "dialects": "unterschiedliche Stammesdialekte",
    "script": "keine",
-   "note": "Neristal kann nur von Wesen mit vier oder mehr Armen mit einer Stufe von II oder III erlernt werden.",
+   "note": "",
    "maxLevel": 3
   },
   {
@@ -652,7 +652,7 @@
    "name": "Altes Alaani",
    "region": "Aventurien",
    "cost": 4,
-   "languages": "Alaani"
+   "languages": "Alaani (sehr alte Form)"
   },
   {
    "name": "Amulashtra-Glyphen, alt",
@@ -673,10 +673,10 @@
    "languages": "Angram"
   },
   {
-   "name": "Arkanil",
+   "name": "Arkanil (Rohalsschrift)",
    "region": "Aventurien",
    "cost": 8,
-   "languages": "keine"
+   "languages": "keine. Die Niederschrift erfordert Magiebegabung und Astralkraft. Mitglieder der Weißen Gilde benötigen für die Verwendung einen Dispens."
   },
   {
    "name": "Chrmk",
@@ -691,7 +691,7 @@
    "languages": "frühes Rssahh"
   },
   {
-   "name": "Drakhard-Zinke",
+   "name": "Drakhard-Zinken",
    "region": "Aventurien",
    "cost": 4,
    "languages": "Bosparano"
@@ -712,7 +712,7 @@
    "name": "Gimaril",
    "region": "Aventurien",
    "cost": 4,
-   "languages": "Garethi"
+   "languages": "keine feste Zuordnung, üblicherweise Garethi"
   },
   {
    "name": "Gjalsker Runen",
@@ -730,7 +730,7 @@
    "name": "Imperiale Zeichen",
    "region": "Aventurien",
    "cost": 2,
-   "languages": "Aureliani"
+   "languages": "Aureliani, alte Form des Zyklopäischen"
   },
   {
    "name": "Isdira- und Asdharia-Zeichen",
@@ -811,7 +811,7 @@
    "languages": "Hoch-Gryphonisch, Schwarz-Gryphonisch"
   },
   {
-   "name": "Khami- Hieroglyphen",
+   "name": "Khami-Hieroglyphen",
    "region": "Uthuria",
    "cost": 6,
    "languages": "Khami"
@@ -865,7 +865,7 @@
    "languages": "Früh-Imperial"
   },
   {
-   "name": "Hjaldingsche Runen",
+   "name": "Hjaldingsche Runen (Myranor)",
    "region": "Myranor",
    "cost": 4,
    "languages": "Hjaldingsch (Saga-Thorwalsch)"

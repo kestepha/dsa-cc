@@ -89,12 +89,14 @@ def languages():
         for r in rows[1:]:
             if not r or not r[0]:
                 continue
-            name = r[0].rstrip('*').strip()
+            name = r[0].replace('*', '').strip()
             if rows[0][0] == 'Sprache':
                 maxlvl = 2 if re.search(r'maximale Stufe von II', r[3]) else 3
                 langs.append({'name': name, 'region': region, 'dialects': r[1], 'script': r[2], 'note': r[3] if r[3] != 'Anmerkung' else '', 'maxLevel': maxlvl})
             elif r[1].isdigit():
                 scripts.append({'name': name, 'region': region, 'cost': int(r[1]), 'languages': r[3]})
+    for s in scripts:  # Namen sind Schlüssel: 'Hjaldingsche Runen' kosten in Myranor mehr
+        if any(x['name'] == s['name'] and x['cost'] != s['cost'] for x in scripts[:scripts.index(s)]): s['name'] += f' ({s["region"]})'
     return {'languages': langs, 'scripts': scripts}
 
 

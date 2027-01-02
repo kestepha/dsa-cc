@@ -8,7 +8,7 @@ import { CULTURES, RENAMED_CULTURES } from '../data/cultures';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { TALENTS } from '../data/talents';
 import { PROFESSIONS, PROFESSION_BY_ID } from '../data/professions';
-import { COMBAT_TECHNIQUES, LANGUAGES, SCRIPTS, SPELL_BY_NAME, SPELLS } from '../data/reference';
+import { COMBAT_TECHNIQUES, LANGUAGES, RENAMED_SCRIPTS, SCRIPTS, SPELL_BY_NAME, SPELLS } from '../data/reference';
 
 export const BASE_PROPERTY_VALUE = 8;
 export const START_PROPERTY_POINTS = BASE_PROPERTY_VALUE * PROPERTY_KEYS.length; // 64, kostenlos
@@ -208,7 +208,8 @@ export function canDecreaseProperty(prop: PropertyKey, character: Character): { 
  */
 // Version 2: IDs aus dem umgebauten Wiki (`RENAMED_TRAITS`); ältere Dateien haben keine `version`
 // Version 3: Spezies ändern nur noch die Höchstwerte; Werte 6 und 7 aus früheren Abzügen werden 8
-const FILE_VERSION = 3;
+// Version 4: Schriften heißen wie im umgebauten Wiki (`RENAMED_SCRIPTS`)
+const FILE_VERSION = 4;
 export const exportCharacter = (character: Character): string => JSON.stringify({ version: FILE_VERSION, ...character }, null, 2);
 
 // Kulturen der Spezies; eine ausgeblendete nur, wenn ein alter Speicherstand sie schon hat
@@ -217,12 +218,13 @@ export const getSelectableCultures = (character: Character) =>
 
 export function migrateCharacter(data: unknown): unknown {
   if (typeof data !== 'object' || data === null) return data;
-  const { version, ...character } = data as { version?: number; traits?: unknown; cultureId?: string; properties?: unknown };
+  const { version, ...character } = data as { version?: number; traits?: unknown; cultureId?: string; properties?: unknown; scripts?: unknown };
   const renamed = RENAMED_CULTURES[character.cultureId ?? ''];
   if (renamed) character.cultureId = renamed;
   if ((version ?? 0) < 3 && typeof character.properties === 'object' && character.properties !== null) {
     character.properties = Object.fromEntries(Object.entries(character.properties).map(([k, v]) => [k, v === 6 || v === 7 ? BASE_PROPERTY_VALUE : v]));
   }
+  if ((version ?? 0) < 4 && Array.isArray(character.scripts)) character.scripts = character.scripts.map(n => RENAMED_SCRIPTS[n] ?? n);
   if (version !== undefined || !Array.isArray(character.traits)) return character;
   return { ...character, traits: character.traits.map(t => (typeof t?.id === 'string' ? { ...t, id: RENAMED_TRAITS[t.id] ?? t.id } : t)) };
 }
