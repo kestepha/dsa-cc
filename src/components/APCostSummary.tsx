@@ -1,15 +1,13 @@
 import { useCharacterStore } from '../store/characterStore';
-import { BASE_PROPERTY_VALUE, START_PROPERTY_POINTS, getPropertyCost, getSpellsTitle } from '../utils/apCalculator';
+import { BASE_PROPERTY_VALUE, START_PROPERTY_POINTS, getPropertyCostFromBase, getSpellsTitle } from '../utils/apCalculator';
 import { PROPERTY_KEYS, PROPERTY_NAMES } from '../types/character';
 import { ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 
 export default function APCostSummary() {
   const character = useCharacterStore(s => s.character);
   const getAPBreakdown = useCharacterStore(s => s.getAPBreakdown);
-  const getSpeciesBaseProperties = useCharacterStore(s => s.getSpeciesBaseProperties);
   const breakdown = getAPBreakdown();
   const spellsTitle = getSpellsTitle(character);
-  const speciesBase = getSpeciesBaseProperties();
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
 
   const isOverBudget = breakdown.remaining < 0;
@@ -99,19 +97,14 @@ export default function APCostSummary() {
               <span className="ap-badge">0 AP</span>
             </div>
             {PROPERTY_KEYS.map(key => {
-              const baseVal = speciesBase[key];
               const finalVal = character.properties[key];
-              const cost = getPropertyCost(finalVal, baseVal);
-              const diff = finalVal - baseVal;
+              const cost = getPropertyCostFromBase(finalVal);
+              const diff = finalVal - BASE_PROPERTY_VALUE;
               return (
                 <div key={key} className="flex justify-between items-center pl-2">
                   <span className="text-abyss-100">
                     {PROPERTY_NAMES[key]} ({key})
-                    {diff !== 0 && (
-                      <span className={`ml-1 text-xs ${diff > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                        ({diff > 0 ? '+' : ''}{diff} von Basis {baseVal})
-                      </span>
-                    )}
+                    {diff > 0 && <span className="ml-1 text-xs text-green-400">(+{diff})</span>}
                   </span>
                   <span className="ap-badge">{cost} AP</span>
                 </div>

@@ -31,6 +31,8 @@ CATEGORY = {
 # Sammelseiten: alle Einträge stehen als Zeilen eines Vergleichs auf einer Seite
 COMBINED = {'SF_Paktgeschenke-Elementar.html': 'SF_Paktgeschenke.html', 'SF_Paktgeschenke/paktgeschenke-feen.html': 'SF_Paktgeschenke.html',
             'msf_Homunculusfaehigkeiten.html': 'msf_Homunculusfaehigkeiten.html'}
+# Seiten, die keine Kategorieseite verlinkt (aus „Wege der Vereinigungen“)
+UNLISTED = {'GuterGeschmack.html': 'vorteile', 'SchlechterGeschmack.html': 'nachteile'}
 LEVEL = 'XIII|XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I'
 report = []
 
@@ -117,6 +119,7 @@ def combined_entries(page):
 
 # --- traits
 idx = json.load(open(os.path.join(CACHE, 'traits.json')))
+idx.update({p: {'group': g, 'root': ''} for p, g in UNLISTED.items()})
 traits, seen_ids = [], {}
 with ThreadPoolExecutor(24) as pool: pages = list(pool.map(fetch, idx))  # einzeln dauert das Lesen Minuten
 entries = [(p, info, *page_lines(page)) for (p, info), page in zip(idx.items(), pages) if p not in COMBINED]

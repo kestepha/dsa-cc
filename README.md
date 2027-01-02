@@ -5,7 +5,7 @@ Ein Webtool zur Charaktererschaffung für **Das Schwarze Auge (DSA)**, dem deuts
 ## Features
 
 - **Erfahrungsgrad wählen**: Unerfahren bis Legendär, mit korrekten AP- und Maximalwerten
-- **Spezies wählen**: 10 Spezies (Mensch, Elf, Zwerg, etc.) mit AP-Kosten und Eigenschaftsmodifikationen
+- **Spezies wählen**: 10 Spezies (Mensch, Elf, Zwerg, etc.) mit AP-Kosten und geänderten Eigenschafts-Höchstwerten
 - **Kultur wählen**: Kulturen gefiltert nach Spezies-Zugehörigkeit
 - **Profession wählen**: Kämpfer, Profane, Zauberer, Geweihte mit Spezies-/Kultur-Einschränkungen
 - **Eigenschaften verteilen**: MU, KL, IN, CH, FF, GE, KO, KK mit automatischer AP-Berechnung

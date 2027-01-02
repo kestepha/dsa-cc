@@ -25,13 +25,17 @@ describe('Eigenschaftskosten', () => {
 describe('store', () => {
   beforeEach(() => store().resetCharacter());
 
-  it('charges bought points but not species mods', () => {
-    store().setSpecies('elf'); // KL -2 pre-selected
-    expect(store().character.properties.KL).toBe(6);
+  // Schritt 5 im Wiki: 100 Punkte kosten 555 AP mit einem Wert auf 15, 570 AP mit zwei
+  it('starts every property at 8 and charges every point above, also for the species mod', () => {
+    store().setSpecies('zwerg'); // KO +1, KK +1, CH -2
+    expect(store().character.properties).toEqual({ MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8 });
     expect(store().getAPBreakdown().properties).toBe(0);
-    store().increaseProperty('KL');
-    store().increaseProperty('KL');
-    expect(store().getAPBreakdown().properties).toBe(30);
+    expect(canDecreaseProperty('CH', store().character).allowed).toBe(false);
+    store().increaseProperty('KO');
+    expect(store().getAPBreakdown().properties).toBe(15);
+    const cost = (properties: Character['properties']) => calculateAPBreakdown({ ...store().character, properties }).properties;
+    expect(cost({ MU: 14, KL: 11, IN: 12, CH: 11, FF: 11, GE: 13, KO: 13, KK: 15 })).toBe(555);
+    expect(cost({ MU: 14, KL: 11, IN: 12, CH: 10, FF: 12, GE: 11, KO: 15, KK: 15 })).toBe(570);
   });
 
   it('keeps bought points when re-selecting or moving a species choice', () => {
@@ -43,7 +47,7 @@ describe('store', () => {
     store().setErfahrungsgrad(store().character.erfahrungsgradId);
     store().setSpecies('elf');
     store().setSpeciesChoice(choiceKey, 'KK');
-    expect(store().character.properties).toMatchObject({ MU: 9, KL: 8, KK: 6 });
+    expect(store().character.properties).toMatchObject({ MU: 9, KL: 8, KK: 8 });
     expect(store().character.cultureId).toBe('auelfen');
   });
 
@@ -52,7 +56,7 @@ describe('store', () => {
     store().setCultura('mittelreicher');
     store().increaseProperty('CH');
     store().setProfession('kriegerin');
-    expect(store().character.properties.CH).toBeGreaterThan(store().getSpeciesBaseProperties().CH); // erste Wahl behält Gekauftes
+    expect(store().character.properties.CH).toBeGreaterThan(8); // erste Wahl behält Gekauftes
     store().increaseProperty('MU');
     store().setProfession('borongeweihter');
     const changed = store().character;
@@ -71,7 +75,7 @@ describe('store', () => {
     store().setProfession('kriegerin');
     store().setCultura('thorwaler');
     expect(store().character).toMatchObject({ cultureId: 'thorwaler', professionId: '' });
-    expect(store().character.properties).toEqual(store().getSpeciesBaseProperties());
+    expect(store().character.properties).toEqual({ MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8 });
   });
 
   it('shifts the property maximum by the species mod', () => {
@@ -79,6 +83,8 @@ describe('store', () => {
     store().setSpeciesChoice(getSpeciesChoices('mensch')[0].choiceKey, 'KK');
     for (let i = 0; i < 10; i++) store().increaseProperty('KK');
     expect(store().character.properties.KK).toBe(15);
+    store().setSpeciesChoice(getSpeciesChoices('mensch')[0].choiceKey, 'MU'); // KK wieder höchstens 14
+    expect(store().character.properties).toMatchObject({ MU: 8, KK: 14 });
 
     store().setSpecies('elf'); // KL -2
     for (let i = 0; i < 10; i++) store().increaseProperty('KL');
@@ -114,6 +120,20 @@ describe('isValidCharacter', () => {
     expect(isValidCharacter(null)).toBe(false);
     expect(isValidCharacter({ erfahrungsgradId: 'erfahren', properties: {}, speciesChoice: { speciesId: 'mensch' } })).toBe(false);
     expect(isValidCharacter({ ...ok, properties: { ...ok.properties, MU: 25 } })).toBe(false);
+    expect(isValidCharacter({ ...ok, properties: { ...ok.properties, MU: 7 } })).toBe(false);
+  });
+
+  it('raises values below 8 in files saved when species mods still changed the value', () => {
+    store().setSpecies('elf');
+    const elf = { ...store().character, properties: { ...store().character.properties, KL: 6, IN: 9, GE: 9 } };
+    for (const extra of [{}, { version: 2 }]) {
+      const loaded = migrateCharacter({ ...elf, ...extra }) as Character;
+      expect(loaded.properties).toMatchObject({ KL: 8, IN: 9, GE: 9 });
+      expect(isValidCharacter(loaded)).toBe(true);
+      expect(calculateAPBreakdown(loaded).properties).toBe(30); // die früher kostenlosen Punkte kosten jetzt
+    }
+    expect(isValidCharacter(migrateCharacter({ ...elf, version: 3 }))).toBe(false);
+    expect(isValidCharacter(migrateCharacter({ ...elf, properties: null }))).toBe(false);
   });
 });
 
@@ -1341,11 +1361,18 @@ describe('Neue Einträge aus dem Wiki', () => {
     for (const [cultureId, speciesId] of Object.entries(speciesOf)) {
       const usual = getUsualProfessionTerms(cultureId).flatMap(g => g.terms);
       expect(usual.length, cultureId).toBeGreaterThan(5);
-      const hero = { ...store().character, erfahrungsgradId: 'legendaer', cultureId, speciesChoice: { speciesId, propertyChoices: {} } };
+      const hero = { ...store().character, erfahrungsgradId: 'legendär', cultureId, speciesChoice: { speciesId, propertyChoices: {} } };
       expect(usual.filter(t => !t.ids.some(id => canSelectProfession(hero, id).reason !== 'Andere Kultur nötig')).map(t => t.name), cultureId).toEqual([]);
     }
     const trader = PROFESSIONS.find(p => p.id === 'haendler')!.variants!.find(v => v.id === 'tauschhaendler-in')!;
     expect(trader.cultureConstraint).toContain('tocamuyac');
+  });
+
+  it('has Guter and Schlechter Geschmack, which exclude each other and are recommended for Engasaler', () => {
+    expect([getTraitCost({ id: 'vorteil:guter-geschmack', level: 1 }), getTraitCost({ id: 'nachteil:schlechter-geschmack', level: 1 })]).toEqual([3, 2]);
+    expect([trees('vorteil:guter-geschmack'), trees('nachteil:schlechter-geschmack')[0]]).toEqual([['forbid nachteil:schlechter-geschmack'], 'forbid vorteil:guter-geschmack']);
+    expect(TRAIT_RECOMMENDATIONS.culture.engasaler!.recommended).toContain('nachteil:schlechter-geschmack');
+    expect(TRAIT_RECOMMENDATIONS.culture.engasaler!.unsuitable).toContain('vorteil:guter-geschmack');
   });
 
   it('translates renamed SF only in files saved before the renaming', () => {

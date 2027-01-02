@@ -5,7 +5,7 @@ import { PROFESSION_BY_ID } from '../data/professions';
 import { PROPERTY_KEYS } from '../types/character';
 import { DEFAULT_ERFAHRUNGSGRAD, ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { applySpeciesMods, getFreeTraitOption, getKnowledgeThemes, getSpeciesTraitLevel, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, canSelectVariant, reachesGrade, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
+import { getSpeciesMods, getFreeTraitOption, getKnowledgeThemes, getSpeciesTraitLevel, calculateAPBreakdown, canAddTrait, canIncreaseTalent, getBoughtTalentPoints, canIncreaseCombatTechnique, getBoughtCombatTechniquePoints, canLearnSpell, canRaiseSpell, getSpellEntries, isMandatorySpell, getTraditions, canSelectProfession, canSelectVariant, reachesGrade, getProfessionPackage, calculatePropertySum, canIncreaseProperty, canDecreaseProperty, getChoiceKey, getPropertyMax } from '../utils/apCalculator';
 
 const DEFAULT_PROPERTIES: CharacterProperties = {
   MU: 8, KL: 8, IN: 8, CH: 8, FF: 8, GE: 8, KO: 8, KK: 8,
@@ -42,7 +42,6 @@ interface CharacterState {
   resetCharacter: () => void;
   loadCharacter: (character: Character) => void;
   getAPBreakdown: () => ReturnType<typeof calculateAPBreakdown>;
-  getSpeciesBaseProperties: () => CharacterProperties;
 }
 
 const createDefaultCharacter = (): Character => ({
@@ -67,16 +66,15 @@ const createDefaultCharacter = (): Character => ({
 function withMinProperties(character: Character): Character {
   const min = getProfessionPackage(character)?.minProperties ?? {};
   const maxProperty = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)?.maxProperty ?? 0;
-  const base = applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
+  const mods = getSpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
   const properties = { ...character.properties };
-  for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], Math.min(min[k] ?? 0, getPropertyMax(maxProperty, base[k])));
+  for (const k of PROPERTY_KEYS) properties[k] = Math.max(properties[k], Math.min(min[k] ?? 0, getPropertyMax(maxProperty, mods[k])));
   return { ...character, properties };
 }
 
 // Profession wechseln oder entfernen: gekaufte Eigenschaftspunkte verfallen, die erste Wahl behält sie
 function withProfession(character: Character, professionId: string): Character {
-  const { speciesId, propertyChoices } = character.speciesChoice;
-  const properties = character.professionId ? applySpeciesMods(speciesId, propertyChoices) : character.properties;
+  const properties = character.professionId ? { ...DEFAULT_PROPERTIES } : character.properties;
   return withMinProperties({ ...character, properties, professionId, professionVariant: '', professionChoices: {}, spellCuts: {} });
 }
 
@@ -102,9 +100,9 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const eg = ERFAHRUNGSGRADE.find(e => e.id === id);
     const props = s.character.properties;
     const { speciesId, propertyChoices } = s.character.speciesChoice;
-    const base = applySpeciesMods(speciesId, propertyChoices);
-    const fits = eg && PROPERTY_KEYS.every(k => props[k] <= getPropertyMax(eg.maxProperty, base[k])) && calculatePropertySum(props) <= eg.maxPropertySum;
-    const properties = fits ? props : base;
+    const mods = getSpeciesMods(speciesId, propertyChoices);
+    const fits = eg && PROPERTY_KEYS.every(k => props[k] <= getPropertyMax(eg.maxProperty, mods[k])) && calculatePropertySum(props) <= eg.maxPropertySum;
+    const properties = fits ? props : { ...DEFAULT_PROPERTIES };
     const character = { ...s.character, erfahrungsgradId: id, properties };
     if (!reachesGrade(character, PROFESSION_BY_ID.get(character.professionId)?.erfahrungsgradId)) return { character: withProfession(character, '') };
     return { character: withMinProperties(character) }; // das Paket kann mit dem Erfahrungsgrad wechseln
@@ -125,13 +123,12 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     }
 
     const newSpeciesChoice: SpeciesChoice = { speciesId, propertyChoices: newPropertyChoices };
-    const newProps = speciesId ? applySpeciesMods(speciesId, newPropertyChoices) : { ...DEFAULT_PROPERTIES };
 
     return {
       character: {
         ...s.character,
         speciesChoice: newSpeciesChoice,
-        properties: newProps,
+        properties: { ...DEFAULT_PROPERTIES },
         cultureId: '',
         professionId: '',
         professionVariant: '',
@@ -145,13 +142,12 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
     const { speciesId, propertyChoices } = s.character.speciesChoice;
     if (propertyChoices[choiceKey] === property) return s;
     const newPropertyChoices = { ...propertyChoices, [choiceKey]: property };
-    const oldBase = applySpeciesMods(speciesId, propertyChoices);
-    const newProps = applySpeciesMods(speciesId, newPropertyChoices);
-    // Move the species mod, keep the bought points
-    for (const key of PROPERTY_KEYS) {
-      newProps[key] += s.character.properties[key] - oldBase[key];
-    }
-    return { character: { ...s.character, speciesChoice: { speciesId, propertyChoices: newPropertyChoices }, properties: newProps } };
+    const mods = getSpeciesMods(speciesId, newPropertyChoices);
+    const maxProperty = ERFAHRUNGSGRADE.find(e => e.id === s.character.erfahrungsgradId)?.maxProperty ?? 0;
+    // Keep bought points up to the new maximum
+    const properties = { ...s.character.properties };
+    for (const k of PROPERTY_KEYS) properties[k] = Math.min(properties[k], getPropertyMax(maxProperty, mods[k]));
+    return { character: withMinProperties({ ...s.character, speciesChoice: { speciesId, propertyChoices: newPropertyChoices }, properties }) };
   }),
 
   // Changing culture can drop the profession's cultureConstraint, so the profession is reset
@@ -266,10 +262,4 @@ export const useCharacterStore = create<CharacterState>((set, get) => ({
   }),
 
   getAPBreakdown: () => calculateAPBreakdown(get().character),
-
-  getSpeciesBaseProperties: () => {
-    const { character } = get();
-    if (!character.speciesChoice.speciesId) return { ...DEFAULT_PROPERTIES };
-    return applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
-  },
 }));

@@ -34,30 +34,18 @@ export function getPropertyCostFromBase(targetValue: number): number {
 }
 
 /**
- * AP cost of a property value. Only bought points cost AP: species mods are free,
- * so the price is taken for the value without the species modifier.
- */
-export function getPropertyCost(value: number, speciesBaseValue: number): number {
-  return getPropertyCostFromBase(BASE_PROPERTY_VALUE + value - speciesBaseValue);
-}
-
-/**
- * Highest value a property may reach at creation: the EG maximum shifted by the species mod
+ * Highest value a property may reach at creation: the EG maximum plus the species mod
  * (Mensch with KK +1 at Erfahren: 15; Elf with KL -2: 12).
  */
-export function getPropertyMax(egMaxProperty: number, speciesBaseValue: number): number {
-  return egMaxProperty + speciesBaseValue - BASE_PROPERTY_VALUE;
+export function getPropertyMax(egMaxProperty: number, speciesMod: number): number {
+  return egMaxProperty + speciesMod;
 }
 
 /**
  * Calculate the total AP cost for all properties.
  */
-export function calculatePropertyAP(properties: CharacterProperties, speciesBase: CharacterProperties): number {
-  let total = 0;
-  for (const key of PROPERTY_KEYS) {
-    total += getPropertyCost(properties[key], speciesBase[key]);
-  }
-  return total;
+export function calculatePropertyAP(properties: CharacterProperties): number {
+  return PROPERTY_KEYS.reduce((sum, key) => sum + getPropertyCostFromBase(properties[key]), 0);
 }
 
 /**
@@ -79,38 +67,30 @@ export function getChoiceKey(speciesId: string, mod: PropertyMod): string {
 }
 
 /**
- * Apply species property modifications to the base properties.
+ * Species mods per property (0 if none). They only shift the maximum at creation, never the value
+ * (https://dsa.ulisses-regelwiki.de/spezies.html).
  */
-export function applySpeciesMods(
+export function getSpeciesMods(
   speciesId: string,
   propertyChoices: Record<string, PropertyKey>
 ): CharacterProperties {
-  const props: CharacterProperties = {
-    MU: BASE_PROPERTY_VALUE,
-    KL: BASE_PROPERTY_VALUE,
-    IN: BASE_PROPERTY_VALUE,
-    CH: BASE_PROPERTY_VALUE,
-    FF: BASE_PROPERTY_VALUE,
-    GE: BASE_PROPERTY_VALUE,
-    KO: BASE_PROPERTY_VALUE,
-    KK: BASE_PROPERTY_VALUE,
-  };
+  const mods: CharacterProperties = { MU: 0, KL: 0, IN: 0, CH: 0, FF: 0, GE: 0, KO: 0, KK: 0 };
 
   const species = SPECIES.find(s => s.id === speciesId);
-  if (!species) return props;
+  if (!species) return mods;
 
   for (const mod of species.propertyMods) {
     if (mod.property === 'CHOICE' && mod.choices) {
       const chosenProp = propertyChoices[getChoiceKey(speciesId, mod)];
       if (chosenProp) {
-        props[chosenProp] += mod.value;
+        mods[chosenProp] += mod.value;
       }
     } else if (mod.property !== 'CHOICE') {
-      props[mod.property as PropertyKey] += mod.value;
+      mods[mod.property as PropertyKey] += mod.value;
     }
   }
 
-  return props;
+  return mods;
 }
 
 /**
@@ -133,13 +113,12 @@ export function getSpeciesChoices(speciesId: string): { choiceKey: string; optio
  * Calculate the full AP cost breakdown for a character.
  */
 export function calculateAPBreakdown(character: Character): APCostBreakdown {
-  const { speciesId, propertyChoices } = character.speciesChoice;
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
-  const species = SPECIES.find(s => s.id === speciesId);
+  const species = SPECIES.find(s => s.id === character.speciesChoice.speciesId);
   const culture = CULTURES.find(c => c.id === character.cultureId);
 
   const speciesAP = species?.apCost ?? 0;
-  const propertyAP = calculatePropertyAP(character.properties, applySpeciesMods(speciesId, propertyChoices));
+  const propertyAP = calculatePropertyAP(character.properties);
   const cultureAP = culture?.apCost ?? 0;
   const professionAP = getProfessionPackage(character)?.apCost ?? 0;
   const traits = getAllTraits(character);
@@ -188,7 +167,7 @@ export function canIncreaseProperty(
 
   const currentValue = character.properties[prop];
   const { speciesId, propertyChoices } = character.speciesChoice;
-  const maxProp = getPropertyMax(eg.maxProperty, applySpeciesMods(speciesId, propertyChoices)[prop]);
+  const maxProp = getPropertyMax(eg.maxProperty, getSpeciesMods(speciesId, propertyChoices)[prop]);
 
   if (currentValue >= maxProp) {
     return { allowed: false, reason: `Maximalwert von ${maxProp} für EG ${eg.name} erreicht` };
@@ -212,10 +191,8 @@ export function canIncreaseProperty(
  * Check if a property can be decreased.
  */
 export function canDecreaseProperty(prop: PropertyKey, character: Character): { allowed: boolean; reason?: string } {
-  const { speciesId, propertyChoices } = character.speciesChoice;
-  const speciesBase = applySpeciesMods(speciesId, propertyChoices);
-  if (character.properties[prop] <= speciesBase[prop]) {
-    return { allowed: false, reason: 'Bereits auf Spezies-Basiswert' };
+  if (character.properties[prop] <= BASE_PROPERTY_VALUE) {
+    return { allowed: false, reason: `Bereits auf dem Startwert ${BASE_PROPERTY_VALUE}` };
   }
   const professionMin = getProfessionPackage(character)?.minProperties[prop] ?? 0;
   if (character.properties[prop] <= professionMin) {
@@ -227,10 +204,11 @@ export function canDecreaseProperty(prop: PropertyKey, character: Character): { 
 
 /**
  * Check an imported file before it replaces the character. Each property must be at least
- * its species base and at most its maximum (EG maximum shifted by the species mod).
+ * 8 and at most its maximum (EG maximum plus the species mod).
  */
 // Version 2: IDs aus dem umgebauten Wiki (`RENAMED_TRAITS`); ältere Dateien haben keine `version`
-const FILE_VERSION = 2;
+// Version 3: Spezies ändern nur noch die Höchstwerte; Werte 6 und 7 aus früheren Abzügen werden 8
+const FILE_VERSION = 3;
 export const exportCharacter = (character: Character): string => JSON.stringify({ version: FILE_VERSION, ...character }, null, 2);
 
 // Kulturen der Spezies; eine ausgeblendete nur, wenn ein alter Speicherstand sie schon hat
@@ -239,9 +217,12 @@ export const getSelectableCultures = (character: Character) =>
 
 export function migrateCharacter(data: unknown): unknown {
   if (typeof data !== 'object' || data === null) return data;
-  const { version, ...character } = data as { version?: number; traits?: unknown; cultureId?: string };
+  const { version, ...character } = data as { version?: number; traits?: unknown; cultureId?: string; properties?: unknown };
   const renamed = RENAMED_CULTURES[character.cultureId ?? ''];
   if (renamed) character.cultureId = renamed;
+  if ((version ?? 0) < 3 && typeof character.properties === 'object' && character.properties !== null) {
+    character.properties = Object.fromEntries(Object.entries(character.properties).map(([k, v]) => [k, v === 6 || v === 7 ? BASE_PROPERTY_VALUE : v]));
+  }
   if (version !== undefined || !Array.isArray(character.traits)) return character;
   return { ...character, traits: character.traits.map(t => (typeof t?.id === 'string' ? { ...t, id: RENAMED_TRAITS[t.id] ?? t.id } : t)) };
 }
@@ -273,10 +254,10 @@ export function isValidCharacter(data: unknown): data is Character {
   if (c.languages !== undefined && !(Array.isArray(c.languages) && c.languages.every(l => LANGUAGES.some(x => x.name === l?.name && Number.isInteger(l.level) && l.level >= 1 && l.level <= x.maxLevel)))) return false;
   if (c.scripts !== undefined && !(Array.isArray(c.scripts) && c.scripts.every(n => SCRIPTS.some(x => x.name === n)))) return false;
 
-  const base = applySpeciesMods(choice.speciesId, choice.propertyChoices);
+  const mods = getSpeciesMods(choice.speciesId, choice.propertyChoices);
   return PROPERTY_KEYS.every(k => {
     const v = c.properties[k];
-    return Number.isInteger(v) && v >= base[k] && v <= getPropertyMax(eg.maxProperty, base[k]);
+    return Number.isInteger(v) && v >= BASE_PROPERTY_VALUE && v <= getPropertyMax(eg.maxProperty, mods[k]);
   });
 }
 
@@ -1019,8 +1000,8 @@ function getTraitMinProperties(t: PackageTrait): Partial<Record<PropertyKey, num
 
 function checkMinProperties(character: Character, min: Partial<Record<PropertyKey, number>>): { allowed: boolean; reason?: string } {
   const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId);
-  const base = applySpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
-  const tooHigh = PROPERTY_KEYS.filter(k => eg && (min[k] ?? 0) > getPropertyMax(eg.maxProperty, base[k]));
+  const mods = getSpeciesMods(character.speciesChoice.speciesId, character.speciesChoice.propertyChoices);
+  const tooHigh = PROPERTY_KEYS.filter(k => eg && (min[k] ?? 0) > getPropertyMax(eg.maxProperty, mods[k]));
   if (tooHigh.length) return { allowed: false, reason: `Mindestwert über dem Maximum: ${tooHigh.map(k => `${k} ${min[k]}`).join(', ')}` };
   return { allowed: true };
 }

@@ -1,6 +1,7 @@
 import { useCharacterStore } from '../store/characterStore';
+import { ERFAHRUNGSGRADE } from '../data/erfahrungsgrade';
 import { SPECIES } from '../data/species';
-import { getSpeciesChoices, getTraitCost } from '../utils/apCalculator';
+import { getPropertyMax, getSpeciesChoices, getSpeciesMods, getTraitCost } from '../utils/apCalculator';
 import { traitLabel } from './ProfessionDetails';
 import { PROPERTY_NAMES, type PropertyKey } from '../types/character';
 
@@ -8,11 +9,11 @@ export default function SpeciesSelector() {
   const character = useCharacterStore(s => s.character);
   const setSpecies = useCharacterStore(s => s.setSpecies);
   const setSpeciesChoice = useCharacterStore(s => s.setSpeciesChoice);
-  const getSpeciesBaseProperties = useCharacterStore(s => s.getSpeciesBaseProperties);
 
   const speciesId = character.speciesChoice.speciesId;
   const choices = speciesId ? getSpeciesChoices(speciesId) : [];
-  const speciesBase = getSpeciesBaseProperties();
+  const speciesMods = getSpeciesMods(speciesId, character.speciesChoice.propertyChoices);
+  const eg = ERFAHRUNGSGRADE.find(e => e.id === character.erfahrungsgradId)!;
 
   return (
     <div className="dark-panel">
@@ -20,8 +21,8 @@ export default function SpeciesSelector() {
         <span className="text-gold-400">🐉</span> Schritt 2: Spezies wählen
       </h3>
       <p className="text-abyss-200 text-sm mb-4">
-        Die Spezies bestimmt Eigenschaftsänderungen, automatische Vor- und Nachteile sowie die verfügbaren Kulturen.
-        Die AP-Kosten der Spezies beinhalten alle Modifikationen.
+        Die Spezies bestimmt die Höchstwerte der Eigenschaften, automatische Vor- und Nachteile sowie die verfügbaren Kulturen.
+        Automatische Vor- und Nachteile sind in den AP der Spezies enthalten; Eigenschaftspunkte kaufst du in Schritt 5.
       </p>
 
       <div role="radiogroup" aria-label="Spezies" className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
@@ -53,7 +54,7 @@ export default function SpeciesSelector() {
                   GS: <span className="text-gold-400">{sp.geGrundwert}</span>
                 </div>
                 <div className="text-abyss-100">
-                  Eigenschaftsänderungen:
+                  Höchstwerte der Eigenschaften:
                   <div className="flex flex-wrap gap-1 mt-0.5">
                     {sp.propertyMods.map((mod, i) => (
                       <span key={i} className="px-1.5 py-0.5 rounded bg-abyss-600/40 break-words">
@@ -82,14 +83,14 @@ export default function SpeciesSelector() {
         <div className="mt-4 p-4 bg-abyss-700/40 rounded-lg border border-gold-500/20">
           <h4 className="subsection-title">Spezies-Entscheidungen</h4>
           <p className="text-abyss-200 text-xs mb-3">
-            Wähle, auf welche Eigenschaft die Modifikationen angewendet werden sollen.
+            Wähle, bei welcher Eigenschaft sich der Höchstwert ändert. Der Wert selbst bleibt gleich; Punkte kosten in Schritt 5 AP.
           </p>
           {choices.map(choice => {
             const currentChoice = character.speciesChoice.propertyChoices[choice.choiceKey] ?? choice.options[0];
             return (
               <div key={choice.choiceKey} className="mb-3">
                 <label className="block text-sm text-abyss-100 mb-1">
-                  Eigenschaft {choice.value > 0 ? 'erhöhen' : 'senken'} um {choice.value > 0 ? '+' : ''}{choice.value}:
+                  Höchstwert {choice.value > 0 ? 'erhöhen' : 'senken'} um {choice.value > 0 ? '+' : ''}{choice.value}:
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {choice.options.map(opt => (
@@ -110,14 +111,14 @@ export default function SpeciesSelector() {
             );
           })}
 
-          {/* Show resulting base values */}
+          {/* Show resulting maximums */}
           <div className="gold-divider" />
           <div className="text-xs text-abyss-200">
-            <span className="font-cinzel text-gold-400">Resultierende Basiswerte nach Spezies:</span>
+            <span className="font-cinzel text-gold-400">Höchstwerte beim Erfahrungsgrad {eg.name}:</span>
             <div className="flex flex-wrap gap-3 mt-2">
-              {(Object.entries(speciesBase) as [PropertyKey, number][]).map(([key, val]) => (
-                <span key={key} className={`px-2 py-0.5 rounded ${val !== 8 ? (val > 8 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400') : 'bg-abyss-600/30 text-abyss-200'}`}>
-                  {key}: {val} {val !== 8 && `(${val > 8 ? '+' : ''}${val - 8})`}
+              {(Object.entries(speciesMods) as [PropertyKey, number][]).map(([key, mod]) => (
+                <span key={key} className={`px-2 py-0.5 rounded ${mod !== 0 ? (mod > 0 ? 'bg-green-900/30 text-green-400' : 'bg-red-900/30 text-red-400') : 'bg-abyss-600/30 text-abyss-200'}`}>
+                  {key}: {getPropertyMax(eg.maxProperty, mod)} {mod !== 0 && `(${mod > 0 ? '+' : ''}${mod})`}
                 </span>
               ))}
             </div>

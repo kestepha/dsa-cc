@@ -425,10 +425,12 @@
     "nachteil:pechmagnet",
     "nachteil:persoenlichkeitsschwaeche",
     "nachteil:schlechte-eigenschaft",
+    "nachteil:schlechter-geschmack",
     "nachteil:unfaehig"
    ],
    "unsuitable": [
     "vorteil:adel",
+    "vorteil:guter-geschmack",
     "vorteil:hohe-seelenkraft",
     "vorteil:hohe-zaehigkeit",
     "vorteil:reich",
