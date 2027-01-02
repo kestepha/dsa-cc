@@ -48,6 +48,10 @@ def parse_talents():
 
 PROFESSION_LABELS = {'Weltlich': 'Weltliche Profession', 'Magisch': 'Zaubererprofession', 'Geweiht': 'Geweihtenprofession'}
 
+# Überschriften bei den Namen, die im Wiki nicht hervorgehoben sind
+NAME_LABELS = ('Nach-, Kriegs- und Ehrennamen|Kriegs- und Ehrennamen|Ehrennamen für (?:Männer|Frauen)|Ehrenname|Nachnamen|[Bb]ekannte Stämme|Stämme'
+               '|typische Haeradi|Grandenfamilien Al’Anfas')
+
 
 def labeled(part):
     """Absätze '<p><b class="label">Name</b> Wert</p>' -> {Name: Wert}"""
@@ -68,11 +72,13 @@ def parse_culture(cid, path, names):
     talents = labeled(parts['Talente'])
     for label, value in [('Typische Vorteile', typical['Vorteile']), ('Typische Nachteile', typical['Nachteile']), ('Untypische Vorteile', untypical['Vorteile']),
                          ('Untypische Nachteile', untypical['Nachteile']), ('Typische Talente', talents['Typisch']), ('Untypische Talente', talents['Untypisch'])]:
-        details.append({'label': label, 'value': value})
-    text = re.sub(r'<b>(.*?)</b>', r'\n\1', parts['Typische Namen'])
-    text = re.sub(r' (?=Nachnamen: )', r'\n', re.sub(r' (?=(?:Bein|N)amen (?:werden|erhalten) )', r'\nHinweis: ', text))  # im Wiki ohne eigene Zeile
-    items = [txt(x).split(': ', 1) for x in text.split('\n') if ': ' in txt(x)]
-    details.append({'label': 'Typische Namen', 'value': '', 'items': [{'label': a, 'value': b} for a, b in items]})
+        details.append({'label': label, 'value': value.strip(' ,').replace('Sinnenschärfe', 'Sinnesschärfe')})  # Tippfehler im Wiki
+    names_text = re.sub(r'<b>(.*?)</b>', r'\n\1', re.sub(r'\s+', ' ', parts['Typische Namen']))
+    names_text = re.sub(rf' ({NAME_LABELS}): ', lambda m: '\n' + m[1][0].upper() + m[1][1:] + ': ', names_text)
+    names_text = re.sub(r' (?=(?:Bein|N)amen (?:werden|erhalten) |Elfen besitzen )', r'\nHinweis: ', names_text)
+    lines = [x for x in map(txt, names_text.split('\n')) if x]
+    details.append({'label': 'Typische Namen', 'value': ' '.join(x for x in lines if ': ' not in x),
+                    'items': [dict(zip(('label', 'value'), x.split(': ', 1))) for x in lines if ': ' in x]})
 
     bonus = {txt(a): int(txt(b)) for a, b in re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td></tr>', parts['Kulturpaket'], re.S)}
     for name in bonus.keys() - names:

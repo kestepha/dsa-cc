@@ -1012,14 +1012,16 @@ export type ProfessionUsage = 'üblich' | 'selten' | 'sehr selten';
 
 // Sammelbegriffe -> Tradition, abweichende Namen -> Professions-ID
 const USUAL_TRADITIONS: Record<string, RegExp> = {
-  hex: /^magisch:tradition-hexen$/, magier: /^magisch:tradition-gildenmagier$/, druid: /^magisch:tradition-druiden$/, animist: /^magisch:tradition-animisten$/,
-  zaubertanzer: /^magisch:tradition-zaubertaenzer$/, 'brobim-geod': /^magisch:tradition-brobim-geoden$/, schaman: /^karmal:tradition-.*schaman/,
+  hex: /^magisch:tradition-hexen$/, magier: /^magisch:tradition-gildenmagier$/, gildenmagier: /^magisch:tradition-gildenmagier$/, druid: /^magisch:tradition-druiden$/, animist: /^magisch:tradition-animisten$/,
+  zaubertanzer: /^magisch:tradition-zaubertaenzer$/, qabalyamagier: /^magisch:tradition-qabalyamagier$/, geoden: /^magisch:tradition-geoden$/, 'brobim-geod': /^magisch:tradition-brobim-geoden$/, schaman: /^karmal:tradition-.*schaman/,
   'intuitiver zauberer': /^magisch:tradition-intuitive-zauberer$/, 'intuitive zauberer': /^magisch:tradition-intuitive-zauberer$/,
   magiedilettant: /^magisch:tradition-intuitive-zauberer$/, magiedilettanten: /^magisch:tradition-intuitive-zauberer$/,
+  'alle geweihte alveranischer gottheiten': /^karmal:tradition-(praios|rondra|efferd|travia|boron|hesinde|firun|tsa|phex|peraine|ingerimm|rahja)kirche$/,
+  halbgotter: /^karmal:tradition-(aves|ifirn|kor|levthan|marbo|nandus|swafnir)(kirche|kult)$/,
   'alle echsenpriester': /^karmal:tradition-(chr-ssir-ssr|h-szint|zsahh)-kult$/,
 };
 const USUAL_ALIASES: Record<string, string> = {
-  kunstler: 'kuensterlin', philosoph: 'zyklopaeische-philosophin', oyomyaa: 'priesterin-der-vier-ojomyaa', stammesjager: 'jaeger', ritter: 'ritter-der-streitenden-koenigreiche',
+  gladiatoren: 'gladiatorin', wanderer: 'wanderin', sangara: 'reisende-sangara', gelehrter: 'gelehrte', kunstler: 'kuensterlin', philosoph: 'zyklopaeische-philosophin', oyomyaa: 'priesterin-der-vier-ojomyaa', stammesjager: 'jaeger', ritter: 'ritter-der-streitenden-koenigreiche',
 };
 
 // 'Bäuerin' und 'Bauer', 'Botin' und 'Bote', 'Borongeweihte' und 'Borongeweihter' gleich schreiben
@@ -1029,7 +1031,8 @@ const neutral = (name: string) => name.toLowerCase().replace(/ä/g, 'a').replace
 function isProfessionTerm(p: Profession, term: string): boolean {
   const key = neutral(term);
   return p.name.split(/[()/]/).some(part => part.trim() !== '' && neutral(part) === key) || USUAL_ALIASES[key] === p.id
-    || !!p.requiredTraits?.some(t => USUAL_TRADITIONS[key]?.test(t.id));
+    || !!p.requiredTraits?.some(t => USUAL_TRADITIONS[key]?.test(t.id))
+    || (key === 'ordensprofessionen' && (p.category === 'ordensleute' || (p.category === 'geweihte' && !/priester|geweiht|schaman/i.test(p.name))));
 }
 
 // Die genannten Begriffe mit den passenden Professionen; `except`: „alle außer …“, gilt nur für weltliche Professionen
@@ -1040,8 +1043,9 @@ export function getUsualProfessionTerms(cultureId: string): { except: boolean; t
     const except = value.startsWith('alle außer ');
     const terms = value.replace('alle außer ', '').split(/,\s*(?![^(]*\))|\s+und\s+(?![^(]*\))/).filter(t => !/^(–|keine)?$/.test(t.trim())).map(text => {
       const name = text.match(/\(nur ([^)]*)\)/)?.[1] ?? text.replace(/\s*\(.*\)/, '').replace(/\s+(sehr )?selten$/, '');
+      const without = text.match(/\(außer ([^)]*)\)/)?.[1].split(/,\s*|\s+und\s+/) ?? []; // „Halbgötter (außer Levthan und Swafnir)“
       const rare = text.match(/(sehr )?selten/)?.[0] as ProfessionUsage | undefined;
-      return { name, usage: rare ?? (except ? null : 'üblich' as const), ids: PROFESSIONS.filter(p => isProfessionTerm(p, name)).map(p => p.id) };
+      return { name, usage: rare ?? (except ? null : 'üblich' as const), ids: PROFESSIONS.filter(p => isProfessionTerm(p, name) && !without.some(w => p.name.startsWith(w))).map(p => p.id) };
     });
     return { except, terms };
   });

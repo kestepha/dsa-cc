@@ -937,11 +937,15 @@ describe('Profession', () => {
 
   it('reads the usual professions of a culture from the wiki text', () => {
     const usage = (culture: string, ids: string[]) => ids.map(id => getUsualProfessions(culture).get(id));
-    // „alle außer Gladiator und Stammeskrieger“, Hexe, Magier, einzelne Geweihte
-    expect(usage('andergaster', ['baeuerin', 'ritter', 'gladiatorin', 'stammeskriegerin', 'katzenhexe', 'nekromantin-erfahren-kompetent-meisterlich', 'borongeweihter', 'rahjageweihte', 'schelmin']))
-      .toEqual(['üblich', 'üblich', undefined, undefined, 'üblich', 'üblich', 'üblich', undefined, undefined]);
-    expect(usage('mittelreicher', ['gladiatorin', 'stammeskriegerin'])).toEqual(['sehr selten', undefined]);
-    expect(usage('aranier', ['ritter', 'nekromantin-erfahren-kompetent-meisterlich', 'katzenhexe'])).toEqual([undefined, 'selten', 'üblich']);
+    // „alle außer Gladiator und Stammeskrieger“, Hexe, Gildenmagier, „alle Geweihte alveranischer Gottheiten“ (die Zwölfgötter)
+    expect(usage('andergaster', ['baeuerin', 'ritter', 'gladiatorin', 'stammeskriegerin', 'katzenhexe', 'nekromantin-erfahren-kompetent-meisterlich', 'borongeweihter', 'rahjageweihte', 'schelmin', 'korgeweihter', 'angroschpriester', 'namenloser-geweihter']))
+      .toEqual(['üblich', 'üblich', undefined, undefined, 'üblich', 'üblich', 'üblich', 'üblich', undefined, undefined, undefined, undefined]);
+    // „Halbgötter (außer Levthan und Swafnir)“, „Halbgötter (selten)“
+    expect(usage('mittelreicher', ['gladiatorin', 'stammeskriegerin', 'korgeweihter', 'levthanpriester', 'swafnirgeweihte'])).toEqual(['üblich', undefined, 'üblich', undefined, undefined]);
+    expect(usage('maraskaner', ['korgeweihter', 'golgaritin', 'noionit', 'borongeweihter', 'rur-und-gror-priesterin'])).toEqual(['selten', 'selten', 'selten', 'üblich', 'üblich']);
+    // „Ordensprofessionen“: die 29 auf https://dsa.ulisses-regelwiki.de/professionen/weltliche/ordensleute.html
+    expect(getUsualProfessionTerms('andergaster').flatMap(g => g.terms).find(t => t.name === 'Ordensprofessionen')!.ids).toHaveLength(29);
+    expect(usage('aranier', ['ritter', 'nekromantin-erfahren-kompetent-meisterlich', 'katzenhexe'])).toEqual([undefined, 'üblich', 'üblich']);
     expect(usage('zahori', ['hazaqi', 'majuna', 'bardin', 'ritter'])).toEqual(['üblich', undefined, 'üblich', undefined]);
     expect(usage('orkland', ['baeuerin', 'jaeger', 'seefahrerin', 'tairachschamane'])).toEqual(Array(4).fill('üblich'));
     expect(getUsualProfessions('gibt-es-nicht').size).toBe(0);
@@ -949,9 +953,10 @@ describe('Profession', () => {
     expect(usage('nuanaae_lie', ['jaeger', 'nuan-nivesisches-wolfskind', 'ritter'])).toEqual(['üblich', 'üblich', undefined]); // eigene Felder je Art
     const empty = Object.entries(CULTURE_DETAILS).filter(([id, c]) => c.details.some(d => d.label.startsWith('Übliche Prof')) && getUsualProfessions(id).size === 0);
     expect(empty.map(([id]) => id)).toEqual([]);
-    // jeder Begriff findet eine Profession; Meistertalentierte gibt es in professions.json nicht
+    // jeder Begriff findet eine Profession
     const lost = Object.keys(CULTURE_DETAILS).flatMap(id => getUsualProfessionTerms(id).flatMap(g => g.terms.filter(t => t.ids.length === 0).map(t => t.name)));
-    expect([...new Set(lost)]).toEqual(['Meistertalent', 'Meistertalentierter']);
+    expect([...new Set(lost)]).toEqual([]);
+    expect(usage('erzzwerge', ['gladiatorin', 'diener-der-erdmutter', 'angroschpriester'])).toEqual([undefined, 'üblich', 'üblich']); // Mehrzahl „Gladiatoren“, „Geoden“
   });
 
   it('only offers professions the species and culture allow', () => {

@@ -42,7 +42,7 @@ Jede geladene Seite liegt in `.wiki-cache/` (nicht im Git). Ein zweiter Lauf geh
 
 ## Handarbeit in den Skripten
 
-- `gen_cultures.py`, `CULTURE_PAGES`: Zuordnung Kultur-ID → Wiki-Seite. Neue Kulturen hier und in `cultures.ts` eintragen. Nur einzelne Kulturen neu lesen: `gen_cultures.py src/data zahori tocamuyac` (aus dem Projektordner); danach `gen_species.py` und `gen_traits.py` für übliche Kulturen und Empfehlungen.
+- `gen_cultures.py`, `CULTURE_PAGES`: Zuordnung Kultur-ID → Wiki-Seite. Neue Kulturen hier und in `cultures.ts` eintragen. Nur einzelne Kulturen neu lesen: `gen_cultures.py src/data zahori tocamuyac` (aus dem Projektordner); danach `gen_species.py` und `gen_traits.py` für übliche Kulturen und Empfehlungen. `NAME_LABELS`: Überschriften bei den Namen, die im Wiki nicht hervorgehoben sind.
 - `gen_species.py`, `PAGES` und `TRAITS`: Spezies-ID → Wiki-Seite, automatischer Vor-/Nachteil → Eintrag in `traits.json`. Der Bericht nennt übliche Kulturen, die im Tool fehlen. Welche Spezies eine Kultur wählen darf (`speciesIds`), steht von Hand in `cultures.ts`.
 - Professions-IDs sind der Wiki-Titel als Slug (`slug()` in `wikilib.py`); `gen_traits.py` und `gen_professions.py` müssen dieselben IDs erzeugen.
 - `gen_traits.py`, `COMBINED`: Sammelseiten mit mehreren Einträgen (Paktgeschenke, Homunculusfähigkeiten); deren IDs kommen über die URL aus der bisherigen `traits.json`, weil Namen mehrfach vorkommen. Die Empfehlungen je Profession werden übernommen, nicht neu gelesen. Meldet der Bericht „nicht mehr im Wiki“, die alte ID in `RENAMED_TRAITS` (`src/data/traits.ts`) eintragen, sonst lassen sich alte Speicherstände nicht laden.

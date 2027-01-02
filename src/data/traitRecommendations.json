@@ -218,8 +218,7 @@
    ],
    "unsuitable": [
     "vorteil:hitzeresistenz",
-    "nachteil:persoenlichkeitsschwaeche",
-    "nachteil:prinzipientreue"
+    "nachteil:persoenlichkeitsschwaeche"
    ]
   },
   "nordaventurier": {
@@ -712,7 +711,8 @@
     "vorteil:waffenbegabung",
     "nachteil:hitzeempfindlich",
     "nachteil:lichtempfindlich",
-    "nachteil:persoenlichkeitsschwaeche"
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:unfaehig"
    ],
    "unsuitable": [
     "vorteil:allerweltsname",
