@@ -1,12 +1,13 @@
 """Talente und Kulturen aus dem Regel-Wiki erzeugen.
 
-  python3 scripts/wiki/gen_cultures.py [zielordner]
+  python3 scripts/wiki/gen_cultures.py [zielordner [kultur-id …]]
 
 Schreibt talents.ts und cultureDetails.ts und setzt in cultures.ts die apCost auf die Kulturpaket-AP.
-Ohne Zielordner wird src/data/ überschrieben. Probleme (fehlende Pakete, unbekannte Talente) gehen nach stderr.
+Ohne Zielordner wird src/data/ überschrieben. Mit Kultur-IDs (Zielordner dann z. B. src/data) werden nur diese neu gelesen,
+talents.ts und die übrigen Kulturen bleiben, wie sie sind. Probleme (fehlende Pakete, unbekannte Talente) gehen nach stderr.
 """
 import html, os, re, sys
-from wikilib import DATA, fetch, main_html, ts_str
+from wikilib import DATA, cache_file, clean, fetch, main_html, ts_str
 
 # Kultur-ID in cultures.ts -> Wiki-Seite (aus den Kategorieseiten unter kulturen.html)
 CULTURE_PAGES = {
@@ -16,6 +17,7 @@ CULTURE_PAGES = {
     'nivesen': 'Kul_Nivesen.html', 'norbarden': 'Kul_Norbarden.html', 'nordaventurier': 'Kul_Nordaventurier.html', 'nostrier': 'Kul_Nostrier.html',
     'novadis': 'Kul_Novadis.html', 'nuanaae_lie': 'Kul_Menschen/nuanaae-lie.html', 'svellttaler': 'Kul_Svellttaler.html', 'suedaventurier': 'Kul_S%C3%BCdaventurier.html',
     'thorwaler': 'Kul_Thorwaler.html', 'trollzacker': 'Kul_Trollzacker.html', 'utulus': 'Kul_Utulus.html', 'waldmenschen': 'Kul_Waldmenschen.html',
+    'tocamuyac': 'Kul_Menschen/tocamuyac.html', 'engasaler': 'mk_Engasaler.html',
     'zahori': 'kul_Zahori.html', 'zyklopaeer': 'Kul_Zyklop%C3%A4er.html', 'auelfen': 'Kul_Auelfen.html', 'firnelfen': 'Kul_Firnelfen.html',
     'steppenelfen': 'Kult_Steppenelfen.html', 'waldelfen': 'Kul_Waldelfen.html', 'wuestenelfen': 'Kul_Elfen/wuestenelfen.html',
     'ambosszwerge': 'ZK_Ambosszwerge.html', 'brillantzwerge': 'ZL_Brillantzwerge.html', 'erzzwerge': 'ZK_Erzzwerge.html', 'huegelzwerge': 'ZK_H%C3%BCgelzwerge.html',
@@ -44,65 +46,41 @@ def parse_talents():
     return talents
 
 
+PROFESSION_LABELS = {'Weltlich': 'Weltliche Profession', 'Magisch': 'Zaubererprofession', 'Geweiht': 'Geweihtenprofession'}
+
+
+def labeled(part):
+    """Absätze '<p><b class="label">Name</b> Wert</p>' -> {Name: Wert}"""
+    return {txt(k): txt(v) for k, v in re.findall(r'<p><b class="label">(.*?)</b>(.*?)</p>', part, re.S)}
+
+
 def parse_culture(cid, path, names):
-    body = re.sub(r'<br\s*/?>|</p>|</h\d>|</div>|</li>', '\n', main_html(fetch(path)))
-    lines = [x for x in (re.sub(r'[ \t\xa0]+', ' ', l).strip() for l in html.unescape(re.sub(r'<[^>]+>', '', body)).replace('#', '\n#').split('\n')) if x]
-    start = next((i for i, l in enumerate(lines) if l.startswith('Sprache')), None)
-    details, source, pkg_ap, pkg_lines, in_pkg = [], None, None, [], False
-    for t in (lines[start:] if start is not None else []):
-        if t.startswith('Publikation'):
-            source = t.split(':', 1)[1].strip()
-            break
-        if t.startswith('Kulturpaket'):
-            in_pkg = True
-            m = re.search(r'\((\d+)\s*AP', t)
-            pkg_ap = int(m.group(1)) if m else None
-            if not m:  # AP stehen dann in der nächsten Zeile
-                pkg_lines.append(re.sub(r'^Kulturpaket\s+\S+\s*', '', t))
-            continue
-        if in_pkg:
-            pkg_lines.append(t)
-            continue
-        m = re.match(r'#\s*(.*?)\s*:\s*(.*)', t)
-        if m and details:
-            details[-1].setdefault('items', []).append({'label': m.group(1), 'value': m.group(2)})
-            continue
-        m = re.match(r'([A-ZÄÖÜ][\wäöüß ]{2,30}?)\s*:\s*(.*)', t)
-        if m:
-            details.append({'label': m.group(1).replace('Ortkenntnis', 'Ortskenntnis'), 'value': m.group(2)})  # Tippfehler im Wiki (Zahori)
-            continue
-        if details:  # Fortsetzung der vorigen Zeile
-            tgt = details[-1]['items'][-1] if details[-1].get('items') else details[-1]
-            tgt['value'] = (tgt['value'] + ' ' + t).strip()
-            continue
-        print(f'{cid}: nicht zugeordnet "{t[:60]}"', file=sys.stderr)
-    pkg_text = ' '.join(pkg_lines)
-    if pkg_ap is None:
-        m = re.search(r'\((\d+)\s*AP', pkg_text) or re.search(r'(\d+)\s*AP', pkg_text)
-        if m:
-            pkg_ap = int(m.group(1))
-            pkg_text = (pkg_text[:m.start()] + pkg_text[m.end():]).strip(' )')
-    depth, cur, parts = 0, '', []
-    for ch in pkg_text:
-        depth += ch == '('
-        depth -= ch == ')'
-        if ch == ',' and depth == 0:
-            parts.append(cur)
-            cur = ''
-        else:
-            cur += ch
-    parts.append(cur)
-    parts = [y for x in parts for y in re.split(r'(?<=\d)\s+(?=[A-ZÄÖÜ])', x)]  # fehlendes Komma: 'Kraftakt +1 Pflanzenkunde +1'
-    bonus = {}
-    for part in (x.strip() for x in parts if x.strip()):
-        m = re.fullmatch(r'(.+?)\s*\+?\s*(\d+)', part)
-        if m and m.group(1).strip() in names:
-            bonus[m.group(1).strip()] = int(m.group(2))
-        else:
-            print(f'{cid}: Kulturpaket-Teil nicht erkannt: {part!r}', file=sys.stderr)
-    if not details:
-        print(f'{cid}: keine Angaben auf der Wiki-Seite', file=sys.stderr)
-    return {'url': 'https://dsa.ulisses-regelwiki.de/' + path, 'apCost': pkg_ap, 'details': details, 'packageTalents': bonus, 'source': source}
+    page = re.sub(r'<!--.*?-->', '', main_html(fetch(path)), flags=re.S)
+    parts = {txt(k): v for k, v in re.findall(r'<h3 id="[^"]*">(.*?)</h3>(.*?)(?=<h3 id=|</article>|$)', page, re.S)}
+    if 'Kultur und Herkunft' not in parts:
+        sys.exit(f'{cid}: Seite im alten Format, {cache_file(path)} löschen und neu laden')
+    origin = {k: v.split(' · ')[0] for k, v in labeled(parts['Kultur und Herkunft']).items()}  # ' · kostenlos', ' · separat zu erwerben' weg
+    details = [{'label': label, 'value': origin[key]} for label, key in
+               [('Sprache', 'Muttersprache III'), ('Schrift', 'Schrift'), ('Ortskenntnis', 'Ortskenntnis'), ('Sozialstatus', 'Sozialstatus')]]
+    professions = [{'label': PROFESSION_LABELS.get(k, 'Übliche Profession'), 'value': v} for k, v in labeled(parts['Übliche Professionen']).items()]
+    details.append({'label': 'Übliche Professionen', 'value': '', 'items': professions})
+    typical, untypical = (labeled(x) for x in parts['Vor- und Nachteile'].split('<summary>Untypisch</summary>'))
+    talents = labeled(parts['Talente'])
+    for label, value in [('Typische Vorteile', typical['Vorteile']), ('Typische Nachteile', typical['Nachteile']), ('Untypische Vorteile', untypical['Vorteile']),
+                         ('Untypische Nachteile', untypical['Nachteile']), ('Typische Talente', talents['Typisch']), ('Untypische Talente', talents['Untypisch'])]:
+        details.append({'label': label, 'value': value})
+    text = re.sub(r'<b>(.*?)</b>', r'\n\1', parts['Typische Namen'])
+    text = re.sub(r' (?=Nachnamen: )', r'\n', re.sub(r' (?=(?:Bein|N)amen (?:werden|erhalten) )', r'\nHinweis: ', text))  # im Wiki ohne eigene Zeile
+    items = [txt(x).split(': ', 1) for x in text.split('\n') if ': ' in txt(x)]
+    details.append({'label': 'Typische Namen', 'value': '', 'items': [{'label': a, 'value': b} for a, b in items]})
+
+    bonus = {txt(a): int(txt(b)) for a, b in re.findall(r'<tr><td>(.*?)</td><td>(.*?)</td></tr>', parts['Kulturpaket'], re.S)}
+    for name in bonus.keys() - names:
+        print(f'{cid}: unbekanntes Talent im Kulturpaket: {name!r}', file=sys.stderr)
+    ap = re.search(r'Kulturpaket (\d+) AP', clean(page))
+    source = re.search(r'Publikation\(en\):</strong></p>\s*<p[^>]*>(.*?)</p>', page, re.S)
+    return {'url': 'https://dsa.ulisses-regelwiki.de/' + path, 'apCost': int(ap[1]), 'details': details, 'packageTalents': bonus,
+            'source': '; '.join(txt(x) for x in source[1].split('<br>')) if source else None}
 
 
 def item_ts(x):
@@ -112,20 +90,25 @@ def item_ts(x):
     return s + ' }'
 
 
-def main(out):
-    talents = parse_talents()
-    names = {t['name'] for t in talents}
+def main(out, only):
+    talents = [] if only else parse_talents()
+    names = {t['name'] for t in talents} or set(re.findall(r"\{ name: '([^']+)'", open(os.path.join(DATA, 'talents.ts')).read()))
     lines = ["import type { Talent } from '../types/character';", "",
              "// Quelle: https://dsa.ulisses-regelwiki.de/Koerpertalente.html (und die übrigen Talentgruppen)",
              "export const TALENTS: Talent[] = ["]
     lines += [f"  {{ name: {ts_str(t['name'])}, group: {ts_str(t['group'])}, probe: [{', '.join(ts_str(p) for p in t['probe'])}], sf: {ts_str(t['sf'])} }}," for t in talents]
-    open(os.path.join(out, 'talents.ts'), 'w').write('\n'.join(lines + ["];\n"]))
+    if not only: open(os.path.join(out, 'talents.ts'), 'w').write('\n'.join(lines + ["];\n"]))
 
-    cultures = {cid: parse_culture(cid, path, names) for cid, path in CULTURE_PAGES.items()}
+    cultures = {cid: parse_culture(cid, path, names) for cid, path in CULTURE_PAGES.items() if not only or cid in only}
+    old = dict((k, b) for b, k in re.findall(r"^(  '([^']+)': \{\n.*?\n  \},)$", open(os.path.join(DATA, 'cultureDetails.ts')).read(), re.S | re.M))
     lines = ["import type { CultureDetails } from '../types/character';", "",
              "// Aus dem Regel-Wiki übernommen (Kulturseiten, Stand 2026-10). Kulturpaket-AP stehen in cultures.ts.",
              "export const CULTURE_DETAILS: Record<string, CultureDetails> = {"]
-    for cid, c in cultures.items():
+    for cid in CULTURE_PAGES:
+        if cid not in cultures:
+            lines.append(old[cid])
+            continue
+        c = cultures[cid]
         lines.append(f"  {ts_str(cid)}: {{")
         lines.append(f"    url: {ts_str(c['url'])},")
         if c['source']:
@@ -148,4 +131,4 @@ def main(out):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else DATA)
+    main(sys.argv[1] if len(sys.argv) > 1 else DATA, sys.argv[2:])

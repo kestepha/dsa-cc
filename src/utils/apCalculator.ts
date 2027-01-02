@@ -735,7 +735,7 @@ function getTraditionRules(character: Character): TraditionRule[] {
 const SCHOOLS: Record<string, Record<string, string[]>> = {
   Animisten: {
     Ferkinas: ['ferkinas'], Fjarninger: ['fjarninger'], Gjalsker: ['gjalsker'], Nivesen: ['nivesen', 'nuanaae_lie'], Orks: ['orkland', 'svellttaler'],
-    Tahaya: ['waldmenschen', 'utulus'], Trollzacker: ['trollzacker'],
+    Tahaya: ['waldmenschen', 'utulus', 'tocamuyac'], Trollzacker: ['trollzacker'],
   },
   Zauberbarden: { Ceoladir: ['mittelreicher'], Derwisch: ['novadis'], Sangara: ['thorwaler'], Satuduraki: ['zyklopaeer'] },
   Zaubertänzer: { Hazaqi: ['zahori'], Majuna: ['aranier'], Rahkisa: ['novadis'], Sharisad: ['mhanadistani'] },
@@ -1043,7 +1043,7 @@ const USUAL_ALIASES: Record<string, string> = {
 
 // 'Bäuerin' und 'Bauer', 'Botin' und 'Bote', 'Borongeweihte' und 'Borongeweihter' gleich schreiben
 const neutral = (name: string) => name.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').trim()
-  .replace(/in(?= |$)/g, '').replace(/geweihter$/, 'geweiht').replace(/e$/, '');
+  .replace(/in(nen)?(?= |$)/g, '').replace(/geweihter$/, 'geweiht').replace(/e$/, '');
 
 function isProfessionTerm(p: Profession, term: string): boolean {
   const key = neutral(term);

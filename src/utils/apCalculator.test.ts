@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getSelectableCultures, compareSpells, canSelectProfession, getTalentCredit, getCombatCredit, getPackageTraits, getPermanentAsp, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter, migrateCharacter, exportCharacter } from './apCalculator';
+import { getSelectableCultures, compareSpells, canSelectProfession, getTalentCredit, getCombatCredit, getPackageTraits, getPermanentAsp, getTraitOptionProblems, getCapAP, isOwnSpell, getKnowledgeThemes, getSpellMax, calculateAPBreakdown, canAddTrait, getSpellsTitle, canIncreaseTalent, getTalentAP, canIncreaseCombatTechnique, getCombatTechniqueAP, canLearnSpell, canRaiseSpell, getSpellCounts, getSpellCredit, getSpellEntries, getSpellKinds, canDecreaseProperty, canIncreaseProperty, getAllTraits, getCombatTechniqueValues, getLanguageAP, getProfessionPackage, getTraitCost, getTraitRecommendation, getUnmetPrerequisites, getUsualProfessions, getUsualProfessionTerms, getPropertyCostFromBase, getDerivedValues, getSpeciesChoices, getTalentValues, isValidCharacter, migrateCharacter, exportCharacter, getMotherTongue } from './apCalculator';
 import { useCharacterStore } from '../store/characterStore';
 import { CULTURE_DETAILS } from '../data/cultureDetails';
 import { SPECIES } from '../data/species';
@@ -1306,11 +1306,46 @@ describe('Neue Einträge aus dem Wiki', () => {
     expect(migrateCharacter(goblin)).toMatchObject({ cultureId: 'bornlaender' });
   });
 
-  it('hides Stammesgoblins until their Kulturpaket is known, except for heroes that already have it', () => {
-    const goblin = { ...store().character, speciesChoice: { speciesId: 'goblin', propertyChoices: {} } };
-    const ids = (cultureId: string) => getSelectableCultures({ ...goblin, cultureId }).map(c => c.id).sort();
-    expect(ids('')).toEqual(['bornlaender', 'nordaventurier', 'raeuberbande']);
-    expect(ids('stammesgoblins')).toContain('stammesgoblins');
+  it('offers every species the cultures its wiki page calls usual', () => {
+    const missing = SPECIES.flatMap(s => s.usualCultures.filter(id => !CULTURES.find(c => c.id === id)?.speciesIds.includes(s.id)).map(id => `${s.id}: ${id}`));
+    expect(missing).toEqual([]);
+    const usual = (id: string) => SPECIES.find(s => s.id === id)!.usualCultures;
+    expect(usual('halself')).toContain('andergaster');
+    expect(usual('elf')).toEqual(['auelfen', 'firnelfen', 'steppenelfen', 'waldelfen', 'wuestenelfen']);
+    expect(usual('zwerg')).toContain('wildzwerge');
+    expect(usual('mensch')).toEqual(expect.arrayContaining(['aranier', 'thorwaler', 'utulus', 'zahori']));
+    expect(CULTURES.find(c => c.id === 'raeuberbande')!.speciesIds).toContain('mensch'); // steht nur auf der Kulturseite
+  });
+
+  it('has Stammesgoblins, Tocamuyac and Engasaler with the values of the wiki, and Zahori for 28 AP', () => {
+    const culture = (id: string) => CULTURES.find(c => c.id === id);
+    expect(['stammesgoblins', 'tocamuyac', 'engasaler', 'zahori'].map(id => culture(id)?.apCost)).toEqual([45, 49, 10, 28]);
+    const selectable = (speciesId: string) => getSelectableCultures({ ...store().character, cultureId: '', speciesChoice: { speciesId, propertyChoices: {} } }).map(c => c.id);
+    expect(selectable('goblin')).toContain('stammesgoblins');
+    expect(selectable('mensch')).toEqual(expect.arrayContaining(['tocamuyac', 'engasaler']));
+    expect(SPECIES.find(s => s.id === 'mensch')!.usualCultures).toEqual(expect.arrayContaining(['tocamuyac', 'engasaler']));
+    expect(['stammesgoblins', 'tocamuyac', 'engasaler'].map(cultureId => getMotherTongue({ ...store().character, cultureId }))).toEqual(['Goblinisch', 'Tahaya', 'Garethi']);
+    for (const id of ['stammesgoblins', 'tocamuyac', 'engasaler']) expect(TRAIT_RECOMMENDATIONS.culture[id]?.recommended?.length).toBeGreaterThan(5);
+    expect(TRAIT_RECOMMENDATIONS.culture.tocamuyac?.unsuitable).toContain('vorteil:kaelteresistenz');
+  });
+
+  it('charges for the new Kulturpakete what their talents cost', () => {
+    for (const id of ['stammesgoblins', 'tocamuyac', 'engasaler', 'zahori']) {
+      const sum = Object.entries(CULTURE_DETAILS[id]?.packageTalents ?? {}).reduce((a, [name, n]) => a + n * { A: 1, B: 2, C: 3, D: 4 }[TALENTS.find(t => t.name === name)!.sf as 'A'], 0);
+      expect(sum, id).toBe(CULTURES.find(c => c.id === id)?.apCost);
+    }
+  });
+
+  it('lets the new cultures choose every profession the wiki calls usual for them', () => {
+    const speciesOf: Record<string, string> = { stammesgoblins: 'goblin', tocamuyac: 'mensch', engasaler: 'mensch' };
+    for (const [cultureId, speciesId] of Object.entries(speciesOf)) {
+      const usual = getUsualProfessionTerms(cultureId).flatMap(g => g.terms);
+      expect(usual.length, cultureId).toBeGreaterThan(5);
+      const hero = { ...store().character, erfahrungsgradId: 'legendaer', cultureId, speciesChoice: { speciesId, propertyChoices: {} } };
+      expect(usual.filter(t => !t.ids.some(id => canSelectProfession(hero, id).reason !== 'Andere Kultur nötig')).map(t => t.name), cultureId).toEqual([]);
+    }
+    const trader = PROFESSIONS.find(p => p.id === 'haendler')!.variants!.find(v => v.id === 'tauschhaendler-in')!;
+    expect(trader.cultureConstraint).toContain('tocamuyac');
   });
 
   it('translates renamed SF only in files saved before the renaming', () => {

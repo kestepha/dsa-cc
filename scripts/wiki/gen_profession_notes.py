@@ -48,7 +48,8 @@ EXTRA = {
     ('bardin', 'geschichtenerzaehler-in-und-haimamud'): {},  # die Kultur gilt nur für Haimamudim, nicht für Geschichtenerzähler
     ('bardin', 'skalde-in'): {'cultureConstraint': ['thorwaler']},
     ('gelehrte', 'zahlenmystiker-in'): {'cultureConstraint': ['aranier', 'maraskaner', 'mhanadistani', 'novadis', 'erzzwerge']},
-    ('haendler', 'tauschhaendler-in'): {'cultureConstraint': ['fjarninger', 'utulus', 'waldmenschen', 'nivesen']},
+    ('haendler', 'tauschhaendler-in'): {'cultureConstraint': ['fjarninger', 'utulus', 'waldmenschen', 'nivesen', 'tocamuyac']},
+    ('tahayaschamanin', None): {'cultureConstraint': ['waldmenschen', 'utulus', 'tocamuyac']},  # bei den Tocamuyac laut Kulturseite üblich
     ('baeuerin', 'viehzuechter-in'): {'removeSpecs': ['Pflanzenkunde oder Tierkunde'], 'addPackage': ['Fertigkeitsspezialisierung Tierkunde']},
 }
 # Notizen, die durch EXTRA erledigt sind oder nur Reste eines Zeilenumbruchs waren

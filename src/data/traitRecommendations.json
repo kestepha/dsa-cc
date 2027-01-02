@@ -390,6 +390,53 @@
     "nachteil:unfaehig"
    ]
   },
+  "tocamuyac": {
+   "recommended": [
+    "vorteil:angenehmer-geruch",
+    "vorteil:giftresistenz",
+    "vorteil:glueck",
+    "vorteil:gutaussehend",
+    "vorteil:hitzeresistenz",
+    "vorteil:richtungssinn",
+    "vorteil:schlangenmensch",
+    "nachteil:angst-vor",
+    "nachteil:kaelteempfindlich",
+    "nachteil:niedrige-seelenkraft",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:kaelteresistenz",
+    "nachteil:angst-vor",
+    "nachteil:krankheitsanfaellig",
+    "nachteil:nachtblind",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ]
+  },
+  "engasaler": {
+   "recommended": [
+    "vorteil:glueck",
+    "vorteil:unscheinbar",
+    "nachteil:angst-vor",
+    "nachteil:behaebig",
+    "nachteil:pech",
+    "nachteil:pechmagnet",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft",
+    "nachteil:unfaehig"
+   ],
+   "unsuitable": [
+    "vorteil:adel",
+    "vorteil:hohe-seelenkraft",
+    "vorteil:hohe-zaehigkeit",
+    "vorteil:reich",
+    "nachteil:blutrausch",
+    "nachteil:persoenlichkeitsschwaeche",
+    "nachteil:schlechte-eigenschaft"
+   ]
+  },
   "zahori": {
    "recommended": [
     "vorteil:beidhaendig",
@@ -638,8 +685,21 @@
    ]
   },
   "stammesgoblins": {
-   "recommended": [],
-   "unsuitable": []
+   "recommended": [
+    "vorteil:begabung",
+    "vorteil:fuchssinn",
+    "vorteil:glueck",
+    "vorteil:hohe-lebenskraft",
+    "vorteil:richtungssinn",
+    "vorteil:unscheinbar",
+    "vorteil:zaeher-hund",
+    "nachteil:angst-vor",
+    "nachteil:schlechte-eigenschaft"
+   ],
+   "unsuitable": [
+    "vorteil:angenehmer-geruch",
+    "nachteil:nachtblind"
+   ]
   },
   "nai_ashyrr": {
    "recommended": [

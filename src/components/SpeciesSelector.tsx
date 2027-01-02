@@ -24,13 +24,17 @@ export default function SpeciesSelector() {
         Die AP-Kosten der Spezies beinhalten alle Modifikationen.
       </p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+      <div role="radiogroup" aria-label="Spezies" className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
         {SPECIES.map(sp => {
           const isActive = speciesId === sp.id;
           return (
             <div
               key={sp.id}
+              role="radio"
+              aria-checked={isActive}
+              tabIndex={0}
               onClick={() => setSpecies(sp.id)}
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSpecies(sp.id); } }}
               className={isActive ? 'selection-card-active' : 'selection-card'}
             >
               <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
