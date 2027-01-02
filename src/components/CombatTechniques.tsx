@@ -40,10 +40,10 @@ export default function CombatTechniques() {
             <table className="w-full text-sm text-abyss-100">
               <thead>
                 <tr className="font-cinzel text-xs text-gold-400 text-left border-b border-gold-500/30">
-                  <th className="p-2">Kampftechnik</th><th className="p-2">Leiteig.</th><th className="p-2 text-center">SF</th>
-                  <th className="p-2 text-center">KtW</th><th className="p-2 text-right">{ranged ? 'FK' : 'AT'}</th>
-                  {!ranged && <th className="p-2 text-right">PA</th>}
-                  <th className="p-2 text-right">AP</th>
+                  <th className="px-1 sm:px-2 py-2">Kampftechnik</th><th className="hidden sm:table-cell p-2">Leiteig.</th><th className="hidden sm:table-cell p-2 text-center">SF</th>
+                  <th className="p-2 text-center">KtW</th><th className="px-1 sm:px-2 py-2 text-right">{ranged ? 'FK' : 'AT'}</th>
+                  {!ranged && <th className="px-1 sm:px-2 py-2 text-right">PA</th>}
+                  <th className="hidden sm:table-cell p-2 text-right">AP</th>
                 </tr>
               </thead>
               <tbody>
@@ -55,13 +55,14 @@ export default function CombatTechniques() {
                   const increase = canIncreaseCombatTechnique(character, kt);
                   return (
                     <tr key={kt.name} className="border-b border-gold-500/10">
-                      <td className="p-2">
+                      <td className="px-1 sm:px-2 py-2">
                         <a href={kt.url} target="_blank" rel="noreferrer" className={`underline decoration-gold-500/30 ${raised ? 'text-gold-300' : ''}`}>{kt.name}</a>
+                        <span className="block sm:hidden text-[10px] text-abyss-300">{kt.lead.join('/')} · SF {kt.sf}{bought > 0 && ` · ${getCombatTechniqueAP(character, kt)} AP`}</span>
                       </td>
-                      <td className="p-2 text-abyss-300">{kt.lead.join('/')}</td>
-                      <td className="p-2 text-center text-abyss-300">{kt.sf}</td>
-                      <td className="p-2">
-                        <div className="flex items-center justify-center gap-2">
+                      <td className="hidden sm:table-cell p-2 text-abyss-300">{kt.lead.join('/')}</td>
+                      <td className="hidden sm:table-cell p-2 text-center text-abyss-300">{kt.sf}</td>
+                      <td className="px-1 sm:px-2 py-2">
+                        <div className="flex items-center justify-center gap-1 sm:gap-2">
                           <button
                             onClick={() => changeCombatTechnique(kt, -1)}
                             disabled={bought === 0}
@@ -83,9 +84,9 @@ export default function CombatTechniques() {
                           </button>
                         </div>
                       </td>
-                      <td className="p-2 text-right">{v.at}</td>
-                      {!ranged && <td className="p-2 text-right">{v.pa ?? '–'}</td>}
-                      <td className="p-2 text-right text-xs text-abyss-300 whitespace-nowrap">{bought > 0 && `${getCombatTechniqueAP(character, kt)} AP`}</td>
+                      <td className="px-1 sm:px-2 py-2 text-right">{v.at}</td>
+                      {!ranged && <td className="px-1 sm:px-2 py-2 text-right">{v.pa ?? '–'}</td>}
+                      <td className="hidden sm:table-cell p-2 text-right text-xs text-abyss-300 whitespace-nowrap">{bought > 0 && `${getCombatTechniqueAP(character, kt)} AP`}</td>
                     </tr>
                   );
                 })}

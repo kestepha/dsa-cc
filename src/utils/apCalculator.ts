@@ -1,4 +1,4 @@
-import type { Character, CharacterProperties, ChosenTrait, DerivedKey, PackageChoice, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind, TraitOption } from '../types/character';
+import type { Character, CharacterProperties, ChosenTrait, TraitCondition, DerivedKey, PackageChoice, PackageSpell, PackageTrait, Profession, ProfessionVariant, PropertyKey, APCostBreakdown, PropertyMod, CombatTechnique, Spell, SpellKind, Talent, Trait, TraitKind, TraitOption } from '../types/character';
 import { PROPERTY_KEYS } from '../types/character';
 import { ERFAHRUNGSGRADE, MAX_ADVANTAGE_AP, MAX_DISADVANTAGE_AP } from '../data/erfahrungsgrade';
 import { DERIVED_MODS } from '../data/derivedValues';
@@ -309,8 +309,13 @@ export function getTalentCredit(character: Character): { budget: number; spent: 
   return { budget: b.ap, spent: Math.min(b.ap, cost), talents: talents.map(t => t.name), max: b.max };
 }
 
+// Je Held gemerkt (der Store ersetzt ihn bei jeder Änderung): die SF-Liste fragt bei jedem Tastendruck hundertfach danach
+const talentValues = new WeakMap<Character, Record<string, number>>();
 export function getTalentValues(character: Character): Record<string, number> {
-  return Object.fromEntries(TALENTS.map(t => [t.name, getTalentPackageValue(character, t.name) + getBoughtTalentPoints(character, t)]));
+  const values = talentValues.get(character)
+    ?? Object.fromEntries(TALENTS.map(t => [t.name, getTalentPackageValue(character, t.name) + getBoughtTalentPoints(character, t)]));
+  talentValues.set(character, values);
+  return values;
 }
 
 export function canIncreaseTalent(character: Character, talent: Talent): { allowed: boolean; reason?: string } {
@@ -474,25 +479,69 @@ export function getTraitRecommendation(character: Character, id: string): { reco
   };
 }
 
+// Worauf sich ein Eintrag bezieht, zum Vergleich in Kleinschreibung: Spezifikation und Auswahl; 'A-Talent' und 'Sicht/Gehör' legen nichts fest
+const getSubjects = (c?: ChosenTrait) => [c?.spec, /^[A-D]-|\//.test(c?.option ?? '') ? '' : c?.option].map(x => x?.trim().toLowerCase()).filter(Boolean);
+
+const getLeads = (character: Character, kind: TraitKind) => getAllTraits(character)
+  .filter(t => t.id.includes(':tradition-') && (!['magisch', 'karmal'].includes(kind) || t.id.startsWith(`${kind}:`))).flatMap(t => TRAIT_BY_ID.get(t.id)?.lead ?? []);
+
+// 'A, B oder C'
+const joinOr = (parts: string[]) => [parts.slice(0, -1).join(', '), parts[parts.length - 1]].filter(Boolean).join(' oder ');
+
 // Unerfüllte, prüfbare Voraussetzungen bis zur Stufe `level`; frei formulierte Voraussetzungen prüft der Spieler selbst
 // ignoreIndex: Index in character.traits (der geprüfte Eintrag selbst)
 export function getUnmetPrerequisites(character: Character, id: string, level: number, ignoreIndex = -1): string[] {
   const t = TRAIT_BY_ID.get(id);
   const others = [...getGivenTraits(character), ...character.traits.filter((_, i) => i !== ignoreIndex)];
-  const levelOf = (tid: string) => Math.max(0, ...others.filter(c => c.id === tid).map(c => c.level));
+  const own = character.traits[ignoreIndex];
+  const subjects = getSubjects(own);
   const roman = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n - 1] ?? String(n);
-  const unmet: string[] = [];
-  for (const c of t?.checks ?? []) {
-    if (c.level > level) continue;
-    if (c.type === 'property') {
-      if (character.properties[c.property] < c.min) unmet.push(`${c.property} ${c.min}`);
-      continue;
+  const getValues = (type: 'talent' | 'combat' | 'spell'): Map<string, number> => new Map(
+    type === 'talent' ? Object.entries(getTalentValues(character))
+      : type === 'combat' ? getCombatTechniqueValues(character).map(k => [k.name, k.value])
+      : getSpellEntries(character).filter(e => !e.removed).map(e => [e.name, e.value ?? 0]));
+
+  const getProblem = (c: TraitCondition): string | undefined => {
+    switch (c.type) {
+      case 'property': return character.properties[c.property] < c.min ? `${c.property} ${c.min}` : undefined;
+      case 'talent': case 'combat': case 'spell': {
+        const values = getValues(c.type);
+        const known = c.type === 'talent' ? TALENTS : SPELLS;
+        const name = c.name ?? known.find(x => subjects.includes(x.name.toLowerCase()))?.name;
+        if (name) return (values.get(name) ?? -1) < c.min ? `${name}${c.min ? ` ${c.min}` : ''}` : undefined;
+        return [...values.values()].some(v => v >= c.min) ? undefined : `ein ${c.type === 'talent' ? 'Talent' : 'Zauber'} auf ${c.min}`;
+      }
+      case 'species': case 'culture': {
+        const has = c.ids.includes(c.type === 'species' ? character.speciesChoice.speciesId : character.cultureId);
+        return has === !c.not ? undefined : `${c.not ? 'nicht ' : ''}${c.type === 'species' ? 'Spezies' : 'Kultur'} ${c.label}`;
+      }
+      case 'lead': {
+        const leads = getLeads(character, t!.kind);
+        return leads.some(k => character.properties[k] >= c.min) ? undefined : `Leiteigenschaft ${leads.join('/') || 'der Tradition'} ${c.min}`;
+      }
+      case 'blood': return others.some(o => /^vorteil:(drachen|dschinnen|feen)blut-/.test(o.id)) ? 'kein anderer Ahnenblut-Vorteil' : undefined;
+      case 'limit': return others.filter(o => o.id === id).length >= c.max ? `höchstens ${c.max}-mal` : undefined;
+      case 'any': {
+        const problems = c.of.map(getProblem);
+        const count = c.count ?? 1;
+        if (problems.filter(p => !p).length >= count) return undefined;
+        return c.label ?? `${count > 1 ? `${count} aus: ` : ''}${joinOr(problems.filter(p => p !== undefined))}`;
+      }
+      default: {
+        if (c.when && !subjects.includes(c.when.toLowerCase())) return undefined;
+        const wanted = c.specs?.map(s => s.toLowerCase()) ?? (c.same ? subjects : []);
+        const isForbidden = c.type === 'forbid';
+        if (c.same && isForbidden && !wanted.length) return undefined; // noch keine Spezifikation eingetragen
+        const hit = others.find(o => o.id === c.trait && (isForbidden || o.level >= c.min) && (!wanted.length || getSubjects(o).some(s => wanted.includes(s))));
+        if (!hit === isForbidden) return undefined;
+        const other = TRAIT_BY_ID.get(c.trait);
+        const name = `${(other?.name ?? c.trait).replace(' (*)', '')}${other && other.maxLevel > 1 && !isForbidden ? ` ${roman(c.min)}` : ''}`;
+        const spec = !wanted.length ? undefined : hit ? [hit.spec, hit.option].find(x => x && wanted.includes(x.trim().toLowerCase())) : c.specs?.[0] ?? own?.spec;
+        return `${isForbidden ? 'kein ' : ''}${!spec ? name : name.includes('…') ? name.replace('…', spec) : `${name} (${spec.trim()})`}`;
+      }
     }
-    const other = TRAIT_BY_ID.get(c.trait);
-    const label = other ? `${other.name}${other.maxLevel > 1 ? ` ${roman(c.min)}` : ''}` : c.trait;
-    if (c.type === 'trait' && levelOf(c.trait) < c.min) unmet.push(label);
-    if (c.type === 'forbid' && levelOf(c.trait) > 0) unmet.push(`kein ${label}`);
-  }
+  };
+  const unmet = (t?.checks ?? []).filter(c => c.level <= level).flatMap(c => getProblem(c) ?? []);
   if (t?.ranked) unmet.push(...getKnowledgeProblems(character, id, character.traits[ignoreIndex]));
   return unmet;
 }
@@ -843,7 +892,6 @@ export function compareSpells(a: Spell, b: Spell, by: SpellSort): number {
 // --- Merkmalskenntnis (Zauber) und Aspektkenntnis (Liturgien): das gewählte Merkmal bzw. der Aspekt steht in `spec`
 const KNOWLEDGE_SPELLS = 3;
 const KNOWLEDGE_FW = 10;
-const KNOWLEDGE_LEAD = 15;
 const MAGIC_KNOWLEDGE = 'magisch:merkmalskenntnis';
 const getKnowledgeId = (spell: Spell) => (isMagicKind(spell.kind) ? MAGIC_KNOWLEDGE : 'karmal:aspektkenntnis');
 export const getThemeLabel = (id: string) => (id === MAGIC_KNOWLEDGE ? 'Merkmal' : 'Aspekt');
@@ -867,17 +915,15 @@ export function getKnowledgeThemes(character: Character, id: string): { theme: s
   });
 }
 
-// Voraussetzungen laut Wiki: Leiteigenschaft 15 und drei Zauber auf 10; ohne `chosen` genügt ein noch freies Merkmal
+// Voraussetzung laut Wiki: drei Zauber auf 10 (die Leiteigenschaft steht in `checks`); ohne `chosen` genügt ein noch freies Merkmal
 function getKnowledgeProblems(character: Character, id: string, chosen?: ChosenTrait): string[] {
-  const leads = getAllTraits(character).filter(t => t.id.startsWith(`${id.split(':')[0]}:tradition-`)).flatMap(t => TRAIT_BY_ID.get(t.id)?.lead ?? []);
-  const problems = leads.some(k => character.properties[k] >= KNOWLEDGE_LEAD) ? [] : [`Leiteigenschaft ${leads.join('/') || 'der Tradition'} ${KNOWLEDGE_LEAD}`];
   const themes = getKnowledgeThemes(character, id);
   const label = getThemeLabel(id);
   const needed = `${KNOWLEDGE_SPELLS} ${id === MAGIC_KNOWLEDGE ? 'Zauber' : 'Liturgien/Zeremonien'}`;
-  if (!chosen) return themes.some(t => t.ready && !t.taken) ? problems : [...problems, `${needed} mit gleichem ${label} auf FW ${KNOWLEDGE_FW}`];
+  if (!chosen) return themes.some(t => t.ready && !t.taken) ? [] : [`${needed} mit gleichem ${label} auf FW ${KNOWLEDGE_FW}`];
   const own = themes.find(t => t.theme === chosen.spec);
-  if (!own) return [...problems, `${label} wählen`];
-  return own.ready ? problems : [...problems, `${needed} mit ${label} ${own.theme} auf FW ${KNOWLEDGE_FW} (bisher ${own.count})`];
+  if (!own) return [`${label} wählen`];
+  return own.ready ? [] : [`${needed} mit ${label} ${own.theme} auf FW ${KNOWLEDGE_FW} (bisher ${own.count})`];
 }
 
 // Geweihte der Zwölfgötter müssen die Zwölf Segnungen beherrschen (Schritt 6b)

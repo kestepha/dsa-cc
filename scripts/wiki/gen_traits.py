@@ -33,6 +33,15 @@ COMBINED = {'SF_Paktgeschenke-Elementar.html': 'SF_Paktgeschenke.html', 'SF_Pakt
             'msf_Homunculusfaehigkeiten.html': 'msf_Homunculusfaehigkeiten.html'}
 # Seiten, die keine Kategorieseite verlinkt (aus „Wege der Vereinigungen“)
 UNLISTED = {'GuterGeschmack.html': 'vorteile', 'SchlechterGeschmack.html': 'nachteile'}
+# Schreibfehler und abweichende Namen in den Voraussetzungen
+FIXES = {'Malen & Zeichen': 'Malen & Zeichnen', 'Geschichtswisse': 'Geschichtswissen', 'Intuition 13': 'IN 13', 'Nachtteil': 'Nachteil',
+         'Aninmisten': 'Animisten', 'Aninisten': 'Animisten', 'Tairachschamanen': 'Tairachschamane', 'Sonderferigkeit': 'Sonderfertigkeit',
+         'Tradition Hexe': 'Tradition (Hexen)', 'Spezies Nachalben': 'Spezies Nachtalb', 'Spezies Nachtalben': 'Spezies Nachtalb', 'Mensch (Nivese)': 'Mensch',
+         'Kultur Thorwal': 'Kultur Thorwaler', 'Kultur Koboldwelt': 'Kultur Koboldweltler', 'Kultur: Wildzwerge': 'Kultur Wildzwerge',
+         'Der Held muss der Kultur Thorwaler angehören': 'Kultur Thorwaler', 'Der Held muss der Kultur Orkland angehören': 'Kultur Orkland',
+         'alle genannten Talente 4': 'Körperbeherrschung 4, Kraftakt 4', 'Unfähig in den genannten Talenten': 'Unfähig Körperbeherrschung, kein Nachteil Unfähig Kraftakt',
+         'Animisten in der Ausprägung Tierkrieger': 'Animisten', 'Stufe II;': 'Stufe II:',
+         'ggf. Vorteil Zauberer, Leiteigenschaft': 'ggf. Vorteil Zauberer mit Leiteigenschaft'}
 LEVEL = 'XIII|XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I'
 report = []
 
@@ -95,6 +104,8 @@ def parse_cost(text, max_level):
 
 def parse_prereq(text, max_level):
     if not text or re.fullmatch(r'(keine|–|-)\.?', text.strip(), re.I): return []
+    for wrong, right in FIXES.items(): text = re.sub(rf'(?<!\w){re.escape(wrong)}(?!\w)', right, text)
+    text = re.sub(r'(?<=[\dI]) (?=Stufe [IVX]+:)', '; ', text)
     reqs, level = [], 1
     for seg in split_top(text):
         m = re.match(r'^Stufe\s+([IVX]+)\s*:\s*(.*)$', seg)
@@ -135,6 +146,7 @@ for p, info, title, lines in entries:
     prereq = re.sub(r'\.,', ',', re.sub(r'\s+([,;.])', r'\1', prereq))  # aus den Links im Text: 'Keulenweihe , keine …'
     prereq = re.sub(r'\)\. (?=Ab Stufe)', '); ', prereq)
     cost = parse_cost(ap_text, max_level) if ap_text else {}
+    styles = ' / '.join(lines).partition('➤ Passender Talentstil: / ')[2].partition(' / Publikation')[0].split(' / ')
     if 'costs' in cost and not cost.get('ranked') and len(cost['costs']) != max_level:
         if len(cost['costs']) == 1: cost['costs'] = cost['costs'] * max_level
         else: report.append(f'level mismatch {title}: {ap_text}'); max_level = len(cost['costs'])
@@ -147,7 +159,7 @@ for p, info, title, lines in entries:
     t = {'id': tid, 'kind': kind, 'name': name, 'maxLevel': max_level, 'url': url,
          'category': CATEGORY.get(info['root'], 'Vorteile' if kind == 'vorteile' else 'Nachteile' if kind == 'nachteile' else ''),
          'apText': ap_text, 'prerequisites': prereq,
-         'reqs': parse_prereq(prereq, max_level),
+         'reqs': parse_prereq(prereq, max_level), 'styles': styles,
          'tribe': re.sub(r'(schamanen?|-?kult|kirche)$', '', field(lines, 'Tradition'), flags=re.I)}
     t.update(cost)
     lead = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH'}.get(field(lines, 'Leiteigenschaft'))
@@ -156,35 +168,136 @@ for p, info, title, lines in entries:
         if re.search(r'Leiteigenschaft der Tradition ist \w+, allerdings wird diese nur zur Hälfte', ' '.join(lines)): t['leadHalf'] = True
     traits.append(t)
 
-# resolve prerequisite segments to checks
+# resolve prerequisite segments to checks (Typen: TraitCondition in src/types/character.ts); was nicht passt, bleibt Text
+read = lambda name: open(os.path.join(DATA, name), encoding='utf-8').read()
+TALENTS = {n.lower(): n for n in re.findall(r"\{ name: '([^']+)'", read('talents.ts'))}
+SOCIAL = re.findall(r"\{ name: '([^']+)', group: 'Gesellschaftstalente'", read('talents.ts'))
+SPELL_NAMES = {s['name'].lower(): s['name'] for s in json.loads(read('spells.json'))}
+COMBAT = {k['name'].lower(): k['name'] for k in json.loads(read('combatTechniques.json'))}
+RANGED = [k['name'] for k in json.loads(read('combatTechniques.json')) if k.get('ranged')]
+CULTURES = {n.lower(): (i, n) for i, n in re.findall(r"id: '([^']+)', name: '([^']+)'", read('cultures.ts'))}
+SPECIES = {n.lower(): (i, n) for i, n in re.findall(r"id: '([^']+)', name: '([^']+)'", read('species.ts'))}
+# feste Wendungen: Eintrag und die Spezifikationen bzw. Auswahlen, auf die es ankommt
+PHRASES = {
+    'einäugig': ('verstümmelt', ['Einäugig']), 'angst vor blut': ('angst vor …', ['Blut']), 'schlechte eigenschaft jähzorn': ('schlechte eigenschaft', ['Jähzorn']),
+    'hass auf kobolde (und deren untergruppen)': ('hass auf', ['Kobolde']), 'schlechte eigenschaft vorurteile gegen kobolde': ('persönlichkeitsschwäche', ['Kobolde']),
+    'eingeschränkter sinn (geruch)': ('eingeschränkter sinn', ['Geruch & Geschmack', 'Geruch']), 'geländekunde eis- & schneekundig': ('geländekunde', ['Eis- & Schneekundig']),
+    'unfähig auf ein gesellschaftstalent': ('unfähig', SOCIAL), 'unfähig in einem gesellschaftstalent': ('unfähig', SOCIAL),
+}
+ANY_SPEC = r'\s*\((?:ausgewählte Gottheit|Moralkodex einer Kirche|Kirche|für Daimonide)\)$|\s+(?:in der jeweiligen \w+|für den Ort)$'
+SAME_SPEC = r'\s+(?:für diese Fertigkeit|in der Fertigkeit|auf das gleiche Talent|für den gleichen Sinn|auf die gleiche Umgebung|\(gleiche Spezies\))$|(?<=Hass auf) die Tierart$'
+
 by_name = {}
-for t in traits: by_name.setdefault(t['name'].lower(), []).append(t)
+for t in traits:
+    for n in {t['name'].lower(), t['name'].lower().removesuffix(' (*)')}: by_name.setdefault(n, []).append(t)
+by_base = {}
+for t in traits: by_base.setdefault(re.sub(r'\s*\(.*\)$', '', t['name'].lower()), []).append(t)
+strip_kind = lambda s: re.sub(r'^(?:die\s+|eine passende\s+)?(?:Vorteil|Nachteil|Sonderfertigkeit(?:en)?|SF|Paktgeschenk|Tradition(?! \())?\s*', '', s.strip(), flags=re.I).strip()
+
 def find_trait(s, tribe=''):
-    s = re.sub(r'^(die\s+)?(Vorteil|Nachteil|Sonderfertigkeit|SF|Tradition)\s+', '', s.strip(), flags=re.I).strip()
+    s = strip_kind(s)
     m = re.match(r'^(.*?)\s+(I|II|III|IV|V|VI|VII)$', s)
     nm, lvl = (m.group(1), ROMAN.index(m.group(2)) + 1) if m else (s, 1)
     # 'Keulenweihe' meint die des eigenen Stamms: 'Keulenweihe (Achaz)'
     for cand in (f'{s} ({tribe})'.lower(), s.lower(), nm.lower()):
         if hits := by_name.get(cand): return hits[0]['id'], (lvl if cand == nm.lower() and m else 1)
     return None, 0
+
+def trait_condition(s, tribe):
+    """{trait, min} mit `specs` (feste Spezifikation), `same` (die des Eintrags selbst) oder `when` (nur wenn er diese hat)"""
+    tid, lvl = find_trait(s, tribe)
+    if tid: return {'trait': tid, 'min': lvl}
+    extra = {}
+    if re.search(SAME_SPEC, s): s, extra = re.sub(SAME_SPEC, '', s), {'same': True}
+    elif m := re.search(r'\s*\((?:für|bei) (Sicht|Gehör)\)$', s): s, extra = s[:m.start()], {'when': m[1]}
+    elif strip_kind(s).lower() in PHRASES: s, specs = PHRASES[strip_kind(s).lower()]; extra = {'specs': specs}
+    elif re.search(ANY_SPEC, s): s = re.sub(ANY_SPEC, '', s)
+    elif (m := re.match(r'^(.*Unfähig)(?: in)? (.+)$', s)) and m[2].strip('()').lower() in TALENTS: s, extra = m[1], {'specs': [TALENTS[m[2].strip('()').lower()]]}
+    elif (m := re.match(r'^(.*?)\s*\(([^()]+)\)$', s)) and not m[2].startswith('gegebenenfalls'): s, extra = m[1], {'specs': [m[2]]}
+    tid, lvl = find_trait(s, tribe)
+    if not tid and len(hits := by_base.get(strip_kind(s).lower(), [])) == 1: tid, lvl = hits[0]['id'], 1
+    return {'trait': tid, 'min': lvl, **extra} if tid else None
+
+def alternatives(s):
+    """'Vorteil Feenblut (Dryade oder Satyr)' -> zwei Einträge, 'Kultur A oder B' -> 'Kultur A', 'Kultur B'"""
+    m = re.match(r'^([^()]*?)\s*\(([^()]* oder [^()]*)\)$', s)
+    if m: return [f'{m[1]} ({x.strip(" *")})' for x in re.split(r',| oder ', m[2])]
+    parts = [x.strip() for x in re.split(r'\s+(?:und/)?oder\s+|,\s*', s)]
+    prefix = re.match(r'^(Kultur|Spezies) ', parts[0])
+    return [parts[0], *((prefix[0] if prefix else '') + x for x in parts[1:])]
+
+def parse_condition(s, t):
+    """Liste von Bedingungen, die alle gelten müssen; None, wenn sich der Text nicht auswerten lässt"""
+    s = re.sub(r'\s*\(je nach Material\)$', '', s).strip()
+    if m := re.match(r'^je nach [^:]*:\s*(.*)$', s): s = m[1]
+    if m := re.match(r'^zusätzlich zwei der folgenden Talente mindestens FW (\d+):\s*(.*)$', s):
+        return [{'type': 'any', 'count': 2, 'of': [{'type': 'talent', 'name': TALENTS[x.strip().lower()], 'min': int(m[1])} for x in m[2].split(',')]}]
+    if m := re.match(r'^(?:Vorteil )?Drachenblut \(alle(?: außer (\w+) ?)?\)$', s):
+        return [{'type': 'any', 'of': [{'type': 'trait', 'trait': x['id'], 'min': 1} for x in by_base['drachenblut'] if not m[1] or m[1] not in x['name']]}]
+    if re.match(r'^Kein (anderer )?Ahnenblut-Vorteil$', s): return [{'type': 'blood'}]
+    if re.match(r'^passende.? Talentstil', s):
+        styles = [find_trait(x)[0] or report.append(f"Talentstil unbekannt: {t['name']}: {x}") for x in t['styles']]
+        return [{'type': 'any', 'of': [{'type': 'trait', 'trait': x, 'min': 1} for x in styles if x]}] if any(styles) else None
+    if re.match(r'^Elfen können diesen Vorteil nicht wählen', s): return [{'type': 'species', 'ids': ['elf'], 'label': 'Elf', 'not': True}]
+    if m := re.match(r'^(?:Maximal|nicht mehr als) (2|drei) (?:Unfähigkeiten|Begabungen)', s): return [{'type': 'limit', 'max': {'2': 2, 'drei': 3}[m[1]]}]
+    if neg := re.match(r'^(?:kein|keine|keinen|nicht)\s+(.*)$', s, re.I):
+        parts = [trait_condition(x, t['tribe']) for x in ([neg[1]] if find_trait(neg[1])[0] else alternatives(neg[1]))]
+        return [{'type': 'forbid', **p} for p in parts] if all(parts) else None
+    if re.search(r' (?:und/)?oder ', s):
+        parts = [parse_condition(x, t) for x in alternatives(s)]
+        return [{'type': 'any', 'of': [p[0] for p in parts]}] if all(p and len(p) == 1 for p in parts) else None
+    props = re.findall(rf'\b({PROPS})\s+(\d+)\b', s)
+    if props and not re.sub(rf'\b({PROPS})\s+\d+\b|\bund\b|[,; .()]', '', s): return [{'type': 'property', 'property': k, 'min': int(v)} for k, v in props]
+    if m := re.match(r'^Leiteigenschaft(?: der Tradition)? (\d+)$', s): return [{'type': 'lead', 'min': int(m[1])}]
+    if m := re.match(r'^Fernkampftechnikwert (\d+)$', s): return [{'type': 'any', 'label': s, 'of': [{'type': 'combat', 'name': k, 'min': int(m[1])} for k in RANGED]}]
+    if m := re.match(r'^(?:ausgewähltes|jeweiliges) Talent FW (\d+)$', s): return [{'type': 'talent', 'min': int(m[1])}]
+    if m := re.match(r'^FW des adaptierten Zaubers (\d+)\+$', s): return [{'type': 'spell', 'min': int(m[1])}]
+    if m := re.match(r'^Passende.? Invocatio-Zauber FW (\d+)$', s):
+        return [{'type': 'any', 'label': f'ein Invocatio-Zauber {m[1]}', 'of': [{'type': 'spell', 'name': n, 'min': int(m[1])} for n in SPELL_NAMES.values() if n.startswith('Invocatio')]}]
+    if m := re.match(r'^(.+?) (?:FW )?(\d+)$', s):
+        for kind, names in (('talent', TALENTS), ('combat', COMBAT), ('spell', SPELL_NAMES)):
+            if name := names.get(re.sub(r'^Zauber ', '', m[1]).lower()): return [{'type': kind, 'name': name, 'min': int(m[2])}]
+    if (m := re.match(r'^(?:Zaubertrick|Zauber|Kenntnis des|(?=Objektweihe$))\s*(.+)$', s)) and m[1].lower() in SPELL_NAMES:
+        return [{'type': 'spell', 'name': SPELL_NAMES[m[1].lower()], 'min': 0}]
+    for kind, names in (('Spezies', SPECIES), ('Kultur', CULTURES)):
+        if (m := re.match(rf'^{kind} ([\w-]+)$', s)):
+            hit = names.get(m[1].lower())
+            # Spezies, die Helden nicht wählen können (Zyklop, Necker …): nie erfüllt
+            return [{'type': kind.lower().replace('kultur', 'culture').replace('spezies', 'species'), 'ids': [hit[0]] if hit else [], 'label': hit[1] if hit else m[1]}] if hit or kind == 'Spezies' else None
+    if m := re.match(r'^Zauberer muss eine? (\w+) sein$', s): return [{'type': 'species', 'ids': [], 'label': m[1]}]
+    if re.match(r'^Sonderfertigkeit Tradition \((?:eine Schamanentradition|Schamane)\)$', s):
+        return [{'type': 'any', 'label': 'eine Schamanentradition', 'of': [{'type': 'trait', 'trait': x['id'], 'min': 1} for x in traits if re.match(r'Tradition \(.*schamanen?\)$', x['name'])]}]
+    if hit := trait_condition(s, t['tribe']): return [{'type': 'trait', **hit}]
+    if ' und ' in s:
+        parts = [parse_condition(x, t) for x in s.split(' und ')]
+        return sum(parts, []) if all(parts) else None
+    return None
+
+def group_lists(reqs):
+    """'je nach Material: A 8, B 8 oder C 8' ist eine Bedingung, keine drei"""
+    out = []
+    for r in reqs:
+        last = out[-1] if out else None
+        if last and last['level'] == r['level'] and (re.match(r'zusätzlich zwei', last['text']) or (last['text'].startswith('je nach') and ' oder ' not in last['text'])): last['text'] += ', ' + r['text']
+        else: out.append(dict(r))
+    return out
+
+left = Counter()
 for t in traits:
-    checks = []
-    for r in t['reqs']:
+    checks, negated = [], False
+    for r in group_lists(t['reqs']):
         seg = r['text']
-        props = re.findall(rf'\b({PROPS})\s+(\d+)\b', seg)
-        rest = re.sub(rf'\b({PROPS})\s+\d+\b', '', seg); rest = re.sub(r'\b(und|oder)\b|[,;]', '', rest).strip(' .()')
-        if props and not rest and ' oder ' not in seg:
-            for k, v in props: checks.append({'level': r['level'], 'type': 'property', 'property': k, 'min': int(v)})
-            continue
-        neg = re.match(r'^(kein|keine|keinen|nicht)\s+(.*)$', seg, re.I)
-        tid, lvl = find_trait(neg.group(2) if neg else seg, t['tribe'])
-        if tid and tid != t['id']:
-            checks.append({'level': r['level'], 'type': 'forbid' if neg else 'trait', 'trait': tid, 'min': lvl, 'text': seg}); continue
-        if tid == t['id']: continue  # vorherige Stufe derselben SF
         own = re.sub(r'\s*\(.*\)$', '', t['name']).lower()
-        if re.sub(r'\s+(I|II|III|IV|V|VI|VII)$', '', seg).strip().lower() == own: continue
-        checks.append({'level': r['level'], 'type': 'text', 'text': seg})
-    t['checks'] = checks; del t['reqs'], t['tribe']
+        if re.sub(r'(\s*\([^()]*\))?\s+(I|II|III|IV|V|VI|VII)$', '', strip_kind(seg)).strip().lower() in (own, own.split('/')[0]): continue  # vorherige Stufe derselben SF
+        # 'Kein Nachteil Blind, Farbenblind': das „kein“ gilt weiter, bis ein Eintrag wieder mit seiner Art beginnt
+        listed = negated and not re.match(r'(Vorteil|Nachteil|Sonderfertigkeit|SF|Tradition|Kein|Elfen)\b', seg, re.I) and parse_condition(f'kein {seg}', t)
+        negated = bool(listed) or bool(re.match(r'kein', seg, re.I))
+        found = listed or parse_condition(seg, t)
+        if found: checks += [{'level': r['level'], **c} for c in found if c.get('trait') != t['id']]
+        else: left[seg] += 1
+    t['checks'] = checks; del t['reqs'], t['tribe'], t['styles']
+report.append(f'Voraussetzungen nur als Text: {left.total()}')
+report += [f'  {n}x {seg}' for seg, n in left.most_common()]
 
 # --- recommendations
 def match_items(text, kinds):
@@ -233,6 +346,7 @@ for cid, block in re.findall(r"\n  '([^']+)': \{(.*?)\n  \},", cult, re.S):
 # --- Ausgabe: Kinds wie in src/types/character.ts (TraitKind), Freitext-Voraussetzungen bleiben nur in `prerequisites`
 KIND = {'vorteile': 'vorteil', 'nachteile': 'nachteil', 'allgemein': 'allgemein', 'kampf': 'kampf', 'magisch': 'magisch', 'karmal': 'karmal'}
 fix = lambda i: KIND[i.split(':', 1)[0]] + ':' + i.split(':', 1)[1]
+fix_check = lambda c: {k: fix(v) if k == 'trait' else [fix_check(x) for x in v] if k == 'of' else v for k, v in c.items()}
 rows = []
 for t in traits:
     r = {'id': fix(t['id']), 'kind': KIND[t['kind']], 'name': t['name'], 'category': t['category'], 'url': t['url'],
@@ -243,8 +357,7 @@ for t in traits:
     if t.get('ranked'): r['ranked'] = True
     if t.get('lead'): r['lead'] = t['lead']
     if t.get('leadHalf'): r['leadHalf'] = True
-    checks = [{k: (fix(v) if k == 'trait' else v) for k, v in c.items() if k != 'text'} for c in t['checks'] if c['type'] != 'text']
-    if checks: r['checks'] = checks
+    if t['checks']: r['checks'] = [fix_check(c) for c in t['checks']]
     rows.append(r)
 ids = {r['id'] for r in rows}
 report += [f"nicht mehr im Wiki (umbenannt? dann in RENAMED_TRAITS eintragen): {r['id']}" for r in old_rows if r['id'] not in ids]

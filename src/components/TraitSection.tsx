@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCharacterStore } from '../store/characterStore';
+import { TALENTS } from '../data/talents';
 import { isCompanionTrait, TRAITS, TRAIT_BY_ID } from '../data/traits';
 import { canAddTrait, getBoughtBackAsp, getPermanentAsp, getOwnTrait, getGivenTraits, getKnowledgeThemes, getThemeLabel, getTraitCost, getTraitKindAP, getTraitOptionProblems, getTraitRecommendation, getUnmetPrerequisites } from '../utils/apCalculator';
 import type { ChosenTrait, Trait, TraitKind, TraitOption } from '../types/character';
@@ -39,6 +40,7 @@ export default function TraitSection({ kind, title }: { kind: TraitKind; title: 
           {chosen.map(x => <ChosenRow key={x.index} index={x.index} cost={getTraitCost(x.c, [...given, ...chosen.map(y => y.c)])} />)}
         </ul>
       )}
+      <datalist id={`talents-${kind}`}>{TALENTS.map(t => <option key={t.name} value={t.name} />)}</datalist>
     </section>
   );
 }
@@ -112,7 +114,7 @@ function TraitPicker({ kind }: { kind: TraitKind }) {
         onChange={e => { setQuery(e.target.value); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400 transition-all"
+        className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-300 focus:outline-none focus:border-gold-400 transition-all"
       />
       {open && (
         <ul id={listId} role="listbox" className="absolute z-20 mt-1 w-full max-h-80 overflow-y-auto rounded border border-gold-500/40 bg-abyss-800 shadow-gold">
@@ -135,16 +137,16 @@ function TraitPicker({ kind }: { kind: TraitKind }) {
                       onMouseDown={e => e.preventDefault()}
                       onClick={() => choose(i)}
                       className={`flex items-center justify-between gap-2 px-3 py-1.5 text-sm ${
-                        check.allowed ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+                        check.allowed ? 'cursor-pointer' : 'cursor-not-allowed'
                       } ${i === active ? 'bg-gold-500/20 text-gold-300' : 'text-abyss-100'}`}
                     >
                       <span className="min-w-0">
-                        {t.name}{t.maxLevel > 1 ? ` I–${ROMAN[t.maxLevel - 1]}` : ''}
+                        <span className={check.allowed ? '' : 'opacity-60'}>{t.name}{t.maxLevel > 1 ? ` I–${ROMAN[t.maxLevel - 1]}` : ''}</span>
                         {rec.recommended.map(s => <span key={s} className="ml-1.5 text-[10px] text-green-400/80 border border-green-400/20 rounded px-1">{s}</span>)}
                         {rec.unsuitable.map(s => <span key={s} className="ml-1.5 text-[10px] text-red-400/80 border border-red-400/20 rounded px-1">{s}</span>)}
                         {!check.allowed && <span className="block text-[11px] text-abyss-300">{check.reason}</span>}
                       </span>
-                      <span className="text-xs text-gold-400/80 whitespace-nowrap">{costSummary(t)}</span>
+                      <span className={`text-xs text-gold-400/80 whitespace-nowrap ${check.allowed ? '' : 'opacity-60'}`}>{costSummary(t)}</span>
                     </li>
                   );
                 })}
@@ -224,7 +226,7 @@ function SpecSelect({ index, option }: { index: number; option: TraitOption }) {
           value={spec}
           onChange={e => updateTrait(index, { spec: e.target.value })}
           aria-label={`${option.label}: eigene Angabe`}
-          className="flex-1 min-w-[10rem] bg-abyss-900/60 border border-gold-500/30 rounded px-2 py-0.5 text-parchment-100 placeholder-abyss-400"
+          className="flex-1 min-w-[10rem] bg-abyss-900/60 border border-gold-500/30 rounded px-2 py-0.5 text-parchment-100 placeholder-abyss-300"
         />
       )}
     </>
@@ -243,6 +245,8 @@ function ChosenRow({ index, cost }: { index: number; cost: number }) {
   const option = t.options?.find(o => o.label === c.option);
   const optionProblems = getTraitOptionProblems(character, c.id, index);
   const optionGroups = [...new Set(t.options?.map(o => o.group))];
+  // Begabung, Unfähig, Weg der Gelehrten …: die Voraussetzungen vergleichen den Talentnamen
+  const namesTalent = t.options?.some(o => /^A-/.test(o.label)) || t.checks?.some(x => x.type === 'talent' && !x.name);
   const isManual = option ? option.manual : !t.costs && !t.options;
   const selectOption = (label: string) => {
     const next = t.options!.find(o => o.label === label);
@@ -304,11 +308,12 @@ function ChosenRow({ index, cost }: { index: number; cost: number }) {
         )}
         {t.ranked ? <ThemeSelect index={index} /> : option?.specs ? <SpecSelect index={index} option={option} /> : <input
           type="text"
-          placeholder="Spezifikation (optional)"
+          placeholder={namesTalent ? 'Talent' : 'Spezifikation (optional)'}
+          list={namesTalent ? `talents-${t.kind}` : undefined}
           value={c.spec ?? ''}
           onChange={e => updateTrait(index, { spec: e.target.value || undefined })}
           aria-label={`${t.name}: Spezifikation`}
-          className="flex-1 min-w-[10rem] bg-abyss-900/60 border border-gold-500/30 rounded px-2 py-0.5 text-parchment-100 placeholder-abyss-400"
+          className="flex-1 min-w-[10rem] bg-abyss-900/60 border border-gold-500/30 rounded px-2 py-0.5 text-parchment-100 placeholder-abyss-300"
         />}
       </div>
 

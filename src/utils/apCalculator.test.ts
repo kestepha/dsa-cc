@@ -8,7 +8,7 @@ import { TALENTS } from '../data/talents';
 import { isCompanionTrait, RENAMED_TRAITS, TRAIT_BY_ID, TRAIT_RECOMMENDATIONS, TRAITS } from '../data/traits';
 import { CULTURES } from '../data/cultures';
 import { COMBAT_TECHNIQUES, SPELL_BY_NAME, SPELLS } from '../data/reference';
-import type { Character } from '../types/character';
+import type { Character, TraitCondition } from '../types/character';
 
 const store = () => useCharacterStore.getState();
 beforeEach(() => store().resetCharacter()); // jeder Test startet mit frischem Helden
@@ -1390,5 +1390,113 @@ describe('Neue Einträge aus dem Wiki', () => {
     expect(migrateCharacter(saved)).not.toHaveProperty('version');
     expect(Object.values(RENAMED_TRAITS).filter(id => !trait(id))).toEqual([]);
     for (const bad of [null, 5, { traits: 'x' }, { traits: [null] }]) expect(isValidCharacter(migrateCharacter(bad))).toBe(false);
+  });
+});
+
+describe('Voraussetzungen aus dem Wiki-Text', () => {
+  type Traits = Character['traits'];
+  const species = (speciesId: string) => ({ speciesId, propertyChoices: {} });
+  const hero = (patch: Partial<Character> = {}): Character => ({ ...store().character, erfahrungsgradId: 'erfahren', speciesChoice: species('mensch'), cultureId: 'mittelreicher', ...patch });
+  const unmet = (id: string, patch: Partial<Character> = {}, level = 1) => getUnmetPrerequisites(hero(patch), id, level);
+  const withTrait = (...ids: string[]): Traits => ids.map(id => ({ id, level: 1 }));
+  // der letzte Eintrag in `traits` wird selbst geprüft
+  const own = (...traits: Traits) => getUnmetPrerequisites(hero({ traits }), traits[traits.length - 1].id, 1, traits.length - 1);
+
+  it('checks talent, combat technique and spell values', () => {
+    expect(unmet('allgemein:fallentarnung', { talents: { Schlösserknacken: 7 }, traits: withTrait('allgemein:fallen-entschaerfen') })).toEqual(['Schlösserknacken 8']);
+    expect(unmet('allgemein:fallentarnung', { talents: { Schlösserknacken: 8 }, traits: withTrait('allgemein:fallen-entschaerfen') })).toEqual([]);
+    expect(unmet('allgemein:weg-der-schaukaempferin')).toContain('Raufen 10');
+    expect(unmet('allgemein:weg-der-schaukaempferin', { combatTechniques: { Raufen: 4 } })).not.toContain('Raufen 10');
+    expect(unmet('magisch:vielfache-ladung')).toContain('Arcanovi 14');
+    expect(unmet('magisch:golembauer')).toContain('Stein wandle');
+  });
+
+  it('accepts any alternative of an "oder"', () => {
+    const props = hero().properties;
+    expect(unmet('kampf:festnageln')).toEqual(['GE 13 oder KK 13']);
+    expect(unmet('kampf:festnageln', { properties: { ...props, KK: 13 } })).toEqual([]);
+    expect(unmet('allgemein:waffenbau')).toEqual(['Holzbearbeitung 8, Metallbearbeitung 8 oder Steinbearbeitung 8']);
+    expect(unmet('allgemein:waffenbau', { talents: { Steinbearbeitung: 8 } })).toEqual([]);
+    expect(unmet('allgemein:ingenieurin', { talents: { Lederbearbeitung: 4 } })).toEqual(['Mechanik 8']);
+    expect(unmet('karmal:predigt-der-zuversicht')).toEqual(['Geweihter oder Prediger']);
+    expect(unmet('karmal:predigt-der-zuversicht', { traits: withTrait('vorteil:prediger') })).toEqual([]);
+    expect(unmet('magisch:zauberrunenkunde', { traits: withTrait('vorteil:zauberer', 'magisch:tradition-elfen') })).toEqual([]);
+    expect(unmet('vorteil:odemwaffe', { traits: withTrait('vorteil:drachenblut-kaiserdrache') })).toEqual([]);
+  });
+
+  it('needs two of the named talents for the Äquivalenzlehre', () => {
+    const at = (talents: Record<string, number>) => unmet('allgemein:alchimistische-aequivalenzlehre', { talents: { Alchimie: 10, ...talents } }).length;
+    expect([at({ Magiekunde: 10 }), at({ Magiekunde: 10, Sternkunde: 10 })]).toEqual([1, 0]);
+  });
+
+  it('carries "kein" over to the following entries of the list', () => {
+    for (const [id, option, problem] of [['nachteil:fettleibig', undefined, 'kein Fettleibig'], ['nachteil:verstuemmelt', 'Einbeinig', 'kein Verstümmelt (Einbeinig)']] as const) {
+      expect(unmet('vorteil:flink', { traits: [{ id, level: 1, option }] })).toEqual([problem]);
+    }
+    expect(unmet('vorteil:flink', { traits: [{ id: 'nachteil:verstuemmelt', level: 1, option: 'Einohrig' }] })).toEqual([]);
+    expect(unmet('vorteil:allerweltsname', { traits: withTrait('nachteil:schurkenname') })).toEqual(['kein Schurkenname']);
+  });
+
+  it('compares the specification: same skill, same sense, fixed talent', () => {
+    const unable = (spec?: string) => ({ id: 'nachteil:unfaehig', level: 1, option: 'B-Talent', spec });
+    const gifted = (spec?: string) => ({ id: 'vorteil:begabung', level: 1, option: 'B-Fertigkeit', spec });
+    expect(own(unable('Reiten'), gifted('reiten '))).toEqual(['kein Unfähig (Reiten)']);
+    expect(own(unable('Reiten'), gifted('Klettern'))).toEqual([]);
+    expect(own(unable('Reiten'), gifted())).toEqual([]); // noch nichts eingetragen
+    expect(own(gifted('Reiten'), unable('Reiten'))).toEqual(['kein Begabung (Reiten)']);
+    expect(unmet('allgemein:abrichter', { talents: { Tierkunde: 8 }, traits: [unable('Tierkunde')] })).toEqual(['kein Unfähig (Tierkunde)']);
+    const keen = (spec?: string) => ({ id: 'vorteil:herausragender-sinn', level: 1, option: 'Sicht/Gehör', spec });
+    expect(own({ id: 'nachteil:eingeschraenkter-sinn', level: 1, option: 'Sicht' }, keen('Sicht'))).toEqual(['kein Eingeschränkter Sinn (Sicht)']);
+    expect(own({ id: 'nachteil:blind', level: 1 }, keen('Sicht'))).toEqual(['kein Blind']);
+    expect(own({ id: 'nachteil:blind', level: 1 }, keen('Gehör'))).toEqual([]);
+    expect(unmet('nachteil:blutrausch', { traits: [{ id: 'nachteil:schlechte-eigenschaft', level: 1, option: 'Jähzorn' }] })).toEqual([]);
+    expect(unmet('nachteil:blutrausch', { traits: [{ id: 'nachteil:schlechte-eigenschaft', level: 1, option: 'Geiz' }] })).toEqual(['Schlechte Eigenschaft (Jähzorn)']);
+  });
+
+  it('needs both Unfähig (Reiten) and Unfähig (Tierkunde) for Raubtiergeruch', () => {
+    const unable = (...specs: string[]) => unmet('nachteil:raubtiergeruch', { traits: specs.map(spec => ({ id: 'nachteil:unfaehig', level: 1, option: 'B-Talent', spec })) });
+    expect([unable(), unable('Reiten'), unable('Reiten', 'Tierkunde')]).toEqual([['Unfähig (Reiten)', 'Unfähig (Tierkunde)'], ['Unfähig (Tierkunde)'], []]);
+  });
+
+  it('checks the value of the chosen talent', () => {
+    const way = (spec?: string) => getUnmetPrerequisites(hero({ talents: { Rechnen: 8 }, traits: [{ id: 'allgemein:weg-der-gelehrten', level: 1, option: 'A-Talent', spec }] }), 'allgemein:weg-der-gelehrten', 1, 0);
+    expect([way('Rechnen'), way('Handel'), way()]).toEqual([[], ['Handel 8'], []]);
+    expect(unmet('allgemein:weg-der-gelehrten')).toEqual(['ein Talent auf 8']);
+  });
+
+  it('checks species, culture, Leiteigenschaft, Ahnenblut and the number of entries', () => {
+    expect(unmet('kampf:xorlosch-stil')).toContain('Spezies Zwerg');
+    expect(unmet('kampf:xorlosch-stil', { speciesChoice: species('zwerg') })).not.toContain('Spezies Zwerg');
+    expect(unmet('vorteil:allerweltsname', { speciesChoice: species('elf') })).toEqual(['nicht Spezies Elf']);
+    expect(unmet('nachteil:friedlos')).toEqual(['Kultur Thorwaler']);
+    expect(unmet('nachteil:friedlos', { cultureId: 'thorwaler' })).toEqual([]);
+    const mage = withTrait('vorteil:zauberer', 'magisch:tradition-gildenmagier');
+    const lead = TRAITS.find(t => t.kind === 'magisch' && t.checks?.some(c => c.type === 'lead' && c.min === 15) && !t.ranked)!;
+    expect(unmet(lead.id, { traits: mage })).toContain('Leiteigenschaft KL 15');
+    expect(unmet(lead.id, { traits: mage, properties: { ...hero().properties, KL: 15 } })).not.toContain('Leiteigenschaft KL 15');
+    expect(unmet('vorteil:feenblut-dryade', { traits: withTrait('vorteil:drachenblut-kaiserdrache') })).toEqual(['kein anderer Ahnenblut-Vorteil']);
+    const unable = { id: 'nachteil:unfaehig', level: 1, option: 'A-Talent' };
+    expect(canAddTrait(hero({ traits: [unable] }), 'nachteil:unfaehig').allowed).toBe(true);
+    expect(canAddTrait(hero({ traits: [unable, unable] }), 'nachteil:unfaehig').reason).toBe('Voraussetzung fehlt: höchstens 2-mal');
+  });
+
+  it('needs one of the Talentstile the wiki names', () => {
+    expect(unmet('allgemein:allgemeinwissen')[0]).toMatch(/Weg der Gelehrten.* oder /);
+    expect(unmet('allgemein:allgemeinwissen', { traits: withTrait('allgemein:weg-der-gelehrten') })).toEqual([]);
+    expect(unmet('allgemein:allgemeinwissen', { traits: withTrait('allgemein:weg-des-adligen') })).toHaveLength(1);
+  });
+
+  it('assigns values to the right level despite typos in the wiki', () => {
+    const props = { ...hero().properties, IN: 13 };
+    expect([1, 2].map(level => unmet('kampf:praeziser-schuss-wurf', { properties: props }, level))).toEqual([[], ['IN 15']]);
+    expect([1, 2].map(level => unmet('magisch:rudelbeschwoerung-feen', { properties: { ...props, MU: 15 } }, level).filter(x => x.startsWith('MU')))).toEqual([[], ['MU 16']]);
+  });
+
+  it('names only talents, spells and traits that exist', () => {
+    const names = { talent: new Set(TALENTS.map(t => t.name)), combat: new Set(COMBAT_TECHNIQUES.map(t => t.name)), spell: new Set(SPELLS.map(s => s.name)) };
+    const flat = (c: TraitCondition): TraitCondition[] => (c.type === 'any' ? c.of.flatMap(flat) : [c]);
+    const bad = TRAITS.flatMap(t => (t.checks ?? []).flatMap(flat).filter(c => ((c.type === 'talent' || c.type === 'spell' || c.type === 'combat') && c.name && !names[c.type].has(c.name))
+      || ((c.type === 'trait' || c.type === 'forbid') && !TRAIT_BY_ID.has(c.trait))).map(c => `${t.id}: ${JSON.stringify(c)}`));
+    expect(bad).toEqual([]);
   });
 });

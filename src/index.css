@@ -68,7 +68,7 @@
   }
 
   .section-title {
-    @apply font-cinzel text-2xl font-bold text-gold-500 mb-4 tracking-wide;
+    @apply font-cinzel text-xl sm:text-2xl font-bold text-gold-500 mb-4 tracking-wide;
   }
 
   .subsection-title {

@@ -169,7 +169,7 @@ function App() {
                   value={character.name}
                   onChange={e => setName(e.target.value)}
                   placeholder="Name eingeben..."
-                  className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400 focus:shadow-gold transition-all"
+                  className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-300 focus:outline-none focus:border-gold-400 focus:shadow-gold transition-all"
                 />
               </div>
               <button
@@ -209,7 +209,7 @@ function App() {
                       ? 'bg-gold-500/20 text-gold-300 border border-gold-400 shadow-gold'
                       : i < currentStep
                       ? 'bg-abyss-700/50 text-gold-400/70 border border-gold-500/20 hover:border-gold-500/40'
-                      : 'bg-abyss-800/30 text-abyss-400 border border-abyss-500/20 hover:border-gold-500/20'
+                      : 'bg-abyss-800/30 text-abyss-300 border border-abyss-500/20 hover:border-gold-500/20'
                   }`}
                 >
                   <span>{step.icon}</span>
@@ -266,7 +266,7 @@ function App() {
             <pre className="bg-abyss-900 rounded-lg p-4 text-xs text-abyss-100 overflow-auto max-h-60 border border-abyss-600/30 mb-4">
               {exportCharacter(character)}
             </pre>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button onClick={handleExport} className="fantasy-btn">
                 ⬇ Als JSON-Datei herunterladen
               </button>
@@ -279,7 +279,7 @@ function App() {
       )}
 
       {/* Footer */}
-      <footer className="border-t border-gold-500/20 mt-8 py-4 text-center text-xs text-abyss-400">
+      <footer className="border-t border-gold-500/20 mt-8 py-4 text-center text-xs text-abyss-300">
         <p className="font-cinzel">DSA Heldenerschaffungstool — Das Schwarze Auge</p>
         <p className="font-lora mt-1">Basiert auf den Regeln des Regelwerks von Ulisses Spiele</p>
       </footer>

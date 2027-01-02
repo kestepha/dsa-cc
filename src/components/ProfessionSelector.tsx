@@ -102,7 +102,7 @@ export default function ProfessionSelector() {
             onChange={e => setQuery(e.target.value)}
             onKeyDown={move}
             aria-controls="profession-list"
-            className="w-full mb-2 bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400"
+            className="w-full mb-2 bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-300 focus:outline-none focus:border-gold-400"
           />
           <ul id="profession-list" role="listbox" aria-label="Profession" tabIndex={0} onKeyDown={move}
             className="max-h-[28rem] overflow-y-auto rounded border border-gold-500/30 bg-abyss-800/60 focus:outline-none focus:border-gold-400">

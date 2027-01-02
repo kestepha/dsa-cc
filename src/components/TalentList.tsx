@@ -24,9 +24,12 @@ function TalentGroups() {
                 const increase = canIncreaseTalent(character, t);
                 return (
                 <tr key={t.name} className="border-b border-gold-500/5 last:border-0">
-                  <td className={`py-0.5 pr-2 ${values[t.name] > 0 ? 'text-gold-300' : ''}`}>{t.name}</td>
-                  <td className="py-0.5 pr-2 text-abyss-300 whitespace-nowrap">{t.probe.join('/')}</td>
-                  <td className="py-0.5 pr-2 text-abyss-300 text-center">{t.sf}</td>
+                  <td className={`py-0.5 pr-2 ${values[t.name] > 0 ? 'text-gold-300' : ''}`}>
+                    {t.name}
+                    <span className="block sm:hidden text-[10px] text-abyss-300">{t.probe.join('/')} · SF {t.sf}{bought > 0 && ` · ${getTalentAP(character, t)} AP`}</span>
+                  </td>
+                  <td className="hidden sm:table-cell py-0.5 pr-2 text-abyss-300 whitespace-nowrap">{t.probe.join('/')}</td>
+                  <td className="hidden sm:table-cell py-0.5 pr-2 text-abyss-300 text-center">{t.sf}</td>
                   <td className="py-0.5 pr-1 w-6">
                     <button
                       onClick={() => changeTalent(t, -1)}
@@ -38,7 +41,7 @@ function TalentGroups() {
                       −
                     </button>
                   </td>
-                  <td className={`py-0.5 text-center font-semibold w-8 ${values[t.name] > 0 ? 'text-gold-400' : 'text-abyss-400'}`}>{values[t.name]}</td>
+                  <td className={`py-0.5 text-center font-semibold w-8 ${values[t.name] > 0 ? 'text-gold-400' : 'text-abyss-300'}`}>{values[t.name]}</td>
                   <td className="py-0.5 pl-1 w-6">
                     <button
                       onClick={() => changeTalent(t, 1)}
@@ -50,7 +53,7 @@ function TalentGroups() {
                       +
                     </button>
                   </td>
-                  <td className="py-0.5 pl-2 w-14 text-right text-xs text-abyss-300 whitespace-nowrap">{bought > 0 && `${getTalentAP(character, t)} AP`}</td>
+                  <td className="hidden sm:table-cell py-0.5 pl-2 w-14 text-right text-xs text-abyss-300 whitespace-nowrap">{bought > 0 && `${getTalentAP(character, t)} AP`}</td>
                 </tr>
                 );
               })}

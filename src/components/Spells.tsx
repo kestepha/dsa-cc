@@ -217,7 +217,7 @@ export default function Spells() {
             onChange={e => filter(setQuery)(e.target.value)}
             placeholder={`Name oder Verbreitung suchen, z. B. ${magic ? '„Flim“ oder „Hexen“' : '„Bann“ oder „Boron“'} …`}
             aria-label={`${title} durchsuchen`}
-            className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-400 focus:outline-none focus:border-gold-400"
+            className="w-full bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-parchment-100 font-lora placeholder-abyss-300 focus:outline-none focus:border-gold-400"
           />
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Art">
             {(['', ...kinds] as const).map(k => (
@@ -296,7 +296,7 @@ export default function Spells() {
                     </select>
                   )}
                   {s.needs && <div className="text-xs text-abyss-300">Voraussetzung: {s.needs} FW 10</div>}
-                  {s.spread && <div className="text-xs text-abyss-400 line-clamp-2" title={s.spread}>{s.spread}</div>}
+                  {s.spread && <div className="text-xs text-abyss-300 line-clamp-2" title={s.spread}>{s.spread}</div>}
                   <button
                     onClick={() => learnSpell(s)}
                     disabled={!learn.allowed}
@@ -305,7 +305,7 @@ export default function Spells() {
                   >
                     Lernen · {getSpellLearnCost(s)} AP
                   </button>
-                  {!learn.allowed && <span className="text-[10px] text-abyss-400">{learn.reason}</span>}
+                  {!learn.allowed && <span className="text-[10px] text-abyss-300">{learn.reason}</span>}
                 </article>
               );
             })}

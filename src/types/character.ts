@@ -88,9 +88,17 @@ export interface DerivedValueInfo {
 export type TraitKind = 'vorteil' | 'nachteil' | 'allgemein' | 'kampf' | 'magisch' | 'karmal';
 
 // Aus „Voraussetzungen“ gelesene, prüfbare Bedingungen (gelten ab `level`); der Rest steht nur als Text in `prerequisites`
-export type TraitCheck =
-  | { level: number; type: 'property'; property: PropertyKey; min: number }
-  | { level: number; type: 'trait' | 'forbid'; trait: string; min: number };
+export type TraitCheck = { level: number } & TraitCondition;
+export type TraitCondition =
+  | { type: 'property'; property: PropertyKey; min: number }
+  // `specs`: nur mit einer dieser Spezifikationen bzw. Auswahlen, `same`: mit derselben wie der Eintrag, `when`: gilt nur, wenn der Eintrag diese hat
+  | { type: 'trait' | 'forbid'; trait: string; min: number; specs?: string[]; same?: boolean; when?: string }
+  | { type: 'talent' | 'combat' | 'spell'; name?: string; min: number } // ohne Name: das Talent bzw. der Zauber aus der Spezifikation
+  | { type: 'species' | 'culture'; ids: string[]; label: string; not?: boolean } // leere ids: Spezies, die kein Held haben kann
+  | { type: 'lead'; min: number } // Leiteigenschaft der Tradition
+  | { type: 'blood' } // kein zweiter Ahnenblut-Vorteil
+  | { type: 'limit'; max: number } // so oft wählbar
+  | { type: 'any'; of: TraitCondition[]; count?: number; label?: string }; // „oder“; count: so viele davon
 
 // Auswahl eines Eintrags mit eigenem Preis, z. B. eine Persönlichkeitsschwäche oder ein Gift
 export interface TraitOption {

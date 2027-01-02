@@ -91,7 +91,7 @@ export default function CultureSelector() {
               onKeyDown={e => { if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openList(); } }}
               className="w-full flex items-center justify-between gap-2 bg-abyss-900/50 border border-gold-500/30 rounded px-4 py-2 text-left font-cinzel text-parchment-100 hover:border-gold-500/60 focus:outline-none focus:border-gold-400 transition-all"
             >
-              <span className={selected ? '' : 'text-abyss-400'}>{selected?.name ?? 'Kultur auswählen …'}</span>
+              <span className={selected ? '' : 'text-abyss-300'}>{selected?.name ?? 'Kultur auswählen …'}</span>
               <span className={`text-gold-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>
             </button>
 
