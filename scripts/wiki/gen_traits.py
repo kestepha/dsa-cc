@@ -33,6 +33,10 @@ COMBINED = {'SF_Paktgeschenke-Elementar.html': 'SF_Paktgeschenke.html', 'SF_Pakt
             'msf_Homunculusfaehigkeiten.html': 'msf_Homunculusfaehigkeiten.html'}
 # Seiten, die keine Kategorieseite verlinkt (aus „Wege der Vereinigungen“)
 UNLISTED = {'GuterGeschmack.html': 'vorteile', 'SchlechterGeschmack.html': 'nachteile'}
+# SF ohne eigene Seite: Artikel, der sie als „Name · 20 AP … Voraussetzungen: …“ beschreibt
+IN_ARTICLES = {'grundregeln/animierte-konstrukte-golems-golemiden-homunculi-automaten.html': ['Zauberbindung', 'Magischer Meisterkonstrukteur', 'Mechanopathische Automaten']}
+# Regelseite mit AP je Steigerungsfaktor, steht in keiner SF-Liste
+THESIS = 'Herstellung/herstellung-von-magischen-artefakten/artefaktthesen/beispielhafte-artefaktthesen/artefaktthese-der-effizienz.html'
 # Schreibfehler und abweichende Namen in den Voraussetzungen
 FIXES = {'Malen & Zeichen': 'Malen & Zeichnen', 'Geschichtswisse': 'Geschichtswissen', 'Intuition 13': 'IN 13', 'Nachtteil': 'Nachteil',
          'Aninmisten': 'Animisten', 'Aninisten': 'Animisten', 'Tairachschamanen': 'Tairachschamane', 'Sonderferigkeit': 'Sonderfertigkeit',
@@ -41,13 +45,18 @@ FIXES = {'Malen & Zeichen': 'Malen & Zeichnen', 'Geschichtswisse': 'Geschichtswi
          'Der Held muss der Kultur Thorwaler angehören': 'Kultur Thorwaler', 'Der Held muss der Kultur Orkland angehören': 'Kultur Orkland',
          'alle genannten Talente 4': 'Körperbeherrschung 4, Kraftakt 4', 'Unfähig in den genannten Talenten': 'Unfähig Körperbeherrschung, kein Nachteil Unfähig Kraftakt',
          'Animisten in der Ausprägung Tierkrieger': 'Animisten', 'Stufe II;': 'Stufe II:',
-         'ggf. Vorteil Zauberer, Leiteigenschaft': 'ggf. Vorteil Zauberer mit Leiteigenschaft'}
+         'ggf. Vorteil Zauberer, Leiteigenschaft': 'ggf. Vorteil Zauberer mit Leiteigenschaft',
+         # „und“ statt Komma
+         'Alchimie 12 und mindestens': 'Alchimie 12, mindestens', 'Heilkunde Gift 10 und mindestens': 'Heilkunde Gift 10, mindestens',
+         'Magiekunde 8 und je nach': 'Magiekunde 8, je nach', 'Magiekunde 10 und für': 'Magiekunde 10, für', 'Animatio 12 mit der Erweiterung Schlauer Gegenstand und': 'Animatio 12, Erweiterung Schlauer Gegenstand,',
+         'Alchimie 12 und entweder der Vorteil Zauberer oder die Sonderfertigkeit': 'Alchimie 12, Vorteil Zauberer oder Sonderfertigkeit',
+         'Alchimie 12 und die zum Rezept passende Sonderfertigkeit Meister der Elixiere, Meister der Gifte oder': 'Alchimie 12, Sonderfertigkeit Meister der Elixiere oder Meister der Gifte oder'}
 LEVEL = 'XIII|XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I'
 report = []
 
 def base_and_levels(name):
     name = re.sub(r'\b(I)/(?:II/)*(II|III|IV|V)\b', r'\1-\2', name)
-    m = re.match(rf'^(.*?)\s+({LEVEL})\s*-\s*({LEVEL})(\s*\(.*\))?\s*$', name)
+    m = re.match(rf'^(.*?)\s+({LEVEL})\s*[-–]\s*({LEVEL})(\s*\(.*\))?\s*$', name)
     if m: return (m.group(1) + (m.group(4) or '')).strip(), ROMAN.index(m.group(3)) + 1
     return name, 1
 num = lambda s: [int(x) for x in re.findall(r'\d+', s)]
@@ -128,6 +137,17 @@ def combined_entries(page):
     assert out, 'Sammelseite ohne Einträge: hat sich das Format geändert?'
     return out
 
+def article_entries():
+    out = []
+    plain = lambda path: re.sub(r' (?=[,;.])', '', clean(re.sub(r'<(style|script)\b.*?</\1>', '', main_html(fetch(path)), flags=re.S)))
+    for path, names in IN_ARTICLES.items():
+        text = plain(path)
+        for name in names:
+            ap, need = re.search(re.escape(name) + r' · (\d+) AP .*?Voraussetzungen: (.*?)\.(?= [A-ZÄÖÜ➤])', text).groups()
+            out.append((path, name, [f'AP-Wert: {ap} Abenteuerpunkte', f'Voraussetzungen: {need}']))
+    need, ap = re.search(r'Voraussetzungen: (.*?) AP-Wert: ((?:[A-D] \d+ AP(?: · )?)+)', plain(THESIS)).groups()
+    return out + [(THESIS, 'Artefaktthese der Effizienz', ['AP-Wert: ' + re.sub(r'([A-D]) (\d+) AP', r'\1: \2 Abenteuerpunkte', ap).replace(' · ', ', ').strip(), f'Voraussetzungen: {need}'])]
+
 # --- traits
 idx = json.load(open(os.path.join(CACHE, 'traits.json')))
 idx.update({p: {'group': g, 'root': ''} for p, g in UNLISTED.items()})
@@ -135,6 +155,7 @@ traits, seen_ids = [], {}
 with ThreadPoolExecutor(24) as pool: pages = list(pool.map(fetch, idx))  # einzeln dauert das Lesen Minuten
 entries = [(p, info, *page_lines(page)) for (p, info), page in zip(idx.items(), pages) if p not in COMBINED]
 entries += [(p, {'group': 'magisch', 'root': root}, title, lines) for u, root in COMBINED.items() for p, title, lines in combined_entries(fetch(u))]
+entries += [(p, {'group': 'magisch', 'root': 'allgemeine_magische_sonderfertigkeitauswahl.html'}, title, lines) for p, title, lines in article_entries()]
 old_rows = json.load(open(os.path.join(DATA, 'traits.json')))
 old_ids = {r['url'].replace(BASE, ''): r['id'].split(':')[1] for r in old_rows}  # gleiche Namen je Pakt: die ID hängt an der Seite
 for p, info, title, lines in entries:

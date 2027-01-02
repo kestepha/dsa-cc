@@ -4,7 +4,7 @@
 
 Schreibt combatTechniques.json, languages.json und spells.json (ohne Zielordner nach src/data/).
 """
-import json, os, re, sys, textwrap
+import concurrent.futures as cf, json, os, re, sys, textwrap
 from crawl import nav_links
 from wikilib import BASE, DATA, clean, fetch, field, main_html, page_lines
 
@@ -13,6 +13,8 @@ PROP = {'Mut': 'MU', 'Klugheit': 'KL', 'Intuition': 'IN', 'Charisma': 'CH', 'Fin
 # Listenseite -> Art; Einträge sind Links der Form zauber.html?zauber=Name
 SPELL_LISTS = {'zauberauswahl.html': 'Zauber', 'ritualauswahl.html': 'Ritual', 'zaubertrickauswahl.html': 'Zaubertrick',
                'liturgieauswahl.html': 'Liturgie', 'zeremonieauswahl.html': 'Zeremonie', 'segenauswahl.html': 'Segnung'}
+# Liturgien aus „Wege der Vereinigungen“, die in Professionspaketen stecken; die Liturgieliste führt sie nicht
+UNLISTED = ['WdV-Lit_ErregungKontrollieren.html', 'WdV-Lit_GespiegelteGefuehle.html', 'WdV-Lit_HandDerLust.html']
 # Magische Handlungen: Listenseite -> Traditionen, die sie als einzige lernen können
 ACTION_LISTS = {'animistenkraftauswahl.html': 'Animisten', 'elfenliedauswahl.html': 'Elfen', 'verzerrte_elfenliedauswahl.html': 'Nachtalben',
                 'schelmenstreichauswahl.html': 'Schelme', 'zaubermelodieauswahl.html': 'Zauberbarden', 'zauberruneauswahl.html': 'Runenschöpfer',
@@ -100,7 +102,10 @@ def spells():
     """Name, Art und Link aus den Listen; Probe, Steigerungsfaktor, Merkmal/Aspekt und Verbreitung von der Seite des Eintrags."""
     out = []
     for page, kind in [*SPELL_LISTS.items(), *((p, 'Magische Handlung') for p in ACTION_LISTS)]:
-        for href, name in action_links(page) if page in ACTION_PAGES else query_links(fetch(page)):
+        links = action_links(page) if page in ACTION_PAGES else query_links(fetch(page))
+        if kind == 'Liturgie': links = links + [(p, page_lines(fetch(p))[0]) for p in UNLISTED]
+        with cf.ThreadPoolExecutor(6) as ex: list(ex.map(fetch, [h for h, _ in links]))  # vorab laden, einzeln dauert es Minuten
+        for href, name in links:
             _, lines = page_lines(fetch(href))
             s = {'name': name, 'kind': kind, 'url': BASE + href}
             probe = re.findall(r'\b(MU|KL|IN|CH|FF|GE|KO|KK)\b', field(lines, 'Probe').split('(')[0])  # ohne '(modifiziert durch SK)'

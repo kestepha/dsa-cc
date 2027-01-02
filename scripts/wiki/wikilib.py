@@ -60,6 +60,7 @@ def page_lines(page):
     if not title:  # manche Seiten haben keine Überschrift, nur <title>Name - DSA Regel-Wiki</title>
         t = re.search(r'<title>(.*?)\s*-\s*DSA Regel-Wiki', page)
         title = clean(t.group(1)) if t else ''
+    b = re.sub(r'<(style|script)[^>]*>.*?</\1>', '', b, flags=re.S)
     b = re.sub(r'<br\s*/?>|</p>|</h\d>|</li>|</div>', '\n', b)
     s = html.unescape(re.sub(r'<[^>]+>', '', b)).replace('\xa0', ' ')
     return title, [re.sub(r'\s+', ' ', l).strip() for l in s.split('\n') if l.strip()]
@@ -99,3 +100,15 @@ def slug(name):
     """Stabile ID aus einem deutschen Namen ('Hügelzwerge' -> 'huegelzwerge')."""
     s = name.lower().replace('ä', 'ae').replace('ö', 'oe').replace('ü', 'ue').replace('ß', 'ss')
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
+
+
+def profession_packs(page):
+    """(Überschrift, [(Paketname, AP)], Inhalt) einer Professionsseite; ohne Pakete ist es eine Übersicht."""
+    m = re.sub(r'<(style|script)[^>]*>.*?</\1>', '', main_html(page), flags=re.S)
+    h = re.search(r'<h[12][^>]*>(.*?)</h[12]>', m, re.S)
+    packs = []
+    nav = re.search(r'<nav[^>]*aria-label="[^"]*"[^>]*>(.*?)</nav>', m, re.S)
+    for a in re.findall(r'<a [^>]*>(.*?)</a>', nav[1], re.S) if nav else []:
+        if k := re.search(r'^(.*?)\s*(\d+) AP$', clean(a)): packs.append((k[1], int(k[2])))
+    if not packs and (k := re.search(r'(?:Professionspaket|AP-Wert ?:?) (\d[\d ]*) A', clean(m))): packs = [('', int(k[1].replace(' ', '')))]  # einmal steht dort '29 6'
+    return clean(h[1]) if h else '', packs, m

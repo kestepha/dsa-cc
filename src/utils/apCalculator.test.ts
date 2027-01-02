@@ -397,7 +397,7 @@ describe('Zauber & Liturgien lernen', () => {
       store().setErfahrungsgrad(eg);
       return [values(), rudel(), store().character.properties.MU, getProfessionPackage(store().character)?.apCost];
     };
-    expect(at('kompetent')).toEqual([[12, 8], [1], 13, 474]);
+    expect(at('kompetent')).toEqual([[12, 8], [1], 15, 474]);
     expect(at('meisterlich')).toEqual([[12, 12], [2], 16, 674]);
     expect(at('legendär').slice(0, 2)).toEqual([[12, 12], [2]]); // darüber gilt weiter „Meisterlich“
     expect([at('unerfahren')[0], at('unerfahren')[3]]).toEqual([[10, undefined], 380]); // darunter „Erfahren“
@@ -821,7 +821,7 @@ describe('Profession', () => {
   });
 
   it('names the bound artefact instead of Bindung (Dämonen)', () => {
-    const bindings = (id: string) => PROFESSIONS.find(p => p.id === id)!.packageTraits!.filter(t => t.id.includes(':bindung-')).map(t => [t.id, t.spec ?? t.option]);
+    const bindings = (id: string) => PROFESSIONS.find(p => p.id === id)!.packageTraits!.filter(t => t.id.includes(':bindung-')).map(t => [t.id, t.spec ?? t.option]).sort();
     expect(bindings('adoru-magier-dorukha-goetterblut')).toEqual([['magisch:bindung-des-stabes', 'Adoru-Zepter']]);
     expect(bindings('weissmagier-der-schule-des-magischen-wissens-zu-methumis')).toEqual([['magisch:bindung-des-stabes', undefined]]);
     for (const id of ['rashduler-daemonologe', 'schwarzmagier-nach-shanada-von-ben-oni', 'schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak'])
@@ -877,15 +877,7 @@ describe('Profession', () => {
       return wiki && Number(wiki[1]) !== cost ? [[p.id, Number(wiki[1]), cost]] : [];
     }));
     // Entschieden: es gilt die SF. Neue Abweichungen nach einem Wiki-Lauf erst prüfen, dann hier eintragen
-    expect(differing.sort()).toEqual([
-      ['adoru-magier-dorukha-goetterblut', 155, 130],
-      ['diener-der-erdmutter', 125, 130],
-      ['herr-der-erde-luftherr', 125, 130],
-      ['klingensaengerin-der-shakagra', 125, 135],
-      ['levthanpriester', 125, 100],
-      ['qabaloth-der-nachtwinde', 155, 165],
-      ['zauberweber-der-shakagra', 125, 135],
-    ]);
+    expect(differing).toEqual([['levthanpriester', 125, 100]]);
   });
 
   it('shows spells only for Zauberer or Geweihter', () => {
@@ -1185,6 +1177,36 @@ describe('Pakete aus dem umgebauten Wiki', () => {
     const both = pkg('soldatin', '', { professionChoices: { 'kt:0': ['Schwerter'], 'kt:1': ['Stangenwaffen'] } });
     expect(both.combatTechniques).toMatchObject({ Schwerter: 12, Stangenwaffen: 10 });
     expect(pkg('soldatin', 'bogenschuetze-in').combatChoices.map(c => c.value)).toEqual([10]);
+  });
+
+  it('carries the SF, recipes and liturgies that packages used to name only as text', () => {
+    const traits = (id: string, variant = '') => pkg(id, variant).traits.filter(t => t.free).map(t => [t.id, t.option].filter(Boolean).join(' '));
+    expect(traits('artefaktmagier-brillant')).toEqual(expect.arrayContaining(['magisch:matrixgeber', 'magisch:artefaktthese-der-effizienz A']));
+    expect(traits('artefaktmagier-brillant', 'effizienzthese-c').filter(t => t.startsWith('magisch:artefaktthese'))).toEqual(['magisch:artefaktthese-der-effizienz C']);
+    const secret = (name: string) => `allgemein:berufsgeheimnisse-geheimwissen ${name}`;
+    expect(traits('intuitiver-alchimist-brillant')).toEqual(expect.arrayContaining(['magisch:alchimie-ohne-ruecksicht-auf-verluste', 'allgemein:meister-der-elixiere', ...['Rachenputzer', 'Seifenblasen-Packesel', 'Antidot', 'Hylailer Feuer', 'Feuerwerk'].map(secret)]));
+    expect(traits('intuitiver-zauberschmied-brillant')).toEqual(expect.arrayContaining(['magisch:einmalartefakt', 'magisch:vielfachartefakt', 'magisch:magischer-meisterschmied', 'magisch:zaubertrick-artefakt', 'magisch:ungesehene-zeichen']));
+    store().setErfahrungsgrad('meisterlich');
+    expect(pkg('homunculusalchimist-salamandrischer-homunculus').traits.map(t => t.option ?? t.id)).toEqual(expect.arrayContaining(['Salamandrischer Homunculus', 'magisch:zauberbindung']));
+    const rahja = { ...store().character, professionId: 'rahjasutra-meister', professionVariant: 'rahjageweihte-r-rahjasutra-meister-in' };
+    expect(getSpellEntries(rahja).find(e => e.name === 'Hand der Lust')).toMatchObject({ value: 5, kind: 'Liturgie' });
+    expect(pkg('baburiner-kriegerin').traits.find(t => t.id === 'allgemein:befehl-sichelangriff')).toMatchObject({ level: 1 }); // verlangt, kostet extra
+    // Was Text bleibt: Zaubererweiterungen kennt die App nicht
+    const left = PROFESSIONS.flatMap(p => [p, ...(p.variants ?? [])].flatMap(o => (o.notes ?? []).filter(n => /^(?!Vorteil |.*Nachteil |Tradition ).*AP\)$/.test(n))));
+    expect([...new Set(left)]).toEqual(['Animatio: Schlauer Gegenstand (4 AP)', 'Stein Wandle: Längere Wirkungsdauer I (3 AP)', 'Stein Wandle: Längere Wirkungsdauer II (6 AP)']);
+  });
+
+  it('writes requirements as readable text, whatever the page layout', () => {
+    const text = (id: string) => PROFESSIONS.find(p => p.id === id)!.prerequisites;
+    expect(text('scharlatan')).toBe('Vorteil Zauberer (25 AP), Sonderfertigkeit Tradition (Scharlatane) (125 AP)');
+    expect(text('priesterin-der-vier-ojomyaa')).toContain('Nachteil Prinzipientreue II (Kult der Vier) (–20 AP), Nachteil Verpflichtungen II (Tempel) (–20 AP)');
+    expect(PROFESSIONS.filter(p => /^Voraussetzung/.test(p.prerequisites)).map(p => p.id)).toEqual([]);
+  });
+
+  it('takes the requirements a profession page names', () => {
+    expect(pkg('ritter').traits.find(t => t.id === 'vorteil:adel')).toMatchObject({ level: 1 });
+    expect(PROFESSIONS.find(p => p.id === 'garether-kriegerin')!.minProperties).toMatchObject({ MU: 13 }); // für Lanzenangriff
+    expect(PROFESSIONS.find(p => p.id === 'thorwalsche-godi')!.cultureConstraint).toEqual(['thorwaler']);
   });
 
   it('lets the Haremswächter pick Finte I or Wuchtschlag I, each with its own minimum', () => {

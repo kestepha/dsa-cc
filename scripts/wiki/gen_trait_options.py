@@ -91,6 +91,8 @@ def item_prices():
         else: report.append(f'{name}: keine Komplexität auf {ITEMS[name]}')
     return out
 
+# Laut „Homunculus-Rezept“ braucht jede Art ein eigenes Berufsgeheimnis, die Tabelle nennt nur den Alraunigen; der Preis steht in den Paketen der Homunculusalchimisten
+HOMUNCULI = ['Salamandrischer Homunculus', 'Homunculushündchen', 'Homunculus Lemmini', 'Flatter-Homunculus']
 SECRET_ALIAS = {'Gumijok verarbeiten': 'Epharit (Gumijok)'}
 # Prüfbarer Teil der Voraussetzungen; der Rest (z. B. „Spezies Elf“) bleibt nur Text
 def needs(text, secret_names):
@@ -122,6 +124,7 @@ def secrets():
                 if prereq and not old.get('prerequisites'): old['prerequisites'] = prereq
                 continue
             out[name] = opt(name, int(ap), group=section, prerequisites=re.sub(r'\s+,', ',', prereq))
+    for kind in HOMUNCULI: out[kind] = opt(kind, 20, group='Alchimie', prerequisites='Alchimie 12')
     for o in out.values():
         checks = needs(o.get('prerequisites', ''), list(out))
         if checks: o['needs'] = checks
@@ -160,6 +163,7 @@ patch = {
     'nachteil:schlechte-eigenschaft': {'options': flaws('nachteil.html?nachteil=Schlechte+Eigenschaft', 'SchlechteEigenschaft.html') + [manual('Andere')], 'once': True, 'maxOptions': 2},
     'allgemein:berufsgeheimnisse-geheimwissen': {'options': secrets() + [manual('Anderes Berufsgeheimnis')], 'once': True},
     'allgemein:fertigkeitsspezialisierung-talente': {'options': specialisations(), 'rankedOptions': True},
+    'magisch:artefaktthese-der-effizienz': {'options': [opt(f, c) for f, c in zip('ABCD', (10, 15, 20, 25))], 'once': True},
     'magisch:bindung-daemonen': {'options': [opt(d, c) for d, c in zip(DEMONS, (10, 20, 40))], 'once': True},
     'magisch:wahrer-name-spezieller-daemon': {'options': [opt(d, c, specLabel='Dämon') for d, c in zip(DEMONS, (10, 20, 30))]},
     **{f'magisch:{v}': {'costs': [0]} for v in ('blutdurst-der-fledermaus', 'gestaltwandlung', 'hypnose', 'blick-des-gargyls')},  # beherrschen Vampire bzw. Gargyle von Anfang an

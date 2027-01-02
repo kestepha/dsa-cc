@@ -1,0 +1,924 @@
+{
+ "professions": [
+  {"id": "achazschamane", "name": "Achazschamane", "category": "geweihte", "page": "professionen/geweihte/achazschamane.html"},
+  {"id": "achazstammeskrieger", "name": "Achazstammeskrieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/achazstammeskrieger.html", "pack": "Grundpaket", "variants": [
+    {"id": "bruthueter", "name": "Bruthüter", "pack": "Bruthüter"},
+    {"id": "tempelwaechter", "name": "Tempelwächter", "pack": "Tempelwächter"}
+  ]},
+  {"id": "adersin-schwertgeselle", "name": "Adersin-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/adersin-schwertgeselle.html", "pack": "Adersin-Schwertgeselle"},
+  {"id": "adlige", "name": "Adlige", "category": "profane", "page": "Pro_Weltlich/profane/adlige.html", "fixes": {"prerequisites": {"wiki": "", "app": "Vorteil Adel (5-15 AP)"}, "requiredTraits": {"wiki": null, "app": [{"id": "vorteil:adel", "level": 1, "spec": "5-15 AP"}]}, "packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Rechtskunde"}]}, "languageAP": {"wiki": null, "app": {"ap": 8, "scripts": true}}, "combatTechniques": {"wiki": null, "app": {"Bögen": 10, "Dolche": 8}}, "combatChoices": {"wiki": null, "app": [{"count": 1, "value": 10, "options": ["Hiebwaffen", "Schwerter"]}]}, "talents": {"wiki": null, "app": {"Körperbeherrschung": 3, "Kraftakt": 2, "Reiten": 6, "Selbstbeherrschung": 4, "Sinnesschärfe": 3, "Tanzen": 3, "Zechen": 2, "Bekehren & Überzeugen": 5, "Einschüchtern": 3, "Etikette": 6, "Menschenkenntnis": 5, "Überreden": 4, "Willenskraft": 5, "Fährtensuchen": 2, "Orientierung": 3, "Tierkunde": 3, "Wildnisleben": 2, "Geographie": 4, "Geschichtswissen": 5, "Götter & Kulte": 4, "Kriegskunst": 4, "Rechnen": 4, "Rechtskunde": 7, "Sagen & Legenden": 4, "Metallbearbeitung": 2, "Brett- & Glücksspiel": 3}}}},
+  {"id": "adlige-der-miniwatu", "name": "Adlige der Miniwatu", "category": "profane", "page": "Pro_Weltlich/profane/adlige-der-miniwatu.html", "pack": "Grundpaket", "variants": [
+    {"id": "mit-talentstil", "name": "Mit Talentstil", "pack": "Mit Talentstil"}
+  ]},
+  {"id": "adoru-magier-dorukha-goetterblut", "name": "Adoru-Magier (Dorukha / Götterblut)", "category": "zauberer", "page": "Pro_Zauberer/adoru-magier/adoru-magier-dorukha-goetterblut.html", "pack": "Feuer", "fixes": {"packageTraits": {"wiki": null, "app": [{"id": "magisch:bindung-des-stabes", "level": 1, "spec": "Adoru-Zepter"}]}, "languageAP": {"wiki": null, "app": {"ap": 6, "scripts": true}}, "combatTechniques": {"wiki": null, "app": {"Dolche": 8, "Hiebwaffen": 8}}, "talents": {"wiki": null, "app": {"Körperbeherrschung": 3, "Selbstbeherrschung": 4, "Sinnesschärfe": 4, "Etikette": 6, "Menschenkenntnis": 4, "Verkleiden": 3, "Willenskraft": 4, "Orientierung": 1, "Tierkunde": 2, "Geschichtswissen": 5, "Götter & Kulte": 4, "Magiekunde": 6, "Rechnen": 4, "Rechtskunde": 2, "Sagen & Legenden": 3, "Sphärenkunde": 4, "Alchimie": 6, "Heilkunde Gift": 1, "Malen & Zeichnen": 3, "Metallbearbeitung": 1, "Musizieren": 2, "Steinbearbeitung": 3}}, "spells": {"wiki": null, "app": [{"name": "Manifesto", "value": 8, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Manifesto"}, {"name": "Drachenleib", "value": 2, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Drachenleib"}, {"name": "Flammenwand", "value": 6, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Flammenwand"}, {"name": "Ignifaxius", "value": 7, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Ignifaxius"}, {"name": "Ignisphaero", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Ignisphaero"}, {"name": "Brandform", "value": 6, "kind": "Ritual", "url": "https://dsa.ulisses-regelwiki.de/ritual.html?ritual=Brandform"}, {"name": "Reinheit der Lohe", "value": 3, "kind": "Ritual", "url": "https://dsa.ulisses-regelwiki.de/ritual.html?ritual=Reinheit+der+Lohe"}]}, "spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Feuerspiel", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerspiel"}, {"name": "Feuerfinger", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerfinger"}, {"name": "Flammenhaar", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Flammenhaar"}, {"name": "Elementarling", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Elementarling"}, {"name": "Körperpflege", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=K%C3%B6rperpflege"}, {"name": "Schminken", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schminken"}, {"name": "Schmutzabweisend", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schmutzabweisend"}, {"name": "Steinempathie", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Steinempathie"}]}]}}, "variants": [
+    {"id": "humus", "name": "Humus", "pack": "Humus", "fixes": {"removeSpells": {"wiki": null, "app": ["Brandform", "Drachenleib", "Flammenwand", "Ignifaxius", "Ignisphaero", "Manifesto", "Reinheit der Lohe"]}, "spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Feuerspiel", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerspiel"}, {"name": "Feuerfinger", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerfinger"}, {"name": "Flammenhaar", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Flammenhaar"}, {"name": "Elementarling", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Elementarling"}, {"name": "Körperpflege", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=K%C3%B6rperpflege"}, {"name": "Schminken", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schminken"}, {"name": "Schmutzabweisend", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schmutzabweisend"}, {"name": "Steinempathie", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Steinempathie"}]}]}, "spells": {"wiki": null, "app": {"Dornenwand": 6, "Eichenleib": 2, "Humofaxius": 7, "Humosphaero": 4, "Manifesto": 8, "Pflanzenform": 6, "Weisheit der Bäume": 3}}}},
+    {"id": "luft", "name": "Luft", "pack": "Luft", "fixes": {"removeSpells": {"wiki": null, "app": ["Brandform", "Drachenleib", "Flammenwand", "Ignifaxius", "Ignisphaero", "Manifesto", "Reinheit der Lohe"]}, "spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Feuerspiel", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerspiel"}, {"name": "Feuerfinger", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerfinger"}, {"name": "Flammenhaar", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Flammenhaar"}, {"name": "Elementarling", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Elementarling"}, {"name": "Körperpflege", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=K%C3%B6rperpflege"}, {"name": "Schminken", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schminken"}, {"name": "Schmutzabweisend", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schmutzabweisend"}, {"name": "Steinempathie", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Steinempathie"}]}]}, "spells": {"wiki": null, "app": {"Federleib": 2, "Freiheit der Wolken": 3, "Manifesto": 8, "Orcanofaxius": 7, "Orcanosphaero": 4, "Sturmwand": 6, "Wirbelform": 6}}}},
+    {"id": "wasser", "name": "Wasser", "pack": "Wasser", "fixes": {"removeSpells": {"wiki": null, "app": ["Brandform", "Drachenleib", "Flammenwand", "Ignifaxius", "Ignisphaero", "Manifesto", "Reinheit der Lohe"]}, "spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Feuerspiel", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerspiel"}, {"name": "Feuerfinger", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerfinger"}, {"name": "Flammenhaar", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Flammenhaar"}, {"name": "Elementarling", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Elementarling"}, {"name": "Körperpflege", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=K%C3%B6rperpflege"}, {"name": "Schminken", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schminken"}, {"name": "Schmutzabweisend", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schmutzabweisend"}, {"name": "Steinempathie", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Steinempathie"}]}]}, "spells": {"wiki": null, "app": {"Aquafaxius": 7, "Aquasphaero": 4, "Brandungsleib": 2, "Ergebenheit der Wogen": 3, "Manifesto": 8, "Wellenwand": 6, "Wogenform": 6}}}},
+    {"id": "erz", "name": "Erz", "pack": "Erz", "fixes": {"removeSpells": {"wiki": null, "app": ["Drachenleib", "Flammenwand", "Ignifaxius", "Ignisphaero", "Brandform", "Reinheit der Lohe"]}, "spells": {"wiki": null, "app": {"Archofaxius": 7, "Archosphaero": 4, "Basaltleib": 2, "Steinwand": 6, "Erhabenheit des Marmors": 3, "Felsenform": 6}}}}
+  ]},
+  {"id": "adoru-schwertkaempfer-shindai", "name": "Adoru-Schwertkämpfer (Shindai)", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/adoru-schwertkaempfer-shindai.html", "pack": "Erz-Shindai", "fixes": {"apCost": {"wiki": 310, "app": 291}, "minProperties": {"wiki": {"FF": 13, "GE": 13, "KO": 13, "KK": 13}, "app": {"FF": 13, "GE": 13, "KO": 13}}, "packageTraits": {"wiki": [{"id": "kampf:belastungsgewoehnung", "level": 1}, {"id": "kampf:schnellziehen", "level": 1}, {"id": "kampf:vorstoss", "level": 1}, {"id": "kampf:wuchtschlag", "level": 1}], "app": [{"id": "kampf:belastungsgewoehnung", "level": 1}, {"id": "kampf:schnellziehen", "level": 1}, {"id": "kampf:vorstoss", "level": 1}]}, "talents": {"wiki": {"Körperbeherrschung": 5, "Kraftakt": 7, "Selbstbeherrschung": 7, "Sinnesschärfe": 5, "Einschüchtern": 4, "Etikette": 4, "Menschenkenntnis": 2, "Willenskraft": 3, "Fährtensuchen": 2, "Orientierung": 2, "Wildnisleben": 2, "Götter & Kulte": 2, "Kriegskunst": 6, "Rechnen": 3, "Rechtskunde": 3, "Sagen & Legenden": 2, "Heilkunde Gift": 3, "Heilkunde Wunden": 4, "Metallbearbeitung": 3}, "app": {"Körperbeherrschung": 5, "Kraftakt": 5, "Selbstbeherrschung": 7, "Sinnesschärfe": 5, "Einschüchtern": 4, "Etikette": 4, "Menschenkenntnis": 2, "Willenskraft": 3, "Fährtensuchen": 2, "Orientierung": 2, "Wildnisleben": 2, "Götter & Kulte": 2, "Kriegskunst": 6, "Rechnen": 3, "Rechtskunde": 3, "Sagen & Legenden": 2, "Heilkunde Gift": 3, "Heilkunde Wunden": 4, "Metallbearbeitung": 3}}}, "variants": [
+    {"id": "erz-shindai", "name": "Erz-Shindai", "pack": "Erz-Shindai", "fixes": {"minProperties": {"wiki": {"KK": 13}, "app": null}}},
+    {"id": "feuer-shindai", "name": "Feuer-Shindai", "pack": "Feuer-Shindai"}
+  ]},
+  {"id": "affenhexe-schwesternschaft-fahrende-schwesternschaft", "name": "Affenhexe (Schwesternschaft: Fahrende Schwesternschaft)", "category": "zauberer", "page": "Pro_Hexen/affenhexe.html"},
+  {"id": "albernischer-seefahrer", "name": "Albernischer Seefahrer", "category": "profane", "page": "Pro_Weltlich/profane/albernischer-seefahrer.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "fassung-aus-gm-h-havena", "name": "Fassung aus GM&H – Havena", "pack": "Fassung aus GM&H – Havena"}
+  ]},
+  {"id": "amazone", "name": "Amazone", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/amazone.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": ["Weiblich", "Reiten 10 für Berittener Kampf"], "app": ["Reiten 10 (für Berittener Kampf)", "weiblich"]}, "packageTraits": {"wiki": null, "app": [{"id": "kampf:belastungsgewoehnung", "level": 1}, {"id": "kampf:finte", "level": 1}, {"id": "kampf:vorstoss", "level": 1}, {"id": "kampf:berittener-kampf", "level": 1}]}}, "variants": [
+    {"id": "bogenschuetzin", "name": "Bogenschützin", "pack": "Bogenschützin", "fixes": {"removeTraits": {"wiki": ["kampf:belastungsgewoehnung", "kampf:finte", "kampf:vorstoss", "kampf:berittener-kampf"], "app": ["kampf:finte", "kampf:vorstoss"]}, "notes": {"wiki": ["Weiblich", "Reiten 10 für Berittener Kampf"], "app": null}, "addTraits": {"wiki": null, "app": [{"id": "kampf:schnellladen-kampftechnik", "level": 1, "spec": "Bögen", "option": "Bögen"}, {"id": "kampf:praeziser-schuss-wurf", "level": 1}, {"id": "kampf:berittener-schuetze", "level": 1}]}}},
+    {"id": "kundschafterin", "name": "Kundschafterin", "pack": "Kundschafterin", "fixes": {"removeTraits": {"wiki": ["kampf:belastungsgewoehnung", "kampf:finte", "kampf:vorstoss", "kampf:berittener-kampf"], "app": ["kampf:vorstoss"]}, "notes": {"wiki": ["Weiblich", "Reiten 10 für Berittener Kampf"], "app": null}}},
+    {"id": "rondrageweihte-amazone", "name": "Rondrageweihte Amazone", "pack": "Rondrageweihte Amazone", "fixes": {"removeTraits": {"wiki": ["kampf:belastungsgewoehnung", "kampf:finte", "kampf:vorstoss", "kampf:berittener-kampf"], "app": null}, "notes": {"wiki": ["Weiblich", "Reiten 10 für Berittener Kampf"], "app": null}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}}}
+  ]},
+  {"id": "anach-n-r-ferkina-besessener", "name": "Anach-Nûr (Ferkina-Besessener)", "category": "zauberer", "page": "Pro_Zauberer/animisten/anach-nur-ferkina-besessener.html"},
+  {"id": "angroschpriester", "name": "Angroschpriester", "category": "geweihte", "page": "professionen/geweihte/angroschpriester.html"},
+  {"id": "animist-der-tapo-tikaute", "name": "Animist der Tapo-Tikaute", "category": "zauberer", "page": "Pro_Zauberer/animisten/animist-der-tapo-tikaute.html"},
+  {"id": "apothekarius", "name": "Apothekarius", "category": "profane", "page": "Pro_Weltlich/profane/apothekarius.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "giftmischerin", "name": "Giftmischerin", "pack": "Giftmischerin"}
+  ]},
+  {"id": "aranischer-sippenkrieger", "name": "Aranischer Sippenkrieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sippenkrieger.html", "pack": "Aranischer Sippenkrieger (Dornenreich)", "fixes": {"notes": {"wiki": ["Reiten FW 10"], "app": null}}},
+  {"id": "aranischer-sippenkrieger-kodex", "name": "Aranischer Sippenkrieger (Kodex)", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sippenkrieger.html", "pack": "Aranischer Sippenkrieger (Kodex)"},
+  {"id": "ardarit", "name": "Ardarit", "category": "geweihte", "page": "professionen/geweihte/ardarit.html", "pack": "Grundpaket", "variants": [
+    {"id": "rondrageweihter-ardarit", "name": "Rondrageweihter Ardarit", "pack": "Rondrageweihter Ardarit"}
+  ]},
+  {"id": "arivorer-kriegerin", "name": "Arivorer Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/arivorer-kriegerin.html"},
+  {"id": "artefaktmagier-brillant", "name": "Artefaktmagier (brillant)", "category": "zauberer", "page": "Pro_Zauberer/gildenmagier/artefaktmagier-brillant.html", "pack": "Effizienzthese A", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}, "variants": [
+    {"id": "effizienzthese-b", "name": "Effizienzthese B", "pack": "Effizienzthese B"},
+    {"id": "effizienzthese-c", "name": "Effizienzthese C", "pack": "Effizienzthese C"},
+    {"id": "effizienzthese-d", "name": "Effizienzthese D", "pack": "Effizienzthese D"}
+  ]},
+  {"id": "auftragsmoerderin", "name": "Auftragsmörderin", "category": "profane", "page": "Pro_Weltlich/profane/auftragsmoerderin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "automatentueftler", "name": "Automatentüftler", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/automatentueftler-erfahren-kompetent-meisterlich.html", "pack": "Automatentüftler erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Automatentüftler kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Automatentüftler meisterlich", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "avesgeweihte", "name": "Avesgeweihte", "category": "geweihte", "page": "professionen/geweihte/avesgeweihte.html", "fixes": {"notes": {"wiki": ["Götter & Kulte 4 → 6 für die Fertigkeitsspezialisierung (je nach bereits erworbenen Punkten)"], "app": null}}},
+  {"id": "azilajid-buskur", "name": "Azilajid-Buskur", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/dajin-buskur.html", "pack": "Azilajid-Buskur"},
+  {"id": "baburiner-kriegerin", "name": "Baburiner Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/baburiner-kriegerin.html", "fixes": {"notes": {"wiki": ["Reiten FW 10", "Fahrzeuge FW 10"], "app": null}}},
+  {"id": "baderin", "name": "Baderin", "category": "profane", "page": "Pro_Weltlich/profane/baderin.html", "fixes": {"notes": {"wiki": ["Heilkunde Wunden 5 → 6"], "app": null}}},
+  {"id": "badilakanerin", "name": "Badilakanerin", "category": "geweihte", "page": "professionen/geweihte/badilakanerin.html"},
+  {"id": "bakarogh-ork-blutkrieger", "name": "Bakarogh (Ork-Blutkrieger)", "category": "zauberer", "page": "Pro_Zauberer/animisten/bladkavak-blutkrieger.html", "fixes": {"cultureConstraint": {"wiki": ["stammesgoblins", "svellttaler"], "app": ["orkland", "svellttaler"]}}},
+  {"id": "balihoer-krieger", "name": "Balihoer Krieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/balihoer-krieger.html", "fixes": {"notes": {"wiki": ["Reiten FW 8 → 10"], "app": null}}},
+  {"id": "bannstrahler", "name": "Bannstrahler", "category": "geweihte", "page": "professionen/geweihte/bannstrahler.html", "pack": "Ungeweiht", "variants": [
+    {"id": "praiosgeweihter-bannstrahler", "name": "Praiosgeweihter Bannstrahler", "pack": "Bannstrahler", "fixes": {"notes": {"wiki": ["Götter & Kulte 4 auf 6 für Fertigkeitsspezialisierung"], "app": null}}}
+  ]},
+  {"id": "bardin", "name": "Bardin", "category": "profane", "page": "Pro_Weltlich/profane/bardin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "geschichtenerzaehler-in-und-haimamud", "name": "Geschichtenerzähler/in und Haimamud", "pack": "Geschichtenerzähler/-in und Haimamud", "fixes": {"notes": {"wiki": ["Nur Haimamudim: Kultur Aranien", "Mhanadistan oder Novadis"], "app": ["Haimamudim müssen als Kultur Aranier", "Mhanadistani oder Novadis wählen."]}}},
+    {"id": "skalde-in", "name": "Skalde/in", "pack": "Skaldin"}
+  ]},
+  {"id": "belhankaner-magierin", "name": "Belhankaner Magierin", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-akademie-der-geistreisen-zu-belhanka.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-bewegung", "name": "Pfad der Bewegung", "pack": "Pfad der Bewegung"},
+    {"id": "pfad-der-reise", "name": "Pfad der Reise", "pack": "Pfad der Reise"}
+  ]},
+  {"id": "bestienjaeger", "name": "Bestienjäger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/bestienjaeger.html"},
+  {"id": "bewahrerin", "name": "Bewahrerin", "category": "zauberer", "page": "Pro_Zauberer/elfen/bewahrerin.html", "fixes": {"notes": {"wiki": ["Spezies Elf (einschließlich Zauberer und Zweistimmiger Gesang )"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["elf"]}}},
+  {"id": "birkholter-krieger", "name": "Birkholter Krieger", "category": "kämpfer", "page": "Pro_Kämpfer/krieger/birkholter-krieger.html"},
+  {"id": "bogner", "name": "Bogner", "category": "profane", "page": "Pro_Weltlich/profane/bogner.html"},
+  {"id": "borongeweihter", "name": "Borongeweihter", "category": "geweihte", "page": "professionen/geweihte/borongeweihter.html", "pack": "Grundpaket", "fixes": {"packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}}, "variants": [
+    {"id": "diener-in-bishdariels", "name": "Diener/in Bishdariels", "pack": "Diener Bishdariels", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}},
+    {"id": "diener-in-golgaris", "name": "Diener/in Golgaris", "pack": "Diener Golgaris", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}}
+  ]},
+  {"id": "bote", "name": "Bote", "category": "profane", "page": "Pro_Weltlich/profane/bote.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "botenreiter-in", "name": "Botenreiter/in", "pack": "Botenreiterin"}
+  ]},
+  {"id": "brenoch-d-n-gjalskerschamane", "name": "Brenoch-Dûn (Gjalskerschamane)", "category": "geweihte", "page": "professionen/geweihte/brenoch-dun-gjalskerschamane.html"},
+  {"id": "bruder-des-feuers", "name": "Bruder des Feuers", "category": "geweihte", "page": "professionen/geweihte/bruder-des-feuers.html"},
+  {"id": "baeuerin", "name": "Bäuerin", "category": "profane", "page": "Pro_Weltlich/profane/baeuerin.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": ["Mindestens 6 Monate im Kulturland gelebt (für Geländekunde (Kulturlandkundig) )", "Kein Nachteil Unfähig (Pflanzenkunde) (für Ackerbau )"], "app": null}}, "variants": [
+    {"id": "erntehelfer-in", "name": "Erntehelfer/in", "pack": "Erntehelferin", "fixes": {"notes": {"wiki": ["Mindestens 6 Monate im Kulturland gelebt (für Geländekunde (Kulturlandkundig) )", "Kein Nachteil Unfähig (Pflanzenkunde) (für Ackerbau )"], "app": null}}},
+    {"id": "viehzuechter-in", "name": "Viehzüchter/in", "pack": "Viehzüchterin", "fixes": {"notes": {"wiki": ["Mindestens 6 Monate im Kulturland gelebt (für Geländekunde (Kulturlandkundig) )", "Kein Nachteil Unfähig (Pflanzenkunde) (für Ackerbau )"], "app": null}}}
+  ]},
+  {"id": "buendlerin-des-wahren-glaubens", "name": "Bündlerin des Wahren Glaubens", "category": "geweihte", "page": "professionen/geweihte/buendlerin-des-wahren-glaubens.html", "pack": "Grundpaket", "variants": [
+    {"id": "geweihte-buendlerin-des-wahren-glaubens", "name": "Geweihte Bündlerin des Wahren Glaubens", "pack": "Geweihte Bündlerin des Wahren Glaubens", "fixes": {"notes": {"wiki": ["Sonderfertigkeit Tradition (eine Zwölfgötterkirche) (110–150 AP)", "Weitere Liturgien nach Wahl für 20 AP: nicht im Preis, selbst wählen"], "app": ["Tradition (eine Zwölfgötterkirche) (110-150 AP)", "Weitere Liturgien nach Wahl für 20 AP: nicht im Preis, selbst wählen"]}}}
+  ]},
+  {"id": "ceoladir", "name": "Ceoladir", "category": "zauberer", "page": "ZB/ceoladir.html"},
+  {"id": "chababischer-rechtswahrer", "name": "Chababischer Rechtswahrer", "category": "profane", "page": "Pro_Weltlich/profane/chababischer-rechtswahrer.html"},
+  {"id": "chimaerologin", "name": "Chimärologin", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/chimaerologin-erfahren-kompetent-meisterlich.html", "pack": "Erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "chr-ssir-ssr-priester", "name": "Chr’Ssir’Ssr-Priester", "category": "geweihte", "page": "professionen/geweihte/chr-ssir-ssr-priester.html"},
+  {"id": "comante-schwertgeselle", "name": "Comante-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/adersin-schwertgeselle.html", "pack": "Comante-Schwertgeselle"},
+  {"id": "dajin-buskur", "name": "Dajin-Buskur", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/dajin-buskur.html", "pack": "Dajin-Buskur"},
+  {"id": "deichbauer", "name": "Deichbauer", "category": "profane", "page": "Pro_Weltlich/profane/deichbauer.html"},
+  {"id": "derwisch", "name": "Derwisch", "category": "zauberer", "page": "ZB/derwisch.html", "fixes": {"notes": {"wiki": ["männlich", "Auswahl von einem Zaubertrick Abkühlung · Bauchreden · Feuerfinger · Hintergrundmusik · Signatur (0 AP)"], "app": ["Geschlecht: männlich"]}, "packageTraits": {"wiki": null, "app": [{"id": "magisch:bindung-des-zauberinstruments", "level": 1}, {"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Musizieren (Trommeln)"}, {"id": "magisch:weiter-klang", "level": 1}]}, "spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Abkühlung", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Abk%C3%BChlung"}, {"name": "Bauchreden", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Bauchreden"}, {"name": "Feuerfinger", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feuerfinger"}, {"name": "Hintergrundmusik", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Hintergrundmusik"}, {"name": "Signatur", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Signatur"}]}]}}},
+  {"id": "diener-der-erdmutter", "name": "Diener der Erdmutter", "category": "zauberer", "page": "Pro_Zauberer/geoden/diener-der-erdmutter.html", "pack": "Gefährte des Feuers", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Feuer"], "app": null}}, "variants": [
+    {"id": "gefaehrte-des-erzes", "name": "Gefährte des Erzes", "pack": "Gefährte des Erzes", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Erz"], "app": null}}},
+    {"id": "gefaehrte-des-humus", "name": "Gefährte des Humus", "pack": "Gefährte des Humus", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Humus"], "app": null}}},
+    {"id": "gefaehrte-der-luft", "name": "Gefährte der Luft", "pack": "Gefährte der Luft", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Luft"], "app": null}}},
+    {"id": "orcanofaxius-6-statt-ignifaxius-sturmwand-5-statt-flammenwand-gefaehrte-des-wassers", "name": "Gefährte des Wassers", "pack": "Gefährte des Wassers", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Wasser"], "app": null}}}
+  ]},
+  {"id": "diener-des-feuers", "name": "Diener des Feuers", "category": "zauberer", "page": "Pro_Zauberer/geoden/brobim-geode.html", "pack": "Diener des Feuers", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Feuer"], "app": null}}, "variants": [
+    {"id": "diener-des-erzes", "name": "Diener des Erzes", "pack": "Diener des Erzes", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Erz"], "app": null}}},
+    {"id": "diener-der-luft", "name": "Diener der Luft", "pack": "Diener der Luft", "fixes": {"notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Luft"], "app": null}}}
+  ]},
+  {"id": "dienerin", "name": "Dienerin", "category": "profane", "page": "Pro_Weltlich/profane/dienerin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "erzieher-in", "name": "Erzieher/in", "pack": "Erzieher"},
+    {"id": "kutscher-in", "name": "Kutscher/in", "pack": "Kutscher"},
+    {"id": "privatlehrer-in", "name": "Privatlehrer/in", "pack": "Privatlehrer"},
+    {"id": "stallbursche", "name": "Stallbursche", "pack": "Stallbursche/Magd"},
+    {"id": "verwalter-in", "name": "Verwalter/in", "pack": "Verwalter"},
+    {"id": "zofe-oder-leibdiener", "name": "Zofe oder Leibdiener", "pack": "Zofe oder Leibdiener"}
+  ]},
+  {"id": "distelritter", "name": "Distelritter", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/distelritter.html", "fixes": {"notes": {"wiki": ["Reiten 10 für Berittener Kampf (FW 8 im Paket)"], "app": null}}},
+  {"id": "drachenjaeger", "name": "Drachenjäger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/drachenjaeger.html"},
+  {"id": "draconiterin", "name": "Draconiterin", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/draconiterin.html", "pack": "Sakraler Zweig – A-Talent", "fixes": {"apCost": {"wiki": 354, "app": 248}, "requiredTraits": {"wiki": [{"id": "nachteil:prinzipientreue", "level": 1, "spec": "Hesindekirche, Ordensregel"}, {"id": "nachteil:verpflichtungen", "level": 2, "spec": "Orden, Magisterin der Magister"}, {"id": "vorteil:geweihter", "level": 1}, {"id": "karmal:tradition-hesindekirche", "level": 1}, {"id": "allgemein:weg-der-gelehrten", "level": 1, "spec": "– gewähltes Wissensfach auf FW 8", "option": "A-Talent"}], "app": [{"id": "nachteil:prinzipientreue", "level": 1, "spec": "Hesindekirche, Ordensregel"}, {"id": "nachteil:verpflichtungen", "level": 2, "spec": "Orden, Magisterin der Magister"}]}, "packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}, {"id": "allgemein:weg-der-gelehrten", "level": 1, "option": "A-Talent"}], "app": null}, "talents": {"wiki": {"Körperbeherrschung": 2, "Selbstbeherrschung": 2, "Singen": 2, "Sinnesschärfe": 4, "Bekehren & Überzeugen": 7, "Etikette": 4, "Menschenkenntnis": 4, "Überreden": 2, "Willenskraft": 6, "Orientierung": 2, "Pflanzenkunde": 4, "Tierkunde": 3, "Geographie": 4, "Geschichtswissen": 4, "Götter & Kulte": 7, "Magiekunde": 4, "Mechanik": 4, "Rechnen": 4, "Rechtskunde": 4, "Sagen & Legenden": 3, "Sphärenkunde": 3, "Sternkunde": 3, "Alchimie": 2, "Heilkunde Gift": 2, "Heilkunde Krankheiten": 2, "Lebensmittelbearbeitung": 2, "Lederbearbeitung": 2}, "app": {"Körperbeherrschung": 2, "Selbstbeherrschung": 2, "Singen": 2, "Sinnesschärfe": 4, "Bekehren & Überzeugen": 4, "Etikette": 4, "Menschenkenntnis": 4, "Überreden": 2, "Willenskraft": 6, "Orientierung": 2, "Pflanzenkunde": 4, "Tierkunde": 3, "Geographie": 4, "Geschichtswissen": 4, "Götter & Kulte": 6, "Magiekunde": 4, "Mechanik": 4, "Rechnen": 4, "Rechtskunde": 4, "Sagen & Legenden": 3, "Sphärenkunde": 3, "Sternkunde": 3, "Alchimie": 2, "Heilkunde Gift": 2, "Heilkunde Krankheiten": 2, "Lebensmittelbearbeitung": 2, "Lederbearbeitung": 2}}, "spells": {"wiki": [{"name": "Eidsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Eidsegen"}, {"name": "Feuersegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Feuersegen"}, {"name": "Geburtssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Geburtssegen"}, {"name": "Glückssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Gl%C3%BCckssegen"}, {"name": "Grabsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Grabsegen"}, {"name": "Harmoniesegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Harmoniesegen"}, {"name": "Kleiner Heilsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Heilsegen"}, {"name": "Kleiner Schutzsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Schutzsegen"}, {"name": "Speisesegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Speisesegen"}, {"name": "Stärkungssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=St%C3%A4rkungssegen"}, {"name": "Tranksegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Tranksegen"}, {"name": "Weisheitssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Weisheitssegen"}, {"name": "Bild für die Ewigkeit", "value": 6, "kind": "Zeremonie", "url": "https://dsa.ulisses-regelwiki.de/zeremonie.html?zeremonie=Bild+f%C3%BCr+die+Ewigkeit"}, {"name": "Entzifferung", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Entzifferung"}, {"name": "Göttlicher Fingerzeig", "value": 3, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=G%C3%B6ttlicher+Fingerzeig"}, {"name": "Magieschutz", "value": 7, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Magieschutz"}, {"name": "Magiesicht", "value": 6, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Magiesicht"}, {"name": "Magiespiegel", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Magiespiegel"}], "app": null}}, "variants": [
+    {"id": "eiserne-schlange", "name": "Eiserne Schlange", "fixes": {"apCost": {"wiki": null, "app": 301}, "talents": {"wiki": null, "app": {"Taschendiebstahl": 2, "Verbergen": 4, "Gassenwissen": 2, "Überreden": 7, "Verkleiden": 4, "Sphärenkunde": 4, "Schlösserknacken": 2}}}},
+    {"id": "sakraler-zweig", "name": "Sakraler Zweig", "fixes": {"apCost": {"wiki": null, "app": 349}, "talents": {"wiki": null, "app": {"Bekehren & Überzeugen": 7, "Götter & Kulte": 7}}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}, "requiredTraits": {"wiki": null, "app": [{"id": "vorteil:geweihter", "level": 1}, {"id": "karmal:tradition-hesindekirche", "level": 1}]}, "spells": {"wiki": null, "app": {"Eidsegen": null, "Feuersegen": null, "Geburtssegen": null, "Glückssegen": null, "Grabsegen": null, "Harmoniesegen": null, "Kleiner Heilsegen": null, "Kleiner Schutzsegen": null, "Speisesegen": null, "Stärkungssegen": null, "Tranksegen": null, "Weisheitssegen": null, "Bild für die Ewigkeit": 6, "Entzifferung": 5, "Göttlicher Fingerzeig": 3, "Magieschutz": 7, "Magiesicht": 6, "Magiespiegel": 5}}}}
+  ]},
+  {"id": "dschungelschleicherin", "name": "Dschungelschleicherin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/dschungelschleicherin.html"},
+  {"id": "durro-d-n-gjalsker-tierkriegerin", "name": "Durro-Dûn (Gjalsker Tierkriegerin)", "category": "zauberer", "page": "Pro_Zauberer/animisten/durro-dun-gjalsker-tierkriegerin.html", "pack": "Durro-Dûn (Gjalsker Tierkriegerin)", "fixes": {"minProperties": {"wiki": {"GE": 13, "KK": 13}, "app": null}}, "variants": [
+    {"id": "tierkrieger-des-hochlands", "name": "Tierkrieger des Hochlands", "pack": "Tierkrieger des Hochlands"}
+  ]},
+  {"id": "daemonenbeschwoerer", "name": "Dämonenbeschwörer", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/daemonenbeschwoerer-erfahren-kompetent-meisterlich.html", "pack": "Erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"apCost": {"wiki": 710, "app": 700}, "erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "daemonenjaeger-brillant", "name": "Dämonenjäger (brillant)", "category": "zauberer", "page": "schwarze-gilde/daemonenjaeger-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "echsenreiter", "name": "Echsenreiter", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/echsenreiter.html", "pack": "Grundpaket", "fixes": {"cultureConstraint": {"wiki": null, "app": ["achaz_rha"]}}, "variants": [
+    {"id": "bruthueter", "name": "Bruthüter", "pack": "Bruthüter"},
+    {"id": "flugechsenreiter", "name": "Flugechsenreiter", "pack": "Flugechsenreiter"},
+    {"id": "hornechsenreiter", "name": "Hornechsenreiter", "pack": "Hornechsenreiter"},
+    {"id": "schlingerreiter", "name": "Schlingerreiter", "pack": "Schlingerreiter"},
+    {"id": "kaimanreiter", "name": "Kaimanreiter", "pack": "Kaimanreiter"},
+    {"id": "raubechsenreiter", "name": "Raubechsenreiter", "pack": "Raubechsenreiter"}
+  ]},
+  {"id": "echsenschleicher", "name": "Echsenschleicher", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/echsenschleicher.html", "pack": "Grundpaket", "variants": [
+    {"id": "eis-schleicher", "name": "Eis-Schleicher", "pack": "Eis-Schleicher"}
+  ]},
+  {"id": "efferdanez-schwertgeselle", "name": "Efferdanez-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/scanlail-ni-uinin-schwertgeselle.html", "pack": "Efferdanez-Schwertgeselle"},
+  {"id": "efferdgeweihte-havena", "name": "Efferdgeweihte (Havena)", "category": "geweihte", "page": "professionen/geweihte/efferdgeweihte-havena.html"},
+  {"id": "efferdgeweihte-der-siebenwindkueste-kuestenwaechter", "name": "Efferdgeweihte der Siebenwindküste (Küstenwächter)", "category": "geweihte", "page": "professionen/geweihte/efferdgeweihte.html", "pack": "Siebenwindküste – Küstenwächter"},
+  {"id": "efferdgeweihter", "name": "Efferdgeweihter", "category": "geweihte", "page": "professionen/geweihte/efferdgeweihte.html", "pack": "Grundpaket"},
+  {"id": "efferdgeweihter-der-siebenwindkueste", "name": "Efferdgeweihter der Siebenwindküste", "category": "geweihte", "page": "professionen/geweihte/efferdgeweihte.html", "pack": "Siebenwindküste – Flusswächter"},
+  {"id": "eidechsenkriegerin", "name": "Eidechsenkriegerin", "category": "kämpfer", "page": "Pro_Kämpfer/krieger/eidechsenkriegerin.html"},
+  {"id": "elementarist-erfahren-kompetent-meisterlich", "name": "Elementarist", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/elementarist-erfahren-kompetent-meisterlich.html", "pack": "Erfahren", "fixes": {"notes": {"wiki": ["AP-Guthaben (7 AP)"], "app": null}, "spellCredit": {"wiki": null, "app": {"Dschinnenruf": 3, "Elementarer Diener": 4}}}, "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "elenviner-kriegerin", "name": "Elenviner Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/elenviner-kriegerin.html"},
+  {"id": "endijian-buskur", "name": "Endijian-Buskur", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/dajin-buskur.html", "pack": "Endijian-Buskur"},
+  {"id": "entdecker", "name": "Entdecker", "category": "profane", "page": "Pro_Weltlich/profane/entdecker.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}, "packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Geographie, Geschichtswissen, Götter & Kulte, Sagen & Legenden"}], "app": null}, "specChoice": {"wiki": null, "app": ["Geographie", "Geschichtswissen", "Götter & Kulte", "Sagen & Legenden"]}}, "variants": [
+    {"id": "goldsucher-in", "name": "Goldsucher/in", "pack": "Goldsucher", "fixes": {"talents": {"wiki": {"Wildnisleben": 7, "Geschichtswissen": 4, "Steinbearbeitung": 7, "Metallbearbeitung": 4}, "app": {"Etikette": 1, "Wildnisleben": 7, "Geschichtswissen": 4, "Metallbearbeitung": 4, "Steinbearbeitung": 7}}, "addTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Geographie, Geschichtswissen, Götter & Kulte, Sagen & Legenden"}], "app": null}, "notes": {"wiki": ["Geschichtswissen 4 → 6", "nur bei Wahl der entsprechenden Fertigkeitsspezialisierung"], "app": null}}},
+    {"id": "kartograph-in", "name": "Kartograph/in", "pack": "Kartograph", "fixes": {"addTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Geographie, Geschichtswissen, Götter & Kulte, Sagen & Legenden"}], "app": null}}},
+    {"id": "prospektor-in", "name": "Prospektor/in", "pack": "Prospektor", "fixes": {"addTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Geographie, Geschichtswissen, Götter & Kulte, Sagen & Legenden"}], "app": null}, "notes": {"wiki": ["Geschichtswissen 4 → 6", "nur bei Wahl der entsprechenden Fertigkeitsspezialisierung"], "app": null}}}
+  ]},
+  {"id": "erleuchteter-des-blutes", "name": "Erleuchteter des Blutes", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/erleuchteter-des-blutes.html", "pack": "Erleuchteter des Blutes", "variants": [
+    {"id": "korgeweihter-erleuchteter-des-blutes", "name": "Korgeweihter Erleuchteter des Blutes", "pack": "Korgeweihter Erleuchteter des Blutes", "fixes": {"apCost": {"wiki": 375, "app": 381}}}
+  ]},
+  {"id": "eroscham-schwertgeselle", "name": "Eroscham-Schwertgeselle", "category": "kämpfer", "page": "Pro_Kämpfer/schwertgesellen/eroscham-schwertgeselle.html"},
+  {"id": "erotikkuenstler", "name": "Erotikkünstler", "category": "profane", "page": "Pro_Weltlich/profane/erotikkuenstler.html", "pack": "Aktmodell", "fixes": {"apCost": {"wiki": 159, "app": 135}, "prerequisites": {"wiki": "", "app": "keine"}, "talents": {"wiki": {"Körperbeherrschung": 2, "Selbstbeherrschung": 7, "Sinnesschärfe": 4, "Tanzen": 2, "Betören": 5, "Etikette": 2, "Gassenwissen": 2, "Menschenkenntnis": 3, "Willenskraft": 6, "Geographie": 2, "Geschichtswissen": 3, "Götter & Kulte": 4, "Rechnen": 4, "Sagen & Legenden": 4, "Heilkunde Seele": 5, "Malen & Zeichnen": 2}, "app": {"Körperbeherrschung": 2, "Selbstbeherrschung": 5, "Sinnesschärfe": 4, "Tanzen": 2, "Betören": 3, "Etikette": 2, "Gassenwissen": 2, "Menschenkenntnis": 3, "Willenskraft": 3, "Geographie": 2, "Geschichtswissen": 3, "Götter & Kulte": 4, "Rechnen": 4, "Sagen & Legenden": 4, "Heilkunde Seele": 5, "Malen & Zeichnen": 2}}}, "variants": [
+    {"id": "aktmodell", "name": "Aktmodell", "pack": "Aktmodell"},
+    {"id": "erotikmaler-in", "name": "Erotikmaler/in", "pack": "Erotikmaler"},
+    {"id": "erotikschriftsteller-in", "name": "Erotikschriftsteller/in", "pack": "Erotikschriftsteller"},
+    {"id": "liebesspielzeughersteller-in", "name": "Liebesspielzeughersteller/in", "pack": "Liebesspielzeughersteller"}
+  ]},
+  {"id": "erzmagus-legendaer", "name": "Erzmagus (legendär)", "category": "zauberer", "page": "Pro_Zauberer/gildenmagier/erzmagus-legendaer.html", "pack": "Rohals Erben", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "legendär"}}, "variants": [
+    {"id": "glaube-macht-heldmut", "name": "Glaube, Macht & Heldmut", "pack": "Glaube, Macht & Heldmut"}
+  ]},
+  {"id": "eslamsgrunder-kriegerin", "name": "Eslamsgrunder Kriegerin", "category": "kämpfer", "page": "Pro_Kämpfer/krieger/eslamsgrunder-kriegerin.html"},
+  {"id": "etilianer", "name": "Etilianer", "category": "geweihte", "page": "professionen/geweihte/etilianer.html"},
+  {"id": "eulenhexe", "name": "Eulenhexe", "category": "zauberer", "page": "Pro_Hexen/eulenhexer.html"},
+  {"id": "fakultaet-des-erzes", "name": "Fakultät des Erzes", "category": "zauberer", "page": "Pro_Zauberer/druiden/konzildruide.html", "pack": "Fakultät des Erzes", "variants": [
+    {"id": "fakultaet-des-eises", "name": "Fakultät des Eises", "pack": "Fakultät des Eises"},
+    {"id": "fakultaet-des-feuers", "name": "Fakultät des Feuers", "pack": "Fakultät des Feuers"},
+    {"id": "fakultaet-des-humus", "name": "Fakultät des Humus", "pack": "Fakultät des Humus"},
+    {"id": "fakultaet-der-luft", "name": "Fakultät der Luft", "pack": "Fakultät der Luft"},
+    {"id": "fakultaet-des-wassers", "name": "Fakultät des Wassers", "pack": "Fakultät des Wassers"}
+  ]},
+  {"id": "fallensteller", "name": "Fallensteller", "category": "profane", "page": "Pro_Weltlich/profane/fallensteller.html", "fixes": {"prerequisites": {"wiki": "", "app": "Sonderfertigkeiten: Sprachen und Schriften für insgesamt 6 Abenteuerpunkte, Fertigkeitsspezialisierung Tierkunde"}}},
+  {"id": "fedorino-schwertgeselle", "name": "Fedorino-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/fedorino-schwertgeselle.html"},
+  {"id": "feenritter", "name": "Feenritter", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/feenritter.html", "pack": "Erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "ferdoker-lanzerin", "name": "Ferdoker Lanzerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/ferdoker-lanzerin.html", "pack": "Ferdoker Lanzerin", "fixes": {"notes": {"wiki": ["Geschlecht: weiblich", "Reiten FW 8 → 10"], "app": null}}, "variants": [
+    {"id": "ferdoker-lanzerin-mit-stil", "name": "Ferdoker Lanzerin mit Stil", "pack": "Ferdoker Lanzerin mit Stil"}
+  ]},
+  {"id": "ferkinaschamane", "name": "Ferkinaschamane", "category": "geweihte", "page": "professionen/geweihte/ferkinaschamane.html", "fixes": {"apCost": {"wiki": 299, "app": 301}}},
+  {"id": "festumer-kriegerin", "name": "Festumer Kriegerin", "category": "kämpfer", "page": "Pro_Kämpfer/krieger/festumer-kriegerin.html"},
+  {"id": "firungeweihter", "name": "Firungeweihter", "category": "geweihte", "page": "professionen/geweihte/firungeweihter.html", "fixes": {"packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}, {"id": "allgemein:jaeger", "level": 1}, {"id": "allgemein:wettervorhersage", "level": 1}, {"id": "allgemein:gelaendekunde", "level": 1, "spec": "Eis- und Schneekundig) oder Geländekunde (Gebirgskundig) oder Geländekunde (Steppenkundig) oder Geländekunde (Sumpfkundig) oder Geländekunde (Waldkundig"}], "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}, {"id": "allgemein:jaeger", "level": 1}, {"id": "allgemein:wettervorhersage", "level": 1}]}, "notes": {"wiki": ["Götter & Kulte 4 auf 6 für Fertigkeitsspezialisierung"], "app": null}, "traitChoice": {"wiki": null, "app": [{"name": "Eis- und Schneekundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Eis- und Schneekundig"}, {"name": "Gebirgskundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Gebirgskundig"}, {"name": "Steppenkundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Steppenkundig"}, {"name": "Sumpfkundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Sumpfkundig"}, {"name": "Waldkundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Waldkundig"}]}}},
+  {"id": "fleischer", "name": "Fleischer", "category": "profane", "page": "Pro_Weltlich/profane/fleischer.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "Sonderfertigkeiten: Sprachen und Schriften für insgesamt 4 Abenteuerpunkte, Fertigkeitsspezialisierung Lebensmittelbearbeitung"}}, "variants": [
+    {"id": "metzger-in", "name": "Metzger/in", "pack": "Metzger"}
+  ]},
+  {"id": "former", "name": "Former", "category": "zauberer", "page": "Pro_Zauberer/elfen/former.html", "fixes": {"notes": {"wiki": ["Spezies Elf (einschließlich Zauberer und Zweistimmiger Gesang )"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["elf"]}}},
+  {"id": "freibund-kontoristin", "name": "Freibund-Kontoristin", "category": "profane", "page": "Pro_Weltlich/profane/freibund-kontoristin.html"},
+  {"id": "gardist", "name": "Gardist", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/gardist.html", "pack": "Grundpaket", "variants": [
+    {"id": "aufseher-in", "name": "Aufseher/in", "pack": "Aufseher"},
+    {"id": "kerkermeister-in-und-schliesser-in", "name": "Kerkermeister/in und Schließer/in", "pack": "Kerkermeister / Schließer"},
+    {"id": "zoellner-in", "name": "Zöllner/in", "pack": "Zöllner"}
+  ]},
+  {"id": "garether-kriegerin", "name": "Garether Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/garether-kriegerin.html", "fixes": {"notes": {"wiki": ["Reiten 10 für Berittener Kampf (im Paket FW 8)"], "app": null}}},
+  {"id": "gauklerin", "name": "Gauklerin", "category": "profane", "page": "Pro_Weltlich/profane/gauklerin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "akrobat-in", "name": "Akrobat/in", "pack": "Akrobat"},
+    {"id": "dompteur-in", "name": "Dompteur/in", "pack": "Dompteur"},
+    {"id": "messerwerfer-in", "name": "Messerwerfer/in", "pack": "Messerwerfer", "fixes": {"notes": {"wiki": ["Gaukeleien 5 → 6"], "app": null}}},
+    {"id": "possenreisser-in", "name": "Possenreißer/in", "pack": "Possenreißer"},
+    {"id": "wahrsager-in", "name": "Wahrsager/in", "pack": "Wahrsager"}
+  ]},
+  {"id": "geisterbeschwoerer-erfahren-kompetent-meisterlich", "name": "Geisterbeschwörer", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/geisterbeschwoerer-erfahren-kompetent-meisterlich.html", "pack": "Erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"addTraits": {"wiki": [{"id": "magisch:bindung-daemonen", "level": 1, "spec": "Geister, niedere", "option": "niedere Dämonen"}, {"id": "magisch:entschwoerung-geister", "level": 1}, {"id": "magisch:rudelbeschwoerung-geister", "level": 1}], "app": [{"id": "magisch:bindung-geister", "level": 1, "option": "niedere"}, {"id": "magisch:bindung-geister", "level": 1, "option": "mittlere"}, {"id": "magisch:entschwoerung-geister", "level": 1}, {"id": "magisch:rudelbeschwoerung-geister", "level": 1}]}, "notes": {"wiki": ["Geisterbeschwörung 8 → 12 für die Bindung mittlerer Geister"], "app": null}, "erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"addTraits": {"wiki": [{"id": "magisch:bindung-daemonen", "level": 1, "spec": "Geister, niedere", "option": "niedere Dämonen"}, {"id": "magisch:entschwoerung-geister", "level": 1}, {"id": "magisch:rudelbeschwoerung-geister", "level": 2}, {"id": "magisch:machtvolle-entschwoerung-geister", "level": 1}, {"id": "magisch:zirkelmeister-geister", "level": 1}], "app": [{"id": "magisch:bindung-geister", "level": 1, "option": "niedere"}, {"id": "magisch:bindung-geister", "level": 1, "option": "mittlere"}, {"id": "magisch:entschwoerung-geister", "level": 1}, {"id": "magisch:rudelbeschwoerung-geister", "level": 2}, {"id": "magisch:machtvolle-entschwoerung-geister", "level": 1}, {"id": "magisch:zirkelmeister-geister", "level": 1}]}, "erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "gelehrte", "name": "Gelehrte", "category": "profane", "page": "Pro_Weltlich/profane/gelehrte.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}, "talents": {"wiki": {"Selbstbeherrschung": 2, "Sinnesschärfe": 4, "Etikette": 5, "Überreden": 2, "Willenskraft": 2, "Pflanzenkunde": 3, "Tierkunde": 3, "Geographie": 6, "Geschichtswissen": 6, "Götter & Kulte": 5, "Magiekunde": 2, "Rechnen": 8, "Rechtskunde": 5, "Sagen & Legenden": 6, "Sphärenkunde": 2, "Sternkunde": 3, "Heilkunde Krankheiten": 2, "Heilkunde Wunden": 3, "Malen & Zeichnen": 4}, "app": {"Selbstbeherrschung": 2, "Sinnesschärfe": 4, "Etikette": 5, "Überreden": 2, "Willenskraft": 2, "Pflanzenkunde": 3, "Tierkunde": 3, "Geographie": 6, "Geschichtswissen": 6, "Götter & Kulte": 5, "Magiekunde": 2, "Rechnen": 6, "Rechtskunde": 5, "Sagen & Legenden": 6, "Sphärenkunde": 2, "Sternkunde": 3, "Heilkunde Krankheiten": 2, "Heilkunde Wunden": 3, "Malen & Zeichnen": 4}}}, "variants": [
+    {"id": "historiker-in", "name": "Historiker/in", "pack": "Historiker", "fixes": {"talents": {"wiki": {"Geschichtswissen": 8, "Götter & Kulte": 7, "Magiekunde": 4, "Rechnen": 8}, "app": {"Magiekunde": 4, "Geschichtswissen": 8, "Götter & Kulte": 7}}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Geschichtswissen"}]}}},
+    {"id": "mathematicus-mathematica", "name": "Mathematicus/Mathematica", "pack": "Mathematicus", "fixes": {"addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Rechnen"}]}}},
+    {"id": "rechtsgelehrte-r", "name": "Rechtsgelehrte/r", "pack": "Rechtsgelehrte", "fixes": {"talents": {"wiki": {"Überreden": 5, "Willenskraft": 4, "Rechnen": 8, "Rechtskunde": 8, "Bekehren & Überzeugen": 4}, "app": {"Bekehren & Überzeugen": 4, "Überreden": 5, "Willenskraft": 4, "Rechtskunde": 8}}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Rechtskunde"}]}}},
+    {"id": "sternkundige-r", "name": "Sternkundige/r", "pack": "Sternkundige", "fixes": {"talents": {"wiki": {"Rechnen": 8, "Sternkunde": 8, "Orientierung": 4, "Wildnisleben": 2}, "app": {"Orientierung": 4, "Wildnisleben": 2, "Sternkunde": 8}}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Sternkunde"}]}}},
+    {"id": "voelkerkundige-r", "name": "Völkerkundige/r", "pack": "Völkerkundige", "fixes": {"talents": {"wiki": {"Geographie": 7, "Rechnen": 8, "Sagen & Legenden": 8}, "app": {"Geographie": 7, "Sagen & Legenden": 8}}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Sagen & Legenden"}]}}},
+    {"id": "zahlenmystiker-in", "name": "Zahlenmystiker/in", "pack": "Zahlenmystiker", "fixes": {"addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Rechnen"}, {"id": "allgemein:zahlenmystik", "level": 1}]}, "cultureConstraint": {"wiki": null, "app": ["aranier", "maraskaner", "mhanadistani", "novadis", "erzzwerge"]}}}
+  ]},
+  {"id": "gesichtsloser-gardist", "name": "Gesichtsloser Gardist", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/gesichtsloser-gardist.html"},
+  {"id": "ghulforscherin-brillant", "name": "Ghulforscherin (brillant)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/ghulforscherin-brillant.html", "pack": "Ohne Stile", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}, "variants": [
+    {"id": "mit-beiden-stilen", "name": "Mit beiden Stilen", "pack": "Mit beiden Stilen"}
+  ]},
+  {"id": "gildenlose-magierin-schuelerin-der-khelbara-ay-baburia", "name": "Gildenlose Magierin (Schülerin der Khelbara ay Baburia)", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenlose-magierin-schuelerin-der-khelbara-ay-baburia.html", "pack": "Grundpaket", "variants": [
+    {"id": "weg-der-heilerin", "name": "Weg der Heilerin", "pack": "Weg der Heilerin"},
+    {"id": "weg-der-verfuehrerin", "name": "Weg der Verführerin", "pack": "Weg der Verführerin"}
+  ]},
+  {"id": "gildenlose-magierin-der-heptagonakademie-zu-yol-ghurmak", "name": "Gildenlose Magierin der Heptagonakademie zu Yol-Ghurmak", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenlose-magierin-der-heptagonakademie-zu-yol-ghurmak.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-chimaerologie", "name": "Pfad der Chimärologie", "pack": "Pfad der Chimärologie"},
+    {"id": "pfad-der-nekromantie", "name": "Pfad der Nekromantie", "pack": "Pfad der Nekromantie"}
+  ]},
+  {"id": "gildenlose-magierin-des-magierkollegs-zu-honingen", "name": "Gildenlose Magierin des Magierkollegs zu Honingen", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenlose-magierin-des-magierkollegs-zu-honingen.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-gemeinschaft", "name": "Pfad der Gemeinschaft", "pack": "Pfad der Gemeinschaft"},
+    {"id": "pfad-der-vielfalt", "name": "Pfad der Vielfalt", "pack": "Pfad der Vielfalt"},
+    {"id": "honinger-collegium", "name": "Honinger Collegium", "pack": "Honinger Collegium"}
+  ]},
+  {"id": "gildenlose-magierin-nach-halib-abu-l-ketab", "name": "Gildenlose Magierin nach Halib abu’l Ketab", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenlose-magierin-nach-halib-abu-l-ketab.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-abenteurers", "name": "Pfad des Abenteurers", "pack": "Pfad des Abenteurers"},
+    {"id": "pfad-des-pyromanten", "name": "Pfad des Pyromanten", "pack": "Pfad des Pyromanten"}
+  ]},
+  {"id": "gildenlose-magierin-nach-kiranya-von-kutaki", "name": "Gildenlose Magierin nach Kiranya von Kutaki", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenlose-magierin-schueler-der-kiranya-von-kutaki.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-hellsicht", "name": "Pfad der Hellsicht", "pack": "Pfad der Hellsicht"},
+    {"id": "pfad-der-sphaeren", "name": "Pfad der Sphären", "pack": "Pfad der Sphären"}
+  ]},
+  {"id": "gildenlose-magierin-nach-rafim-bey", "name": "Gildenlose Magierin nach Rafim Bey", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenlose-magierin-schuelerin-des-rafim-bey.html", "pack": "Grundpaket", "variants": [
+    {"id": "daemonen-zweig", "name": "Dämonen-Zweig", "pack": "Dämonen-Zweig"},
+    {"id": "elementar-zweig", "name": "Elementar-Zweig", "pack": "Elementar-Zweig"}
+  ]},
+  {"id": "gildenloser-magier-schueler-des-magister-dagabor", "name": "Gildenloser Magier (Schüler des Magister Dagabor)", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-schueler-des-alrik-dagabor.html", "pack": "Regelwerk", "variants": [
+    {"id": "weg-des-kaempfers", "name": "Weg des Kämpfers", "pack": "Weg des Kämpfers"},
+    {"id": "weg-des-reisenden", "name": "Weg des Reisenden", "pack": "Weg des Reisenden"}
+  ]},
+  {"id": "gildenloser-magier-schueler-des-vadif-sal-karim", "name": "Gildenloser Magier (Schüler des Vadif sal Karim)", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-schueler-des-vadif-sal-karim.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": ["Kultur männlich", "Mindestens sechs Monate in der Wüste gelebt"], "app": ["Geschlecht: männlich"]}}, "variants": [
+    {"id": "weg-des-tieres", "name": "Weg des Tieres", "pack": "Weg des Tieres"},
+    {"id": "weg-des-wuestenzauberers", "name": "Weg des Wüstenzauberers", "pack": "Weg des Wüstenzauberers"}
+  ]},
+  {"id": "gildenloser-magier-aus-mendena", "name": "Gildenloser Magier aus Mendena", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-aus-mendena.html"},
+  {"id": "gildenloser-magier-der-bannakademie-von-fasar", "name": "Gildenloser Magier der Bannakademie von Fasar", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-der-bannakademie-von-fasar.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-dieners", "name": "Pfad des Dieners", "pack": "Pfad des Dieners"},
+    {"id": "pfad-des-waechters", "name": "Pfad des Wächters", "pack": "Pfad des Wächters"}
+  ]},
+  {"id": "gildenloser-magier-der-halle-der-winde-zu-olport", "name": "Gildenloser Magier der Halle der Winde zu Olport", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-der-halle-der-winde-zu-olport.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-kapermagierin", "name": "Pfad der Kapermagierin", "pack": "Pfad der Kapermagierin"},
+    {"id": "pfad-der-windruferin", "name": "Pfad der Windruferin", "pack": "Pfad der Windruferin"}
+  ]},
+  {"id": "gildenloser-magier-des-kreises-der-einfuehlung", "name": "Gildenloser Magier des Kreises der Einfühlung", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-kreis-der-einfuehlung.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": null, "app": ["Götter & Kulte"]}}, "variants": [
+    {"id": "einfuehlungs-zweig", "name": "Einfühlungs-Zweig", "pack": "Einfühlungs-Zweig"},
+    {"id": "wildnis-zweig", "name": "Wildnis-Zweig", "pack": "Wildnis-Zweig"}
+  ]},
+  {"id": "gildenloser-magier-des-seminars-der-elfischen-verstaendigung-und-natuerlichen-heilung-zu-donnerbach", "name": "Gildenloser Magier des Seminars der elfischen Verständigung und natürlichen Heilung zu Donnerbach", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-seminar-der-elfischen-verstaendigung-und-natuerlichen-heilung-zu-donnerbach.html", "pack": "Grundpaket", "variants": [
+    {"id": "heiler-zweig", "name": "Heiler-Zweig", "pack": "Heiler-Zweig"},
+    {"id": "verstaendigungs-zweig", "name": "Verständigungs-Zweig", "pack": "Verständigungs-Zweig"}
+  ]},
+  {"id": "gildenloser-magier-nach-agrimeton", "name": "Gildenloser Magier nach Agrimeton", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-nach-agrimeton.html"},
+  {"id": "gildenloser-magier-nach-kalliomath-a-dorikeikos-von-sorabis", "name": "Gildenloser Magier nach Kalliomathëa Dorikeikos von Sorabis", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-nach-kalliomathea-dorikeikos-von-sorabis.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-hellsicht", "name": "Pfad der Hellsicht", "pack": "Pfad der Hellsicht"},
+    {"id": "pfad-der-sphaeren", "name": "Pfad der Sphären", "pack": "Pfad der Sphären"}
+  ]},
+  {"id": "gildenloser-magier-nach-sevastana-gevendar", "name": "Gildenloser Magier nach Sevastana Gevendar", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-schueler-der-sevastana-gevendar.html", "pack": "Grundpaket", "variants": [
+    {"id": "bordmagus-zweig", "name": "Bordmagus-Zweig", "pack": "Bordmagus-Zweig"},
+    {"id": "kriegszug-zweig", "name": "Kriegszug-Zweig", "pack": "Kriegszug-Zweig"}
+  ]},
+  {"id": "gladiatorin", "name": "Gladiatorin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/gladiatorin.html", "pack": "Grundpaket", "variants": [
+    {"id": "grubenkaempfer-in", "name": "Grubenkämpfer/in", "pack": "Grubenkämpfer/-in"},
+    {"id": "schaukaempfer-in", "name": "Schaukämpfer/in", "pack": "Jahrmarktkämpfer/-in"}
+  ]},
+  {"id": "goblinischer-rattenfaenger", "name": "Goblinischer Rattenfänger", "category": "profane", "page": "Pro_Weltlich/profane/goblinischer-rattenfaenger.html"},
+  {"id": "goblinzauberin", "name": "Goblinzauberin", "category": "zauberer", "page": "professionen/zauberer/goblinzauberin.html"},
+  {"id": "golembauer", "name": "Golembauer", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/golembauer-erfahren-kompetent-meisterlich.html", "pack": "Erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "golgaritin", "name": "Golgaritin", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/golgaritin.html", "pack": "Grundpaket", "fixes": {"packageTraits": {"wiki": null, "app": [{"id": "kampf:belastungsgewoehnung", "level": 1}]}}, "variants": [
+    {"id": "untotenjaeger-in", "name": "Untotenjäger/in", "pack": "Untotenjäger", "fixes": {"removeTraits": {"wiki": ["kampf:belastungsgewoehnung"], "app": null}, "notes": {"wiki": ["Reiten 10 für Berittener Kampf"], "app": ["zusätzliche Voraussetzungen: Reiten 10 (für Berittener Kampf)"]}, "addTraits": {"wiki": null, "app": [{"id": "kampf:berittener-kampf", "level": 1}, {"id": "kampf:wuchtschlag", "level": 1}]}}},
+    {"id": "borongeweihte-r-golgarit-in", "name": "Borongeweihte/r Golgarit/in", "pack": "Borongeweihte Golgaritin", "fixes": {"removeTraits": {"wiki": ["kampf:belastungsgewoehnung"], "app": null}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}}}
+  ]},
+  {"id": "gratenfelser-haindruide", "name": "Gratenfelser Haindruide", "category": "zauberer", "page": "Pro_Zauberer/druiden/gratenfelser-haindruide.html"},
+  {"id": "graumagier-halle-der-antimagie-zu-kuslik", "name": "Graumagier (Halle der Antimagie zu Kuslik)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-halle-der-antimagie-zu-kuslik.html", "pack": "Grundpaket", "variants": [
+    {"id": "defensor-zweig", "name": "Defensor-Zweig", "pack": "Defensor-Zweig"},
+    {"id": "contemplator-zweig", "name": "Contemplator-Zweig", "pack": "Contemplator-Zweig"}
+  ]},
+  {"id": "graumagier-illusions-akademie-zu-mendena", "name": "Graumagier (Illusions-Akademie zu Mendena)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-illusions-akademie-zu-mendena.html"},
+  {"id": "graumagier-kampfseminar-andergast", "name": "Graumagier (Kampfseminar Andergast)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-kampfseminar-zu-andergast.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-krieges", "name": "Pfad des Krieges", "pack": "Pfad des Krieges"},
+    {"id": "pfad-der-zerstoerung-mit-ignisphaero-6", "name": "Pfad der Zerstörung mit Ignisphaero 6", "pack": "Pfad der Zerstörung mit Ignisphaero 6"}
+  ]},
+  {"id": "graumagier-schule-der-hellsicht-zu-thorwal", "name": "Graumagier (Schule der Hellsicht zu Thorwal)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-schule-der-hellsicht-zu-thorwal.html", "pack": "Grundpaket", "variants": [
+    {"id": "philosophen-zweig", "name": "Philosophen-Zweig", "pack": "Philosophen-Zweig"},
+    {"id": "reisender-zweig", "name": "Reisender-Zweig", "pack": "Reisender-Zweig"}
+  ]},
+  {"id": "graumagier-schule-des-direkten-weges-zu-gerasim", "name": "Graumagier (Schule des Direkten Weges zu Gerasim)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-schule-des-direkten-weges-zu-gerasim.html", "pack": "Grundpaket", "variants": [
+    {"id": "elfischer-zweig", "name": "Elfischer Zweig", "pack": "Elfischer Zweig"},
+    {"id": "menschlicher-zweig", "name": "Menschlicher Zweig", "pack": "Menschlicher Zweig"}
+  ]},
+  {"id": "graumagier-der-drachenei-akademie-zu-khunchom", "name": "Graumagier der Drachenei-Akademie zu Khunchom", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-der-drachenei-akademie-zu-khunchom.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-artefaktmagiers", "name": "Pfad des Artefaktmagiers", "pack": "Pfad des Artefaktmagiers"},
+    {"id": "pfad-des-haendlers", "name": "Pfad des Händlers", "pack": "Pfad des Händlers"}
+  ]},
+  {"id": "graumagier-der-halle-des-quecksilbers-zu-festum", "name": "Graumagier der Halle des Quecksilbers zu Festum", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-halle-des-quecksilbers-zu-festum.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-stofflichen", "name": "Pfad des Stofflichen", "pack": "Pfad des Stofflichen"},
+    {"id": "pfad-des-verborgenen", "name": "Pfad des Verborgenen", "pack": "Pfad des Verborgenen"}
+  ]},
+  {"id": "graumagier-der-zauberschule-des-kalifen-zu-mherwed", "name": "Graumagier der Zauberschule des Kalifen zu Mherwed", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-der-zauberschule-des-kalifen-zu-mherwed.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": null, "app": ["Geschlecht männlich"]}}, "variants": [
+    {"id": "pfad-des-wuestensandes", "name": "Pfad des Wüstensandes", "pack": "Pfad des Wüstensandes"},
+    {"id": "pfad-des-wuestenwindes", "name": "Pfad des Wüstenwindes", "pack": "Pfad des Wüstenwindes"}
+  ]},
+  {"id": "graumagier-des-konzils-der-elemente-zu-drakonia-erzelementarist", "name": "Graumagier des Konzils der Elemente zu Drakonia (Erzelementarist)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-des-konzils-der-elemente-zu-drakonia.html", "variants": [
+    {"id": "eiselementarist", "name": "Eiselementarist", "pack": 3},
+    {"id": "feuerelementarist", "name": "Feuerelementarist", "pack": 6},
+    {"id": "humuselementarist", "name": "Humuselementarist", "pack": 9},
+    {"id": "luftelementarist", "name": "Luftelementarist", "pack": 12},
+    {"id": "wasserelementarist", "name": "Wasserelementarist", "pack": 15},
+    {"id": "erzelementarist-pfad-des-experimentalisten", "name": "Erzelementarist (Pfad des Experimentalisten)", "pack": 1},
+    {"id": "erzelementarist-pfad-des-feldforschers", "name": "Erzelementarist (Pfad des Feldforschers)", "pack": 2},
+    {"id": "eiselementarist-pfad-des-experimentalisten", "name": "Eiselementarist (Pfad des Experimentalisten)", "pack": 4},
+    {"id": "eiselementarist-pfad-des-feldforschers", "name": "Eiselementarist (Pfad des Feldforschers)", "pack": 5},
+    {"id": "feuerelementarist-pfad-des-experimentalisten", "name": "Feuerelementarist (Pfad des Experimentalisten)", "pack": 7},
+    {"id": "feuerelementarist-pfad-des-feldforschers", "name": "Feuerelementarist (Pfad des Feldforschers)", "pack": 8},
+    {"id": "humuselementarist-pfad-des-experimentalisten", "name": "Humuselementarist (Pfad des Experimentalisten)", "pack": 10},
+    {"id": "humuselementarist-pfad-des-feldforschers", "name": "Humuselementarist (Pfad des Feldforschers)", "pack": 11},
+    {"id": "luftelementarist-pfad-des-experimentalisten", "name": "Luftelementarist (Pfad des Experimentalisten)", "pack": 13},
+    {"id": "luftelementarist-pfad-des-feldforschers", "name": "Luftelementarist (Pfad des Feldforschers)", "pack": 14},
+    {"id": "wasserelementarist-pfad-des-experimentalisten", "name": "Wasserelementarist (Pfad des Experimentalisten)", "pack": 16},
+    {"id": "wasserelementarist-pfad-des-feldforschers", "name": "Wasserelementarist (Pfad des Feldforschers)", "pack": 17}
+  ]},
+  {"id": "graumagier-des-stoerrebrandt-kollegs-zu-riva", "name": "Graumagier des Stoerrebrandt-Kollegs zu Riva", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagier-stoerrebrandt-kolleg-zu-riva.html", "pack": "Grundpaket", "variants": [
+    {"id": "berater-zweig", "name": "Berater-Zweig", "pack": "Berater-Zweig"},
+    {"id": "leibmagier-zweig", "name": "Leibmagier-Zweig", "pack": "Leibmagier-Zweig"}
+  ]},
+  {"id": "graumagierin-akademie-der-hohen-magie-zu-punin", "name": "Graumagierin (Akademie der Hohen Magie zu Punin)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-akademie-der-hohen-magie-zu-punin.html"},
+  {"id": "graumagierin-akademie-der-verformungen-zu-lowangen", "name": "Graumagierin (Akademie der Verformungen zu Lowangen)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-akademie-der-verformungen-zu-lowangen.html", "pack": "Grundpaket", "variants": [
+    {"id": "heilkunst-zweig", "name": "Heilkunst-Zweig", "pack": "Heilkunst-Zweig", "fixes": {"spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Glücksgriff", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Gl%C3%BCcksgriff"}, {"name": "Handwärmer", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Handw%C3%A4rmer"}, {"name": "Lockruf", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Lockruf"}, {"name": "Regenbogenaugen", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Regenbogenaugen"}, {"name": "Selbstarchivierung", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Selbstarchivierung"}, {"name": "Signatur", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Signatur"}]}]}}},
+    {"id": "verwandlungs-zweig", "name": "Verwandlungs-Zweig", "pack": "Verwandlungs-Zweig", "fixes": {"spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Glücksgriff", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Gl%C3%BCcksgriff"}, {"name": "Handwärmer", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Handw%C3%A4rmer"}, {"name": "Lockruf", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Lockruf"}, {"name": "Regenbogenaugen", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Regenbogenaugen"}, {"name": "Selbstarchivierung", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Selbstarchivierung"}, {"name": "Signatur", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Signatur"}]}]}}},
+    {"id": "regelwerk", "name": "Regelwerk", "pack": "Regelwerk"}
+  ]},
+  {"id": "graumagierin-schule-der-vierfachen-verwandlung-zu-sinoda", "name": "Graumagierin (Schule der Vierfachen Verwandlung zu Sinoda)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-schule-der-vierfachen-verwandlung-zu-sinoda.html", "pack": "Grundpaket", "variants": [
+    {"id": "fremdverwandler-zweig", "name": "Fremdverwandler-Zweig", "pack": "Fremdverwandler-Zweig"},
+    {"id": "selbstverwandler-zweig", "name": "Selbstverwandler-Zweig", "pack": "Selbstverwandler-Zweig"}
+  ]},
+  {"id": "graumagierin-schule-des-seienden-scheins-zu-zorgan", "name": "Graumagierin (Schule des Seienden Scheins zu Zorgan)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-schule-des-seienden-scheins-zu-zorgan.html", "pack": "Grundpaket", "variants": [
+    {"id": "gaukler-zweig", "name": "Gaukler-Zweig", "pack": "Gaukler-Zweig"},
+    {"id": "hofkuenstler-zweig", "name": "Hofkünstler-Zweig", "pack": "Hofkünstler-Zweig"}
+  ]},
+  {"id": "graumagierin-als-schuelerin-der-thyella-vom-gewitterturm", "name": "Graumagierin als Schülerin der Thyella vom Gewitterturm", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-als-schuelerin-der-thyella-vom-gewitterturm.html", "pack": "Grundpaket", "variants": [
+    {"id": "vampirjaeger-in", "name": "Vampirjäger/in", "pack": "Vampirjägerin"}
+  ]},
+  {"id": "graumagierin-der-akademie-der-erscheinungen-zu-grangor", "name": "Graumagierin der Akademie der Erscheinungen zu Grangor", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-akademie-der-erscheinungen-zu-grangor.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-geisterbeschwoerers", "name": "Pfad des Geisterbeschwörers", "pack": "Pfad des Geisterbeschwörers"},
+    {"id": "pfad-des-illusionisten", "name": "Pfad des Illusionisten", "pack": "Pfad des Illusionisten"}
+  ]},
+  {"id": "graumagierin-der-akademie-zu-wagenhalt", "name": "Graumagierin der Akademie zu Wagenhalt", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-der-akademie-zu-wagenhalt.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-festungsschutzes", "name": "Pfad des Festungsschutzes", "pack": "Pfad des Festungsschutzes"},
+    {"id": "pfad-des-personenschutzes", "name": "Pfad des Personenschutzes", "pack": "Pfad des Personenschutzes"}
+  ]},
+  {"id": "graumagierin-der-halle-des-vollendeten-kampfes-zu-bethana", "name": "Graumagierin der Halle des vollendeten Kampfes zu Bethana", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-halle-des-vollendeten-kampfes-zu-bethana.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-koerpers", "name": "Pfad des Körpers", "pack": "Pfad des Körpers"},
+    {"id": "pfad-des-willens", "name": "Pfad des Willens", "pack": "Pfad des Willens"}
+  ]},
+  {"id": "graumagierin-der-pentagramm-akademie-zu-rashdul", "name": "Graumagierin der Pentagramm-Akademie zu Rashdul", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-der-pentagramm-akademie-zu-rashdul.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-erdbaendigers", "name": "Pfad des Erdbändigers", "pack": "Pfad des Erdbändigers"},
+    {"id": "pfad-des-luftbaendigers", "name": "Pfad des Luftbändigers", "pack": "Pfad des Luftbändigers"}
+  ]},
+  {"id": "graumagierin-der-schule-der-beherrschung-zu-neersand", "name": "Graumagierin der Schule der Beherrschung zu Neersand", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/graumagierin-der-schule-der-beherrschung-zu-neersand.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-friedens", "name": "Pfad des Friedens", "pack": "Pfad des Friedens"},
+    {"id": "pfad-des-zwanges", "name": "Pfad des Zwanges", "pack": "Pfad des Zwanges"}
+  ]},
+  {"id": "graveshpriester", "name": "Graveshpriester", "category": "geweihte", "page": "professionen/geweihte/graveshpriester.html"},
+  {"id": "hadan-harigasta-zauberschmiedin-der-fjarninger", "name": "Hadan-Harigasta (Zauberschmiedin der Fjarninger)", "category": "zauberer", "page": "Pro_Zauberer/animisten/hadan-harigasta-zauberschmiedin-der-fjarninger.html"},
+  {"id": "haindruidin", "name": "Haindruidin", "category": "zauberer", "page": "Pro_Zauberer/druiden/haindruidin.html"},
+  {"id": "haremswaechter", "name": "Haremswächter", "category": "profane", "page": "Pro_Weltlich/profane/haremswaechter.html", "fixes": {"minProperties": {"wiki": {"GE": 13, "KK": 13}, "app": null}, "cultureConstraint": {"wiki": ["aranier"], "app": ["aranier", "mhanadistani", "novadis"]}, "notes": {"wiki": ["Mhanadistani oder Novadis"], "app": null}, "packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Sinnesschärfe"}, {"id": "kampf:finte", "level": 1, "spec": "I oder Wuchtschlag"}], "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Sinnesschärfe"}]}, "traitChoice": {"wiki": null, "app": [{"name": "Finte I", "id": "kampf:finte", "level": 1}, {"name": "Wuchtschlag I", "id": "kampf:wuchtschlag", "level": 1}]}}, "variants": [
+    {"id": "eunuchenwaechter", "name": "Eunuchenwächter", "pack": "Eunuchenwächter"},
+    {"id": "haremsaufseher-in", "name": "Haremsaufseher/in", "pack": "Haremsaufseher/in", "fixes": {"apCost": {"wiki": 257, "app": 264}}}
+  ]},
+  {"id": "harodische-pflanzenkundlerin", "name": "Harodische Pflanzenkundlerin", "category": "profane", "page": "Pro_Weltlich/profane/harodische-pflanzenkundlerin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "mit-gelaendekunde-gm-h", "name": "Mit Geländekunde (GM&H)", "pack": "Mit Geländekunde (GM&H)"}
+  ]},
+  {"id": "havener-kriegerin", "name": "Havener Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/havener-krieger.html"},
+  {"id": "hazaqi", "name": "Hazaqi", "category": "zauberer", "page": "PRO_ZAUBERTAENZER/hazaqi.html"},
+  {"id": "heckenreiterin", "name": "Heckenreiterin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/heckenreiterin.html", "fixes": {"notes": {"wiki": ["Reiten 10 für Berittener Kampf (FW 8 im Paket)"], "app": null}}},
+  {"id": "heilerin", "name": "Heilerin", "category": "profane", "page": "Pro_Weltlich/profane/heilerin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "hebamme", "name": "Hebamme", "pack": "Hebamme"},
+    {"id": "medicus-a", "name": "Medicus/a", "pack": "Medicus/Medica"},
+    {"id": "quacksalber-in-und-zahnreisser-in", "name": "Quacksalber/in und Zahnreißer/in", "pack": "Quacksalber und Zahnreißer", "fixes": {"notes": {"wiki": ["Heilkunde Wunden 4 → 6 (für Fertigkeitsspezialisierung)"], "app": null}}}
+  ]},
+  {"id": "herr-der-erde-luftherr", "name": "Herr der Erde (Luftherr)", "category": "zauberer", "page": "Pro_Zauberer/geoden/herr-der-erde.html", "pack": "Luftherr", "fixes": {"apCost": {"wiki": 343, "app": 349}, "notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Luft"], "app": null}}, "variants": [
+    {"id": "eisherr", "name": "Eisherr", "pack": "Eisherr", "fixes": {"apCost": {"wiki": 343, "app": 349}, "notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Eis"], "app": null}}},
+    {"id": "erzherr", "name": "Erzherr", "pack": "Erzherr", "fixes": {"apCost": {"wiki": 338, "app": 344}, "notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Erz"], "app": null}}},
+    {"id": "feuerherr", "name": "Feuerherr", "pack": "Feuerherr", "fixes": {"apCost": {"wiki": 343, "app": 349}, "notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Feuer"], "app": null}}},
+    {"id": "humusherr", "name": "Humusherr", "pack": "Humusherr", "fixes": {"apCost": {"wiki": 336, "app": 342}, "notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Humus"], "app": null}}},
+    {"id": "wasserherr", "name": "Wasserherr", "pack": "Wasserherr", "fixes": {"apCost": {"wiki": 343, "app": 349}, "notes": {"wiki": ["Kein Vorteil Eisenaffine Aura", "Bevorzugtes Element: Wasser"], "app": null}}}
+  ]},
+  {"id": "herrscher", "name": "Herrscher", "category": "profane", "page": "Pro_Weltlich/profane/herrscher.html"},
+  {"id": "hesindegeweihte", "name": "Hesindegeweihte", "category": "geweihte", "page": "professionen/geweihte/hesindegeweihte.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": null, "app": ["Sphärenkunde"]}}, "variants": [
+    {"id": "pastori", "name": "Pastori", "pack": "Pastori"},
+    {"id": "satori", "name": "Satori", "pack": "Satori"}
+  ]},
+  {"id": "hirte", "name": "Hirte", "category": "profane", "page": "Pro_Weltlich/profane/hirte.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "hofmagier-brillant", "name": "Hofmagier (brillant)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/hofmagier-brillant.html", "pack": "Ohne Stile", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}, "variants": [
+    {"id": "mit-beiden-stilen", "name": "Mit beiden Stilen", "pack": "Mit beiden Stilen"}
+  ]},
+  {"id": "holzfaeller", "name": "Holzfäller", "category": "profane", "page": "Pro_Weltlich/profane/holzfaeller.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "homunculusalchimist-alrauniger-homunculus", "name": "Homunculusalchimist (Alrauniger Homunculus)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/homunculusalchimist-erfahren-kompetent-meisterlich.html", "names": {"Rezept: Homunculus": "Alrauniger Homunculus"}, "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": 1, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": 2, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "homunculusalchimist-flatter-homunculus", "name": "Homunculusalchimist (Flatter-Homunculus)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/homunculusalchimist-erfahren-kompetent-meisterlich.html", "pack": 12, "names": {"Rezept: Homunculus": "Flatter-Homunculus"}, "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": 13, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": 14, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "homunculusalchimist-homunculus-lemmini", "name": "Homunculusalchimist (Homunculus Lemmini)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/homunculusalchimist-erfahren-kompetent-meisterlich.html", "pack": 9, "names": {"Rezept: Homunculus": "Homunculus Lemmini"}, "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": 10, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": 11, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "homunculusalchimist-homunculushuendchen", "name": "Homunculusalchimist (Homunculushündchen)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/homunculusalchimist-erfahren-kompetent-meisterlich.html", "pack": 6, "names": {"Rezept: Homunculus": "Homunculushündchen"}, "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": 7, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": 8, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "homunculusalchimist-salamandrischer-homunculus", "name": "Homunculusalchimist (Salamandrischer Homunculus)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/homunculusalchimist-erfahren-kompetent-meisterlich.html", "pack": 3, "names": {"Rezept: Homunculus": "Salamandrischer Homunculus"}, "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": 4, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": 5, "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "horasischer-kartograph", "name": "Horasischer Kartograph", "category": "profane", "page": "Pro_Weltlich/profane/horasischer-kartograph.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}, "packageTraits": {"wiki": [{"id": "allgemein:kartographie", "level": 1}, {"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Geographie, Geschichtswissen, Götter & Kulte oder Sagen & Legenden"}], "app": [{"id": "allgemein:kartographie", "level": 1}]}, "specChoice": {"wiki": null, "app": ["Geographie", "Geschichtswissen", "Götter & Kulte", "Sagen & Legenden"]}}, "variants": [
+    {"id": "gm-h-ohne-optionalen-stil", "name": "GM&H (ohne optionalen Stil)", "pack": "GM&H (ohne optionalen Stil)"}
+  ]},
+  {"id": "hylailer-kriegerin", "name": "Hylailer Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/hylailer-kriegerin.html"},
+  {"id": "haendler", "name": "Händler", "category": "profane", "page": "Pro_Weltlich/profane/haendler.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "fahrende-r-haendler-in", "name": "Fahrende/r Händler/in", "pack": "Fahrender Händler"},
+    {"id": "fernhaendler-in", "name": "Fernhändler/in", "pack": "Fernhändler"},
+    {"id": "geldwechsler-in", "name": "Geldwechsler/in", "pack": "Geldwechsler"},
+    {"id": "hausierer-in", "name": "Hausierer/in", "pack": "Hausierer"},
+    {"id": "tauschhaendler-in", "name": "Tauschhändler/in", "pack": "Tauschhändler", "fixes": {"cultureConstraint": {"wiki": ["fjarninger", "utulus", "waldmenschen", "nivesen"], "app": ["fjarninger", "utulus", "waldmenschen", "nivesen", "tocamuyac"]}}}
+  ]},
+  {"id": "hoefling", "name": "Höfling", "category": "profane", "page": "Pro_Weltlich/profane/hoefling.html", "pack": "Grundpaket", "fixes": {"requiredTraits": {"wiki": [{"id": "vorteil:adel", "level": 1}], "app": [{"id": "vorteil:adel", "level": 1, "spec": "5-15 AP"}]}, "notes": {"wiki": ["II oder III (5, 10 oder 15 AP)"], "app": null}, "packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Etikette"}]}}, "variants": [
+    {"id": "adelsspross", "name": "Adelsspross", "pack": "Adelsspross", "fixes": {"removeSpecs": {"wiki": ["Etikette"], "app": null}, "notes": {"wiki": ["II oder III (5, 10 oder 15 AP)"], "app": null}}},
+    {"id": "diplomat-in", "name": "Diplomat/in", "pack": "Diplomat", "fixes": {"removeSpecs": {"wiki": ["Etikette"], "app": null}, "notes": {"wiki": ["II oder III (5, 10 oder 15 AP)"], "app": null}}},
+    {"id": "hofdame", "name": "Hofdame", "pack": "Hofdame", "fixes": {"removeSpecs": {"wiki": ["Etikette"], "app": null}, "notes": {"wiki": ["weiblich", "II oder III (5, 10 oder 15 AP)"], "app": ["die Hofdame muss weiblich sein"]}}},
+    {"id": "muessiggaenger-in", "name": "Müßiggänger/in", "pack": "Müßiggänger", "fixes": {"removeSpecs": {"wiki": ["Etikette"], "app": null}, "notes": {"wiki": ["II oder III (5, 10 oder 15 AP)"], "app": null}}}
+  ]},
+  {"id": "hueter-der-kraft", "name": "Hüter der Kraft", "category": "zauberer", "page": "Pro_Zauberer/druiden/hueter-der-kraft.html"},
+  {"id": "h-szint-priester", "name": "H’Szint-Priester", "category": "geweihte", "page": "professionen/geweihte/h-szint-priester.html"},
+  {"id": "ifirngeweihte", "name": "Ifirngeweihte", "category": "geweihte", "page": "professionen/geweihte/ifirngeweihte.html", "fixes": {"packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}, {"id": "allgemein:gelaendekunde", "level": 1, "spec": "Eis- und Schnee-, Gebirgs-, Steppen- oder Waldkundig"}, {"id": "allgemein:jaeger", "level": 1}], "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}, {"id": "allgemein:jaeger", "level": 1}]}, "traitChoice": {"wiki": null, "app": [{"name": "Eis- und Schneekundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Eis- und Schneekundig"}, {"name": "Gebirgskundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Gebirgskundig"}, {"name": "Steppenkundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Steppenkundig"}, {"name": "Waldkundig", "id": "allgemein:gelaendekunde", "level": 1, "spec": "Waldkundig"}]}}},
+  {"id": "ingerimmgeweihte", "name": "Ingerimmgeweihte", "category": "geweihte", "page": "professionen/geweihte/ingerimmgeweihte.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": ["Götter & Kulte 5 auf 6 für Fertigkeitsspezialisierung"], "app": null}}, "variants": [
+    {"id": "flusslande-anhaenger-des-roten-gottes", "name": "Flusslande – Anhänger des roten Gottes", "pack": "Flusslande – Anhänger des roten Gottes"},
+    {"id": "bruder-des-lodernden-feuers", "name": "Bruder des Lodernden Feuers", "pack": "Bruder des Lodernden Feuers"}
+  ]},
+  {"id": "intuitive-achazzauberin", "name": "Intuitive Achazzauberin", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/intuitive-achazzauberin.html", "pack": "Intuitive Achazzauberin", "variants": [
+    {"id": "alchimist", "name": "Alchimist", "pack": "Alchimist"},
+    {"id": "baumeister", "name": "Baumeister", "pack": "Baumeister"},
+    {"id": "jaeger", "name": "Jäger", "pack": "Jäger"}
+  ]},
+  {"id": "intuitiver-alchimist-brillant", "name": "Intuitiver Alchimist (brillant)", "category": "zauberer", "page": "professionen/zauberer/magiedilettanten/intuitiver-alchimist-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "intuitiver-zauberer-magischer-taugenichts", "name": "Intuitiver Zauberer (Magischer Taugenichts)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/intuitiver-zauberer-magischer-taugenichts.html", "pack": "Magischer Taugenichts", "variants": [
+    {"id": "bezaubernde-r-trickbetrueger-in", "name": "Bezaubernde/r Trickbetrüger/in", "pack": "Bezaubernder Trickbetrüger", "fixes": {"spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Bauchreden", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Bauchreden"}, {"name": "Glücksgriff", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Gl%C3%BCcksgriff"}, {"name": "Lockruf", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Lockruf"}, {"name": "Schlangenhände", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schlangenh%C3%A4nde"}, {"name": "Schnipsen", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schnipsen"}]}]}}},
+    {"id": "hellsichtige-r-grabraeuber-in", "name": "Hellsichtige/r Grabräuber/in", "pack": "Hellsichtiger Grabräuber", "fixes": {"spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Bauchreden", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Bauchreden"}, {"name": "Glücksgriff", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Gl%C3%BCcksgriff"}, {"name": "Lockruf", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Lockruf"}, {"name": "Schlangenhände", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schlangenh%C3%A4nde"}, {"name": "Schnipsen", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schnipsen"}]}]}}}
+  ]},
+  {"id": "intuitiver-zauberschmied-brillant", "name": "Intuitiver Zauberschmied (brillant)", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/intuitiver-zauberschmied-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "ishannah-al-kira-balayan", "name": "Ishannah al’Kira-Balayan", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/ishannah-al-kira-balayan.html"},
+  {"id": "jaeger", "name": "Jäger", "category": "profane", "page": "Pro_Weltlich/profane/jaeger.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "grosswildjaeger-in", "name": "Großwildjäger/in", "pack": "Großwildjäger/-in"},
+    {"id": "kopfgeldjaeger-in", "name": "Kopfgeldjäger/in", "pack": "Kopfgeldjäger/-in"},
+    {"id": "stammesjaeger-in", "name": "Stammesjäger/in", "pack": "Stammesjäger/-in"},
+    {"id": "sklavenjaeger-in", "name": "Sklavenjäger/-in", "pack": "Sklavenjäger/-in"}
+  ]},
+  {"id": "jaeger-der-verfluchten", "name": "Jäger der Verfluchten", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/jaeger-der-verfluchten.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}, "packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Magiekunde"}], "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Magiekunde (Magische Wesen)"}]}}},
+  {"id": "karawanenfuehrerin", "name": "Karawanenführerin", "category": "profane", "page": "Pro_Weltlich/profane/karawanenfuehrerin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "katzenhexe", "name": "Katzenhexe", "category": "zauberer", "page": "Pro_Hexen/katzenhexe.html"},
+  {"id": "klingensaengerin-der-shakagra", "name": "Klingensängerin der Shakagra", "category": "zauberer", "page": "Pro_Zauberer/nachtalben/klingensaengerin-der-shakagra.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": ["Kultur Nachtalb"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["nachtalb"]}}, "variants": [
+    {"id": "eisgaenger", "name": "Eisgänger", "pack": "Eisgänger", "fixes": {"apCost": {"wiki": 312, "app": 306}, "notes": {"wiki": ["Kultur Nachtalb"], "app": null}}},
+    {"id": "schwarzer-taenzer", "name": "Schwarzer Tänzer", "pack": "Schwarzer Tänzer", "fixes": {"notes": {"wiki": ["Kultur Nachtalb"], "app": null}}}
+  ]},
+  {"id": "klippag-schwertgeselle", "name": "Klippag-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/scanlail-ni-uinin-schwertgeselle.html", "pack": "Klippag-Schwertgeselle"},
+  {"id": "kontoristin", "name": "Kontoristin", "category": "profane", "page": "Pro_Weltlich/profane/kontoristin.html", "fixes": {"prerequisites": {"wiki": "", "app": "Sonderfertigkeiten: Sprachen und Schriften für insgesamt 12 Abenteuerpunkte, Fertigkeitsspezialisierung Handel"}}},
+  {"id": "korgeweihter", "name": "Korgeweihter", "category": "geweihte", "page": "professionen/geweihte/korgeweihter.html", "fixes": {"apCost": {"wiki": 360, "app": 373}}},
+  {"id": "koscher-almgreve", "name": "Koscher Almgreve", "category": "profane", "page": "Pro_Weltlich/profane/koscher-almgreve.html"},
+  {"id": "kriegerin", "name": "Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/kriegerin.html"},
+  {"id": "kristallomant", "name": "Kristallomant", "category": "zauberer", "page": "professionen/zauberer/kristallomant.html"},
+  {"id": "kroetenhexe", "name": "Krötenhexe", "category": "zauberer", "page": "Pro_Hexen/kroetenhexe.html"},
+  {"id": "kaempferin", "name": "Kämpferin", "category": "zauberer", "page": "Pro_Zauberer/elfen/kaempferin.html", "fixes": {"notes": {"wiki": ["Spezies Elf (einschließlich Zauberer und Zweistimmiger Gesang )"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["elf"]}}},
+  {"id": "kuensterlin", "name": "Künsterlin", "category": "profane", "page": "Pro_Weltlich/profane/kuenstlerin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "bildhauer-in", "name": "Bildhauer/in", "pack": "Bildhauerin"},
+    {"id": "darsteller-in", "name": "Darsteller/in", "pack": "Darstellerin"},
+    {"id": "dichter-in", "name": "Dichter/in", "pack": "Dichterin"},
+    {"id": "maler-in", "name": "Maler/in", "pack": "Malerin"},
+    {"id": "musicus-a", "name": "Musicus/a", "pack": "Musica"},
+    {"id": "tanzlehrer-in", "name": "Tanzlehrer/in", "pack": "Tanzlehrerin"}
+  ]},
+  {"id": "kuestenschmugglerin", "name": "Küstenschmugglerin", "category": "profane", "page": "Pro_Weltlich/profane/kuestenschmugglerin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "kuestenschmugglerin-aus-havena", "name": "Küstenschmugglerin aus Havena", "category": "profane", "page": "Pro_Weltlich/profane/kuestenschmugglerin-aus-havena.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "gm-h-ohne-optionalen-stil", "name": "GM&H (ohne optionalen Stil)", "pack": "GM&H (ohne optionalen Stil)"}
+  ]},
+  {"id": "landwehrsoldat", "name": "Landwehrsoldat", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/landwehrsoldat.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "lanisto", "name": "Lanisto", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/lanisto.html"},
+  {"id": "leddici-schwertgeselle", "name": "Leddici-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/adersin-schwertgeselle.html", "pack": "Leddici-Schwertgeselle"},
+  {"id": "legendensaenger", "name": "Legendensänger", "category": "zauberer", "page": "Pro_Zauberer/elfen/legendensaenger.html", "fixes": {"notes": {"wiki": ["Spezies Elf (einschließlich Zauberer und Zweistimmiger Gesang )"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["elf"]}}},
+  {"id": "leibmagier-brillant", "name": "Leibmagier (brillant)", "category": "zauberer", "page": "schwarze-gilde/leibmagier-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "levthanpriester", "name": "Levthanpriester", "category": "geweihte", "page": "professionen/geweihte/levthanpriester.html", "pack": "Grundpaket", "variants": [
+    {"id": "gehoernter", "name": "Gehörnter", "pack": "Gehörnter"},
+    {"id": "priester-des-weins", "name": "Priester des Weins", "pack": "Priester des Weins"}
+  ]},
+  {"id": "logenmitglied", "name": "Logenmitglied", "category": "profane", "page": "Pro_Weltlich/profane/logenmitglied.html"},
+  {"id": "lyceum-kurtisane", "name": "Lyceum-Kurtisane", "category": "profane", "page": "Pro_Weltlich/profane/lyceum-kurtisane.html", "pack": "Azizel", "fixes": {"apCost": {"wiki": 252, "app": 240}, "talents": {"wiki": {"Körperbeherrschung": 2, "Selbstbeherrschung": 4, "Singen": 2, "Sinnesschärfe": 4, "Tanzen": 4, "Taschendiebstahl": 2, "Verbergen": 4, "Zechen": 4, "Betören": 8, "Etikette": 7, "Gassenwissen": 4, "Menschenkenntnis": 7, "Überreden": 3, "Verkleiden": 4, "Willenskraft": 4, "Geschichtswissen": 2, "Götter & Kulte": 4, "Rechnen": 4, "Sagen & Legenden": 3, "Handel": 4, "Heilkunde Krankheiten": 4, "Heilkunde Seele": 2, "Musizieren": 2, "Stoffbearbeitung": 5}, "app": {"Körperbeherrschung": 2, "Selbstbeherrschung": 4, "Singen": 2, "Sinnesschärfe": 4, "Tanzen": 4, "Taschendiebstahl": 2, "Verbergen": 4, "Zechen": 4, "Betören": 8, "Etikette": 7, "Gassenwissen": 4, "Menschenkenntnis": 6, "Überreden": 3, "Verkleiden": 4, "Willenskraft": 4, "Geschichtswissen": 2, "Götter & Kulte": 4, "Rechnen": 4, "Sagen & Legenden": 3, "Handel": 4, "Heilkunde Krankheiten": 4, "Heilkunde Seele": 2, "Musizieren": 2, "Stoffbearbeitung": 5}}, "notes": {"wiki": ["Auserwählte der Liebe", "Einfühlsamkeit", "Meisterin des Liebesspiels", "Unerschöpfliche Lust", "Unwiderstehlich"], "app": ["die Lyceum-Kurtisane muss eine der folgenden Schicksalspunkte-Sonderfertigkeiten beherrschen: Auserwählte der Liebe", "Einfühlsamkeit", "Meister des Liebesspiels", "Unerschöpfliche Lust", "Unwiderstehlich"]}, "packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Betören"}, {"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Etikette"}]}}, "variants": [
+    {"id": "lyceum-azizel", "name": "Lyceum Azizel", "pack": "Azizel", "fixes": {"talents": {"wiki": {"Menschenkenntnis": 7}, "app": {"Musizieren": 6, "Singen": 6, "Tanzen": 8}}, "removeSpecs": {"wiki": ["Betören", "Etikette"], "app": null}, "notes": {"wiki": ["Auserwählte der Liebe", "Meisterin des Liebesspiels"], "app": null}}},
+    {"id": "lyceum-brigonia", "name": "Lyceum Brigonia", "pack": "Brigonia", "fixes": {"removeSpecs": {"wiki": ["Betören", "Etikette"], "app": null}, "notes": {"wiki": ["Auserwählte der Liebe", "Meisterin des Liebesspiels"], "app": null}}},
+    {"id": "lyceum-dalekidos", "name": "Lyceum Dalekidos", "pack": "Dalekidos", "fixes": {"removeSpecs": {"wiki": ["Betören", "Etikette"], "app": null}, "notes": {"wiki": ["Auserwählte der Liebe", "Meisterin des Liebesspiels"], "app": null}}},
+    {"id": "lyceum-marmaron", "name": "Lyceum Marmaron", "pack": "Marmaron", "fixes": {"talents": {"wiki": {"Menschenkenntnis": 7, "Willenskraft": 6, "Heilkunde Krankheiten": 6, "Heilkunde Seele": 8, "Heilkunde Gift": 4, "Heilkunde Wunden": 5}, "app": {"Heilkunde Gift": 4, "Heilkunde Krankheiten": 6, "Heilkunde Seele": 8, "Heilkunde Wunden": 5, "Willenskraft": 6}}, "removeSpecs": {"wiki": ["Betören", "Etikette"], "app": null}, "notes": {"wiki": ["Auserwählte der Liebe", "Meisterin des Liebesspiels"], "app": null}}},
+    {"id": "lyceum-tulipan", "name": "Lyceum Tulipan", "pack": "Tulipan", "fixes": {"removeSpecs": {"wiki": ["Betören", "Etikette"], "app": null}, "notes": {"wiki": ["Auserwählte der Liebe", "Meisterin des Liebesspiels"], "app": null}}}
+  ]},
+  {"id": "mada-basari-ordensmitglied", "name": "Mada Basari-Ordensmitglied", "category": "geweihte", "page": "professionen/geweihte/mada-basari-ordensmitglied.html", "pack": "Ungeweiht mit Weg des Händlers", "fixes": {"notes": {"wiki": ["Handel 7 auf 8 für Weg des Händlers"], "app": null}}, "variants": [
+    {"id": "phexgeweihtes-mada-basari-ordensmitglied", "name": "Phexgeweihtes Mada Basari-Ordensmitglied", "pack": "Mada Basari mit Weg des Händlers", "fixes": {"notes": {"wiki": ["Handel 7 auf 8 für Weg des Händlers"], "app": null}}},
+    {"id": "ungeweiht-mit-weg-des-haendlers", "name": "Ungeweiht mit Weg des Händlers", "pack": "Ungeweiht mit Weg des Händlers"}
+  ]},
+  {"id": "magier-schueler-des-honinger-collegiums", "name": "Magier (Schüler des Honinger Collegiums)", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/gildenloser-magier-honinger-collegium.html", "fixes": {"apCost": {"wiki": 256, "app": 251}}},
+  {"id": "magischer-ermittler-brillant", "name": "Magischer Ermittler (brillant)", "category": "zauberer", "page": "Pro_Zauberer/gildenmagier/magischer-ermittler-brillant.html", "pack": "Rohals Erben", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}, "variants": [
+    {"id": "glaube-macht-heldmut", "name": "Glaube, Macht & Heldmut", "pack": "Glaube, Macht & Heldmut"}
+  ]},
+  {"id": "majuna", "name": "Majuna", "category": "zauberer", "page": "PRO_ZAUBERTAENZER/majuna.html", "fixes": {"notes": {"wiki": ["Geschlecht: männlich", "Tanzen 7 auf 8 (Voraussetzung für den Stil)"], "app": ["Geschlecht: Männlich"]}}},
+  {"id": "marbopriester", "name": "Marbopriester", "category": "geweihte", "page": "professionen/geweihte/marbopriester.html", "fixes": {"apCost": {"wiki": 297, "app": 293}, "talents": {"wiki": {"Selbstbeherrschung": 4, "Sinnesschärfe": 4, "Verbergen": 4, "Zechen": 2, "Bekehren & Überzeugen": 4, "Einschüchtern": 2, "Etikette": 4, "Menschenkenntnis": 6, "Willenskraft": 4, "Geschichtswissen": 4, "Götter & Kulte": 4, "Kriegskunst": 6, "Rechnen": 2, "Rechtskunde": 2, "Sagen & Legenden": 3, "Heilkunde Seele": 7, "Heilkunde Wunden": 3}, "app": {"Selbstbeherrschung": 4, "Sinnesschärfe": 4, "Verbergen": 4, "Zechen": 2, "Bekehren & Überzeugen": 4, "Einschüchtern": 2, "Etikette": 4, "Menschenkenntnis": 6, "Willenskraft": 4, "Geschichtswissen": 4, "Götter & Kulte": 4, "Kriegskunst": 6, "Rechnen": 2, "Rechtskunde": 2, "Sagen & Legenden": 3, "Heilkunde Seele": 7, "Heilkunde Wunden": 3, "Heilkunde Krankheiten": 5}}, "notes": {"wiki": ["Heilkunde Krankheit 5"], "app": null}}},
+  {"id": "marwan-sahib-balayan", "name": "Marwan Sahib-Balayan", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/marwan-sahib-balayan.html"},
+  {"id": "mawdli", "name": "Mawdli", "category": "profane", "page": "Pro_Weltlich/profane/mawdli.html", "fixes": {"notes": {"wiki": ["Geschlecht: männlich"], "app": ["Geschlecht männlich"]}}},
+  {"id": "mechanikus", "name": "Mechanikus", "category": "profane", "page": "Pro_Weltlich/profane/mechanikus.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "feinmechaniker", "name": "Feinmechaniker", "pack": "Feinmechaniker"},
+    {"id": "tresorbauer", "name": "Tresorbauer", "pack": "Tresorbauer"}
+  ]},
+  {"id": "mehrer-der-macht", "name": "Mehrer der Macht", "category": "zauberer", "page": "Pro_Zauberer/druiden/mehrer-der-macht.html", "pack": "Mehrer der Macht", "variants": [
+    {"id": "andergaster-mehrer-der-macht", "name": "Andergaster Mehrer der Macht", "pack": "Andergaster Mehrer der Macht"}
+  ]},
+  {"id": "mengbiller-krieger", "name": "Mengbiller Krieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/mengbiller-krieger.html"},
+  {"id": "metessa-galora-schwertgesellin", "name": "Metessa Galora-Schwertgesellin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/metessa-galora-schwertgesellin.html"},
+  {"id": "methumiser-krieger", "name": "Methumiser Krieger", "category": "kämpfer", "page": "Pro_Kämpfer/krieger/methumiser-krieger.html"},
+  {"id": "mitglied-des-dreischwesternordens", "name": "Mitglied des Dreischwesternordens", "category": "geweihte", "page": "professionen/geweihte/mitglied-des-dreischwesternordens.html"},
+  {"id": "mudran-nura-trollzacker-elementmeisterin", "name": "Mudran’Nura (Trollzacker Elementmeisterin)", "category": "zauberer", "page": "Pro_Zauberer/animisten/mudran-nura-trollzacker-elementmeisterin.html"},
+  {"id": "namenloser-geweihter", "name": "Namenloser-Geweihter", "category": "geweihte", "page": "professionen/geweihte/namenloser-geweihter.html", "fixes": {"apCost": {"wiki": 303, "app": 332}}},
+  {"id": "nandusgeweihte", "name": "Nandusgeweihte", "category": "geweihte", "page": "professionen/geweihte/nandusgeweihte.html", "fixes": {"apCost": {"wiki": 265, "app": 285}, "combatTechniques": {"wiki": {"Stangenwaffen": 8}, "app": {"Stangenwaffen": 8, "Armbrüste": 8}}, "notes": {"wiki": ["Armbrust 8"], "app": null}}},
+  {"id": "neersander-krieger", "name": "Neersander Krieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/neersander-krieger.html"},
+  {"id": "neethaner-kriegerin", "name": "Neethaner Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/neethaner-kriegerin.html", "fixes": {"notes": {"wiki": ["Reiten 10 für Berittener Kampf (im Paket FW 8)"], "app": null}}},
+  {"id": "nekromantin-erfahren-kompetent-meisterlich", "name": "Nekromantin", "category": "zauberer", "page": "Pro_Magier/gildenlose-magier/nekromantin-erfahren-kompetent-meisterlich.html", "pack": "Erfahren", "variants": [
+    {"id": "kompetent", "name": "Kompetent", "pack": "Kompetent", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "kompetent"}}},
+    {"id": "meisterlich", "name": "Meisterlich", "pack": "Meisterlich", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "meisterlich"}}}
+  ]},
+  {"id": "nipakau-kocan-tahaya-geisterkrieger", "name": "Nipakau-kocan (Tahaya-Geisterkrieger)", "category": "zauberer", "page": "Pro_Zauberer/animisten/nipakau-kocan-tahaya-geisterkrieger.html", "pack": "Tahaya-Geisterkrieger", "variants": [
+    {"id": "tschopukikuha", "name": "Tschopukikuha", "pack": "Tschopukikuha"}
+  ]},
+  {"id": "nivesenschamane", "name": "Nivesenschamane", "category": "geweihte", "page": "professionen/geweihte/kasknuk-nivesenschamane.html"},
+  {"id": "noionit", "name": "Noionit", "category": "geweihte", "page": "professionen/geweihte/noionit.html"},
+  {"id": "norbardischer-sippenkrieger", "name": "Norbardischer Sippenkrieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sippenkrieger.html", "pack": "Norbardischer Sippenkrieger"},
+  {"id": "nuan-nivesisches-wolfskind", "name": "Nuan (Nivesisches Wolfskind)", "category": "zauberer", "page": "Pro_Zauberer/animisten/nuan-nivesisches-wolfskind.html"},
+  {"id": "numinorupriester", "name": "Numinorupriester", "category": "geweihte", "page": "professionen/geweihte/numinorupriester.html"},
+  {"id": "offizierin", "name": "Offizierin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/offizierin.html", "pack": "Offizierin", "variants": [
+    {"id": "kavallerieoffizierin", "name": "Kavallerieoffizierin", "pack": "Kavallerieoffizierin"},
+    {"id": "seeoffizier", "name": "Seeoffizier", "pack": "Seeoffizier"}
+  ]},
+  {"id": "oloranthe-della-cerrano-schwertgeselle", "name": "Oloranthe della Cerrano-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/scanlail-ni-uinin-schwertgeselle.html", "pack": "Cerrano-Schwertgeselle"},
+  {"id": "ordenskrieger-der-tarisharim", "name": "Ordenskrieger der Tarisharim", "category": "geweihte", "page": "professionen/geweihte/ordenskrieger-der-tarisharim.html"},
+  {"id": "ordenskriegerin-der-al-drakorhim", "name": "Ordenskriegerin der Al’Drakorhim", "category": "geweihte", "page": "professionen/geweihte/ordenskriegerin-der-al-drakorhim.html"},
+  {"id": "ordenskriegerin-der-beni-uchak-ni", "name": "Ordenskriegerin der Beni Uchakâni", "category": "geweihte", "page": "professionen/geweihte/ordenskriegerin-der-beni-uchakani.html"},
+  {"id": "ordensmitglied-der-beni-fessiri", "name": "Ordensmitglied der Beni Fessiri", "category": "geweihte", "page": "professionen/geweihte/ordensmitglied-der-beni-fessiri.html"},
+  {"id": "ottajasko-rekkerin", "name": "Ottajasko-Rekkerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/ottajasko-rekkerin.html"},
+  {"id": "papageienhexe-der-napewanha", "name": "Papageienhexe der Napewanha", "category": "zauberer", "page": "Pro_Hexen/papageienhexe-der-napewanha.html"},
+  {"id": "pardelhexe-schwesternschaft-schoene-der-nacht", "name": "Pardelhexe (Schwesternschaft: Schöne der Nacht)", "category": "zauberer", "page": "Pro_Hexen/pardelhexe.html"},
+  {"id": "patrizierin", "name": "Patrizierin", "category": "profane", "page": "Pro_Weltlich/profane/patrizierin.html", "pack": "Grundpaket", "variants": [
+    {"id": "intrigenmeister-in", "name": "Intrigenmeister/in", "pack": "Intrigenmeister"}
+  ]},
+  {"id": "perainegeweihter", "name": "Perainegeweihter", "category": "geweihte", "page": "professionen/geweihte/perainegeweihter.html", "pack": "Grundpaket", "variants": [
+    {"id": "heiler", "name": "Heiler", "pack": "Heiler"},
+    {"id": "saeer", "name": "Säer", "pack": "Säer"}
+  ]},
+  {"id": "perlentaucher", "name": "Perlentaucher", "category": "profane", "page": "Pro_Weltlich/profane/perlentaucher.html"},
+  {"id": "phexgeweihter", "name": "Phexgeweihter", "category": "geweihte", "page": "professionen/geweihte/phexgeweihter.html", "pack": "Grundpaket", "fixes": {"packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}}, "variants": [
+    {"id": "beutelschneider-in", "name": "Beutelschneider/in", "pack": "Beutelschneider", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}},
+    {"id": "haendler-in", "name": "Händler/in", "pack": "Händler", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}},
+    {"id": "fassadenkletterer-in", "name": "Fassadenkletterer/in", "pack": "Fassadenkletterer", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}}
+  ]},
+  {"id": "praiosgeweihte", "name": "Praiosgeweihte", "category": "geweihte", "page": "professionen/geweihte/praiosgeweihte.html", "pack": "Grundpaket", "variants": [
+    {"id": "legalisten", "name": "Legalisten", "pack": "Legalisten"},
+    {"id": "prinzipisten", "name": "Prinzipisten", "pack": "Prinzipisten"}
+  ]},
+  {"id": "premer-kriegerin", "name": "Premer Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/premer-kriegerin.html"},
+  {"id": "priesterin-der-vier-ojomyaa", "name": "Priesterin der Vier (Ojomyaa)", "category": "geweihte", "page": "professionen/geweihte/priesterin-der-vier-oyomyaa.html", "pack": "Grundpaket", "fixes": {"minProperties": {"wiki": null, "app": {"KL": 13, "IN": 13, "CH": 13}}, "packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}, "languageAP": {"wiki": null, "app": {"ap": 4, "scripts": true}}, "combatTechniques": {"wiki": null, "app": {"Dolche": 10, "Raufen": 10}}, "talents": {"wiki": null, "app": {"Selbstbeherrschung": 8, "Sinnesschärfe": 3, "Bekehren & Überzeugen": 6, "Etikette": 6, "Menschenkenntnis": 8, "Überreden": 4, "Willenskraft": 6, "Orientierung": 3, "Pflanzenkunde": 1, "Tierkunde": 1, "Geschichtswissen": 5, "Götter & Kulte": 8, "Magiekunde": 4, "Rechnen": 4, "Rechtskunde": 4, "Sagen & Legenden": 5, "Alchimie": 4, "Heilkunde Gift": 5, "Heilkunde Krankheiten": 4, "Heilkunde Seele": 5, "Metallbearbeitung": 3, "Steinbearbeitung": 3}}}, "variants": [
+    {"id": "gyldaru-verehrer-in", "name": "Gyldaru-Verehrer/in", "pack": "Gyldaru", "fixes": {"talents": {"wiki": null, "app": {"Bekehren & Überzeugen": 8, "Etikette": 8}}}},
+    {"id": "imaru-verehrer-in", "name": "Imaru-Verehrer/in", "pack": "Imaru", "fixes": {"talents": {"wiki": null, "app": {"Metallbearbeitung": 5}}, "combatTechniques": {"wiki": null, "app": {"Zweihandschwerter": 10}}}},
+    {"id": "nanuru-verherer-in", "name": "Nanuru-Verherer/in", "pack": "Nanuru", "fixes": {"talents": {"wiki": null, "app": {"Heilkunde Wunden": 3, "Heilkunde Gift": 7}}}},
+    {"id": "sindaru-verehrer-in", "name": "Sindaru-Verehrer/in", "pack": "Sindaru", "fixes": {"talents": {"wiki": null, "app": {"Geschichtswissen": 7, "Rechtskunde": 6}}}}
+  ]},
+  {"id": "prospektor", "name": "Prospektor", "category": "profane", "page": "Pro_Weltlich/profane/prospektor.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "prostituierte", "name": "Prostituierte", "category": "profane", "page": "Pro_Weltlich/profane/prostituierte.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "bordellmutter-vater", "name": "Bordellmutter/-vater", "pack": "Bordellmutter/Bordellvater"},
+    {"id": "hure-lustknabe", "name": "Hure/Lustknabe", "pack": "Hure/Lustknabe"},
+    {"id": "kurtisane-gesellschafter", "name": "Kurtisane/Gesellschafter", "pack": "Kurtisane/Gesellschafter"},
+    {"id": "maetresse-favorit", "name": "Mätresse/Favorit", "pack": "Mätresse/Favorit"},
+    {"id": "auspeitscher", "name": "Auspeitscher", "pack": "Auspeitscher"},
+    {"id": "trosshure", "name": "Trosshure", "pack": "Trosshure"}
+  ]},
+  {"id": "puniner-kriegerin", "name": "Puniner Kriegerin", "category": "kämpfer", "page": "Pro_Kämpfer/krieger/puniner-kriegerin.html"},
+  {"id": "puniner-magietheoretikerin-brillant", "name": "Puniner Magietheoretikerin (brillant)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/puniner-magietheoretikerin-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "qabaloth-der-nachtwinde", "name": "Qabaloth der Nachtwinde", "category": "zauberer", "page": "pro_Qabaloth/qabaloth-der-nachtwinde.html", "pack": "Grundpaket", "variants": [
+    {"id": "entschlossenheit", "name": "Entschlossenheit", "pack": "Entschlossenheit"},
+    {"id": "heimlichkeit", "name": "Heimlichkeit", "pack": "Heimlichkeit"}
+  ]},
+  {"id": "qabaloth-der-toechter-niobaras", "name": "Qabaloth der Töchter Niobaras", "category": "zauberer", "page": "pro_Qabaloth/qabaloth-der-toechter-niobaras.html", "pack": "Grundpaket", "variants": [
+    {"id": "geheimnisse", "name": "Geheimnisse", "pack": "Geheimnisse"},
+    {"id": "offenbarung", "name": "Offenbarung", "pack": "Offenbarung"}
+  ]},
+  {"id": "qabaloth-erben-der-graeber", "name": "Qabaloth Erben der Gräber", "category": "zauberer", "page": "pro_Qabaloth/qabaloth-erben-der-graeber.html"},
+  {"id": "rabengardistin", "name": "Rabengardistin", "category": "geweihte", "page": "professionen/geweihte/rabengardistin.html"},
+  {"id": "rabenhexe", "name": "Rabenhexe", "category": "zauberer", "page": "Pro_Hexen/rabenhexe.html"},
+  {"id": "rahjageweihte", "name": "Rahjageweihte", "category": "geweihte", "page": "professionen/geweihte/rahjageweihte.html", "fixes": {"notes": {"wiki": ["Götter & Kulte 5 auf 6 für die Fertigkeitsspezialisierung"], "app": null}}},
+  {"id": "rahjakavalier", "name": "Rahjakavalier", "category": "geweihte", "page": "professionen/geweihte/rahjakavalier.html"},
+  {"id": "rahjasutra-meister", "name": "Rahjasutra-Meister", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/rahjasutra-meister.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "rahjageweihte-r-rahjasutra-meister-in", "name": "Rahjageweihte/r Rahjasutra-Meister/in", "pack": "Rahjageweihte/-r Rahjasutra-Meister/-in"}
+  ]},
+  {"id": "rahkisa", "name": "Rahkisa", "category": "zauberer", "page": "PRO_ZAUBERTAENZER/rahkisa.html", "fixes": {"notes": {"wiki": ["Geschlecht: weiblich"], "app": ["Geschlecht: Weiblich"]}}},
+  {"id": "rashduler-daemonologe", "name": "Rashduler Dämonologe", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/rashduler-daemonologe.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-golembauers", "name": "Pfad des Golembauers", "pack": "Pfad des Golembauers"},
+    {"id": "pfad-des-totenbeschwoerers", "name": "Pfad des Totenbeschwörers", "pack": "Pfad des Totenbeschwörers"}
+  ]},
+  {"id": "rechtsgelehrter", "name": "Rechtsgelehrter", "category": "profane", "page": "Pro_Weltlich/profane/rechtsgelehrter.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "reisende-sangara", "name": "Reisende Sangara", "category": "zauberer", "page": "ZB/reisende-sangara.html"},
+  {"id": "reisender-elfenmagier-brillant", "name": "Reisender Elfenmagier (brillant)", "category": "zauberer", "page": "Pro_Magier/graue-gilde-graue-gilde-des-geistes/reisender-elfenmagier-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "reisender-lehrmeister-brillant", "name": "Reisender Lehrmeister (brillant)", "category": "zauberer", "page": "Pro_Zauberer/gildenmagier/reisender-lehrmeister-brillant.html", "fixes": {"erfahrungsgradId": {"wiki": null, "app": "brillant"}}},
+  {"id": "rhodensteinerin", "name": "Rhodensteinerin", "category": "geweihte", "page": "professionen/geweihte/rhodensteinerin.html"},
+  {"id": "rikaipriester", "name": "Rikaipriester", "category": "geweihte", "page": "professionen/geweihte/rikaipriester.html", "fixes": {"cultureConstraint": {"wiki": ["stammesgoblins", "svellttaler"], "app": ["orkland", "svellttaler"]}}},
+  {"id": "ritter", "name": "Ritter", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/ritter.html", "pack": "Grundpaket", "variants": [
+    {"id": "hofritter-in", "name": "Hofritter/in", "pack": "Hofritter/-in"},
+    {"id": "raubritter-in-und-heckenritter-in", "name": "Raubritter/in und Heckenritter/in", "pack": "Raubritter/-in und Heckenritter/-in"}
+  ]},
+  {"id": "ritter-der-streitenden-koenigreiche", "name": "Ritter der Streitenden Königreiche", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/ritter-der-streitenden-koenigreiche.html", "pack": "Seenritter", "fixes": {"cultureConstraint": {"wiki": ["nostrier"], "app": ["andergaster", "nostrier"]}}, "variants": [
+    {"id": "seenritter-in", "name": "Seenritter/in", "pack": "Seenritter", "fixes": {"cultureConstraint": {"wiki": ["nostrier"], "app": null}, "talents": {"wiki": null, "app": {"Fischen & Angeln": 6, "Steinbearbeitung": 5}}}},
+    {"id": "waldritter-in", "name": "Waldritter/in", "pack": "Waldritter", "fixes": {"cultureConstraint": {"wiki": ["andergaster"], "app": null}}},
+    {"id": "seenritter-mit-stil", "name": "Seenritter mit Stil", "pack": "Seenritter mit Stil"},
+    {"id": "waldritter-mit-stil", "name": "Waldritter mit Stil", "pack": "Waldritter mit Stil"}
+  ]},
+  {"id": "rommilyser-kriegerin", "name": "Rommilyser Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/rommilyser-kriegerin.html"},
+  {"id": "rondrageweihter", "name": "Rondrageweihter", "category": "geweihte", "page": "professionen/geweihte/rondrageweihter.html", "pack": "Grundpaket", "fixes": {"packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}}, "variants": [
+    {"id": "salutaristen", "name": "Salutaristen", "pack": "Salutarist", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}},
+    {"id": "traditionalisten", "name": "Traditionalisten", "pack": "Traditionalist", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}},
+    {"id": "honoren", "name": "Honoren", "pack": "Honore", "fixes": {"removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}},
+    {"id": "bornland", "name": "Bornland", "pack": "Bornland", "fixes": {"combatTechniques": {"wiki": {"Schwerter": 11, "Zweihandschwerter": 11, "Schilde": 11}, "app": {"Raufen": 10, "Schilde": 11, "Schwerter": 11, "Zweihandschwerter": 11}}, "spells": {"wiki": {"Göttliche Klinge": 5, "Schmerzresistenz": 5, "Heldenkraft": 4, "Kampfgeschick": 5}, "app": {"Ehrenhaftigkeit": 6, "Göttliche Klinge": 5, "Schmerzresistenz": 5, "Heldenkraft": 4, "Kampfgeschick": 5}}, "removeSpecs": {"wiki": ["Götter & Kulte"], "app": null}}}
+  ]},
+  {"id": "rosenritter", "name": "Rosenritter", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/rosenritter.html"},
+  {"id": "runenschoepfer-runahoefundur", "name": "Runenschöpfer (Runahöfundur)", "category": "zauberer", "page": "pro_Runahoefundur/runenschoepfer-runahoefundur.html", "pack": "Grundpaket", "fixes": {"talentBudget": {"wiki": {"ap": 24}, "app": {"ap": 24, "talents": ["Holzbearbeitung", "Lederbearbeitung", "Metallbearbeitung", "Steinbearbeitung", "Stoffbearbeitung"], "max": 8}}}, "variants": [
+    {"id": "regionalfassung-die-gestade-des-gottwals", "name": "Regionalfassung – Die Gestade des Gottwals", "pack": "Regionalfassung – Die Gestade des Gottwals"}
+  ]},
+  {"id": "rur-und-gror-priesterin", "name": "Rur-und-Gror-Priesterin", "category": "geweihte", "page": "professionen/geweihte/rur-und-gror-priesterin.html"},
+  {"id": "raeuberin", "name": "Räuberin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/raeuberin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "sappeurin", "name": "Sappeurin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sappeurin.html"},
+  {"id": "sarvinio-della-monte-schwertgesellin", "name": "Sarvinio della Monte-Schwertgesellin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sarvinio-della-monte-schwertgesellin.html"},
+  {"id": "satuduraki", "name": "Satuduraki", "category": "zauberer", "page": "ZB/satuduraki.html"},
+  {"id": "scanlail-ui-uinin-schwertgeselle", "name": "Scanlail ui Uinin-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/scanlail-ni-uinin-schwertgeselle.html", "pack": "Scanlail ni Uinin-Schwertgeselle"},
+  {"id": "schankmagd", "name": "Schankmagd", "category": "profane", "page": "Pro_Weltlich/profane/schankmagd.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "scharlatan", "name": "Scharlatan", "category": "zauberer", "page": "PRO_SCHARLATANE/scharlatan.html", "pack": "Grundpaket", "fixes": {"packageTraits": {"wiki": null, "app": [{"id": "magisch:bindung-der-zauberkugel", "level": 1}]}, "languageAP": {"wiki": null, "app": {"ap": 10, "scripts": true}}, "combatTechniques": {"wiki": null, "app": {"Raufen": 8, "Stangenwaffen": 8, "Wurfwaffen": 8}}, "talents": {"wiki": null, "app": {"Gaukeleien": 5, "Körperbeherrschung": 2, "Selbstbeherrschung": 4, "Singen": 2, "Sinnesschärfe": 4, "Tanzen": 2, "Zechen": 2, "Bekehren & Überzeugen": 1, "Betören": 1, "Gassenwissen": 4, "Menschenkenntnis": 4, "Überreden": 4, "Verkleiden": 4, "Fesseln": 4, "Wildnisleben": 2, "Geographie": 2, "Götter & Kulte": 3, "Magiekunde": 1, "Rechnen": 2, "Rechtskunde": 1, "Sagen & Legenden": 4, "Alchimie": 2, "Fahrzeuge": 4, "Holzbearbeitung": 2, "Stoffbearbeitung": 4, "Malen & Zeichnen": 4}}, "spells": {"wiki": null, "app": [{"name": "Attributo (Charisma)", "value": 6, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Attributo+%28Charisma%29"}, {"name": "Auris Illusionis", "value": 6, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Auris+Illusionis"}, {"name": "Duplicatus", "value": 3, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Duplicatus"}, {"name": "Manus Illusionis", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Manus+Illusionis"}, {"name": "Manus Miracula", "value": 7, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Manus+Miracula"}, {"name": "Menetekel", "value": 5, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Menetekel"}, {"name": "Oculus Illusionis", "value": 7, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Oculus+Illusionis"}]}, "spellChoices": {"wiki": null, "app": [{"count": 1, "value": null, "options": [{"name": "Bauchreden", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Bauchreden"}, {"name": "Duft", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Duft"}, {"name": "Feenfüße", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Feenf%C3%BC%C3%9Fe"}, {"name": "Regenbogenaugen", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Regenbogenaugen"}, {"name": "Schminken", "kind": "Zaubertrick", "url": "https://dsa.ulisses-regelwiki.de/zaubertrick.html?zaubertrick=Schminken"}]}]}}, "variants": [
+    {"id": "seher-in", "name": "Seher/in", "pack": "Seher", "fixes": {"talents": {"wiki": null, "app": {"Gaukeleien": 0, "Bekehren & Überzeugen": 4, "Menschenkenntnis": 7, "Fesseln": 0, "Geschichtswissen": 2, "Sagen & Legenden": 2, "Heilkunde Seele": 4}}, "removeSpells": {"wiki": null, "app": ["Manus Miracula", "Duplicatus"]}, "spells": {"wiki": null, "app": {"Blick aufs Wesen": 7, "Odem Arcanum": 4}}}},
+    {"id": "quacksalber-in", "name": "Quacksalber/in", "pack": "Quacksalber", "fixes": {"talents": {"wiki": null, "app": {"Alchimie": 4, "Fesseln": 0, "Handel": 4, "Heilkunde Gift": 4, "Heilkunde Krankheiten": 4, "Heilkunde Wunden": 4, "Lebensmittelbearbeitung": 4, "Pflanzenkunde": 4}}, "spells": {"wiki": null, "app": {"Auris Illusionis": 4, "Oculus Illusionis": 4, "Attributo (Körperkraft)": 4, "Aureolus": 4, "Bannbaladin": 7, "Klarum Purum": 7}}, "removeSpells": {"wiki": null, "app": ["Attributo (Charisma)", "Duplicatus", "Menetekel", "Manus Miracula"]}}},
+    {"id": "trickbetrueger-in", "name": "Trickbetrüger/in", "pack": "Trickbetrüger", "fixes": {"talents": {"wiki": null, "app": {"Brett- & Glücksspiel": 4, "Fahrzeuge": 0, "Fesseln": 0, "Handel": 4, "Malen & Zeichnen": 0, "Sagen & Legenden": 2, "Schlösserknacken": 2, "Stoffbearbeitung": 0, "Taschendiebstahl": 4, "Überreden": 7, "Verbergen": 2}}, "removeSpells": {"wiki": null, "app": ["Auris Illusionis", "Duplicatus", "Manus Illusionis", "Oculus Illusionis", "Menetekel"]}, "spells": {"wiki": null, "app": {"Attributo (Fingerfertigkeit)": 6, "Aureolus": 4, "Ignorantia": 6, "Impersona": 6, "Penetrizzel": 4}}}},
+    {"id": "theaterzauberer-in", "name": "Theaterzauberer/in", "pack": "Theaterzauberer", "fixes": {"talents": {"wiki": null, "app": {"Singen": 4, "Verbergen": 4, "Etikette": 3, "Wildnisleben": 0, "Fahrzeuge": 0}}, "combatTechniques": {"wiki": null, "app": {"Fechtwaffen": 8}}, "removeSpells": {"wiki": null, "app": ["Duplicatus", "Menetekel"]}, "spells": {"wiki": null, "app": {"Incendio": 4, "Impersona": 4}}}},
+    {"id": "hofzauberer-in", "name": "Hofzauberer/in", "pack": "Hofzauberer", "fixes": {"talents": {"wiki": null, "app": {"Tanzen": 4, "Betören": 4, "Etikette": 4, "Gassenwissen": 0, "Fesseln": 0, "Wildnisleben": 0, "Geschichtswissen": 2, "Alchimie": 4, "Fahrzeuge": 0}}, "combatTechniques": {"wiki": null, "app": {"Fechtwaffen": 8}}, "removeSpells": {"wiki": null, "app": ["Attributo (Charisma)", "Duplicatus"]}, "spells": {"wiki": null, "app": {"Ignorantia": 6, "Aureolus": 7}}}}
+  ]},
+  {"id": "schatzsucher-der-siebenwindkueste", "name": "Schatzsucher der Siebenwindküste", "category": "profane", "page": "Pro_Weltlich/profane/schatzsucher-der-siebenwindkueste.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "gwen-petryl-sammler-in", "name": "Gwen Petryl-Sammler/in", "pack": "Gwen-Petryl-Sammler/-in"}
+  ]},
+  {"id": "schaukaempferin", "name": "Schaukämpferin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/schaukaempferin.html"},
+  {"id": "schauspielerin", "name": "Schauspielerin", "category": "profane", "page": "Pro_Weltlich/profane/schauspielerin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "schelmin", "name": "Schelmin", "category": "zauberer", "page": "schelme/schelmin.html"},
+  {"id": "schlangenhexe", "name": "Schlangenhexe", "category": "zauberer", "page": "Pro_Hexen/schlangenhexe.html", "fixes": {"spells": {"wiki": [{"name": "Ängste Lindern", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=%C3%84ngste+Lindern"}, {"name": "Blick in die Gedanken", "value": 6, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Blick+in+die+Gedanken"}, {"name": "Disruptivo", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Disruptivo"}, {"name": "Harmlose Gestalt", "value": 5, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Harmlose+Gestalt"}, {"name": "Hexenknoten", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Hexenknoten"}, {"name": "Schlangenruf", "value": 6, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Schlangenruf"}, {"name": "Vipernblick", "value": 5, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Vipernblick"}], "app": [{"name": "Ängste Lindern", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=%C3%84ngste+Lindern"}, {"name": "Blick in die Gedanken", "value": 6, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Blick+in+die+Gedanken"}, {"name": "Disruptivo", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Disruptivo"}, {"name": "Harmlose Gestalt", "value": 5, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Harmlose+Gestalt"}, {"name": "Hexenknoten", "value": 4, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Hexenknoten"}, {"name": "Schlangenruf (Zauber)", "value": 6, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Schlangenruf"}, {"name": "Vipernblick", "value": 5, "kind": "Zauber", "url": "https://dsa.ulisses-regelwiki.de/zauber.html?zauber=Vipernblick"}]}}},
+  {"id": "schmied", "name": "Schmied", "category": "profane", "page": "Pro_Weltlich/profane/schmied.html", "pack": "Grundpaket", "variants": [
+    {"id": "feinschmied-in", "name": "Feinschmied/in", "pack": "Feinschmied"},
+    {"id": "goldschmied-in", "name": "Goldschmied/in", "pack": "Goldschmied"},
+    {"id": "harnischmacher-in", "name": "Harnischmacher/in", "pack": "Harnischmacher"},
+    {"id": "waffenschmied-in", "name": "Waffenschmied/in", "pack": "Waffenschmied"}
+  ]},
+  {"id": "schmugglerin", "name": "Schmugglerin", "category": "profane", "page": "Pro_Weltlich/profane/schmugglerin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "schreiberin", "name": "Schreiberin", "category": "profane", "page": "Pro_Weltlich/profane/schreiberin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "schriftsteller", "name": "Schriftsteller", "category": "profane", "page": "Pro_Weltlich/profane/schriftsteller.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "schwarzmagier-halle-der-erleuchtung-zu-al-anfa", "name": "Schwarzmagier (Halle der Erleuchtung zu Al’Anfa)", "category": "zauberer", "page": "schwarze-gilde/schwarzmagier-halle-der-erleuchtung-zu-al-anfa.html", "pack": "Grundpaket", "variants": [
+    {"id": "leibmagier-zweig", "name": "Leibmagier-Zweig", "pack": "Leibmagier-Zweig"},
+    {"id": "seekrieg-zweig", "name": "Seekrieg-Zweig", "pack": "Seekrieg-Zweig"}
+  ]},
+  {"id": "schwarzmagier-schueler-des-demirion-ophenos", "name": "Schwarzmagier (Schüler des Demirion Ophenos)", "category": "zauberer", "page": "schwarze-gilde/schwarzmagier-schueler-des-demirion-ophenos.html", "pack": "Grundpaket", "variants": [
+    {"id": "weg-der-niederhoellen", "name": "Weg der Niederhöllen", "pack": "Weg der Niederhöllen"},
+    {"id": "weg-ohne-gnade", "name": "Weg ohne Gnade", "pack": "Weg ohne Gnade"}
+  ]},
+  {"id": "schwarzmagier-der-halle-der-macht-zu-lowangen", "name": "Schwarzmagier der Halle der Macht zu Lowangen", "category": "zauberer", "page": "schwarze-gilde/schwarzmagier-halle-der-macht-zu-lowangen.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-beherrschung", "name": "Pfad der Beherrschung", "pack": "Pfad der Beherrschung"},
+    {"id": "pfad-der-willenskraft", "name": "Pfad der Willenskraft", "pack": "Pfad der Willenskraft"}
+  ]},
+  {"id": "schwarzmagier-nach-shanada-von-ben-oni", "name": "Schwarzmagier nach Shanada von Ben-Oni", "category": "zauberer", "page": "schwarze-gilde/schwarzmagier-nach-shanada-von-ben-oni.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-daemonenjaegerin", "name": "Pfad der Dämonenjägerin", "pack": "Pfad der Dämonenjägerin"},
+    {"id": "pfad-der-daemonologenjaegerin", "name": "Pfad der Dämonologenjägerin", "pack": "Pfad der Dämonologenjägerin"}
+  ]},
+  {"id": "schwarzmagierin-akademie-der-geistigen-kraft-zu-fasar", "name": "Schwarzmagierin (Akademie der Geistigen Kraft zu Fasar)", "category": "zauberer", "page": "schwarze-gilde/schwarzmagierin-akademie-der-geistigen-kraft-zu-fasar.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-harten-hand", "name": "Pfad der harten Hand", "pack": "Pfad der harten Hand"},
+    {"id": "pfad-der-weichen-hand", "name": "Pfad der weichen Hand", "pack": "Pfad der weichen Hand"},
+    {"id": "regelwerk", "name": "Regelwerk", "pack": "Regelwerk"}
+  ]},
+  {"id": "schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak", "name": "Schwarzmagierin der Dunklen Halle der Geister zu Brabak", "category": "zauberer", "page": "schwarze-gilde/schwarzmagierin-der-dunklen-halle-der-geister-zu-brabak.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-daemonenbeschwoerers", "name": "Pfad des Dämonenbeschwörers", "pack": "Pfad des Dämonenbeschwörers"},
+    {"id": "pfad-des-sphaerologen", "name": "Pfad des Sphärologen", "pack": "Pfad des Sphärologen"}
+  ]},
+  {"id": "schwarzmagierin-der-schule-der-variablen-form-zu-mirham", "name": "Schwarzmagierin der Schule der variablen Form zu Mirham", "category": "zauberer", "page": "schwarze-gilde/schwarzmagierin-der-schule-der-variablen-form-zu-mirham.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-golems", "name": "Pfad des Golems", "pack": "Pfad des Golems"},
+    {"id": "pfad-des-schattens", "name": "Pfad des Schattens", "pack": "Pfad des Schattens"}
+  ]},
+  {"id": "schwertgesellin-nach-scanlail-ni-uinin", "name": "Schwertgesellin nach Scanlail ni Uinin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/scanlail-ni-uinin-schwertgeselle.html", "pack": "Scanlail ni Uinin-Schwertgeselle"},
+  {"id": "seefahrerin", "name": "Seefahrerin", "category": "profane", "page": "Pro_Weltlich/profane/seefahrerin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "fischer-in", "name": "Fischer/in", "pack": "Fischer", "fixes": {"notes": {"wiki": ["Verbergen 0 → 4 (für Fischer)"], "app": null}}},
+    {"id": "pirat-in", "name": "Pirat/in", "pack": "Pirat"},
+    {"id": "walfaenger-in-und-robbenjaeger-in", "name": "Walfänger/in und Robbenjäger/in", "pack": "Walfänger und Robbenjäger", "fixes": {"notes": {"wiki": ["Verbergen 0 → 4 (für Fischer)"], "app": null}}}
+  ]},
+  {"id": "seekriegerin", "name": "Seekriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/seekriegerin.html"},
+  {"id": "seesoldat", "name": "Seesoldat", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/seesoldat.html", "pack": "Seesoldat", "variants": [
+    {"id": "seesoldat-mit-stil", "name": "Seesoldat mit Stil", "pack": "Seesoldat mit Stil"}
+  ]},
+  {"id": "sefirasab-buskur", "name": "Sefirasab-Buskur", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/dajin-buskur.html", "pack": "Sefirasab-Buskur"},
+  {"id": "selemitische-kultistin", "name": "Selemitische Kultistin", "category": "ordensleute", "page": "Pro_Weltlich/ordensleute/selemitische-kultistin.html", "pack": "Selemitischer Kultist", "variants": [
+    {"id": "ssad-navv", "name": "Ssad’Navv", "pack": "Ssad’Navv"},
+    {"id": "ssad-huar", "name": "Ssad’Huar", "pack": "Ssad’Huar"},
+    {"id": "dunkle-mutter", "name": "Dunkle Mutter", "pack": "Dunkle Mutter"}
+  ]},
+  {"id": "sharisad", "name": "Sharisad", "category": "zauberer", "page": "PRO_ZAUBERTAENZER/sharisad.html", "fixes": {"notes": {"wiki": ["Kultur Tulamidenlande", "Geschlecht: weiblich"], "app": null}}},
+  {"id": "shinxirpriester", "name": "Shinxirpriester", "category": "geweihte", "page": "professionen/geweihte/shinxirpriester.html", "fixes": {"prerequisites": {"wiki": "", "app": "Vorteil Geweihter (25 AP), Nachteil Prinzipientreue II (Shinxirkult) (–20 AP), Verpflichtungen II (Shinxirkult) (–20 AP), Sonderfertigkeit Tradition (Shinxirkult) (165 AP)"}, "packageTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}, "languageAP": {"wiki": null, "app": {"ap": 8, "scripts": true}}, "combatTechniques": {"wiki": null, "app": {"Armbrüste": 10, "Raufen": 10}}, "combatChoices": {"wiki": null, "app": [{"count": 2, "value": 12, "options": ["Hiebwaffen", "Kettenwaffen", "Schwerter", "Stangenwaffen", "Zweihandschwerter"]}]}, "talents": {"wiki": null, "app": {"Körperbeherrschung": 4, "Kraftakt": 4, "Selbstbeherrschung": 7, "Sinnesschärfe": 3, "Bekehren & Überzeugen": 5, "Einschüchtern": 4, "Gassenwissen": 4, "Menschenkenntnis": 2, "Willenskraft": 5, "Geschichtswissen": 5, "Götter & Kulte": 6, "Kriegskunst": 8, "Rechnen": 4, "Rechtskunde": 4, "Sagen & Legenden": 2, "Handel": 4, "Heilkunde Wunden": 3, "Metallbearbeitung": 3}}, "requiredTraits": {"wiki": null, "app": [{"id": "vorteil:geweihter", "level": 1}, {"id": "nachteil:prinzipientreue", "level": 2, "spec": "Shinxirkult"}, {"id": "nachteil:verpflichtungen", "level": 2, "spec": "Shinxirkult"}, {"id": "karmal:tradition-shinxirkult", "level": 1}]}, "spells": {"wiki": null, "app": [{"name": "Eidsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Eidsegen"}, {"name": "Feuersegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Feuersegen"}, {"name": "Grabsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Grabsegen"}, {"name": "Kleiner Schutzsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Schutzsegen"}, {"name": "Stärkungssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=St%C3%A4rkungssegen"}, {"name": "Tranksegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Tranksegen"}, {"name": "Angriffslust", "value": 6, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Angriffslust"}, {"name": "Bann der Furcht", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Bann+der+Furcht"}, {"name": "Geist des Strategen", "value": 6, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Geist+des+Strategen"}, {"name": "Göttliche Klinge", "value": 6, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=G%C3%B6ttliche+Klinge"}, {"name": "Schutz der Hornissenkönigin", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Schutz+der+Hornissenk%C3%B6nigin"}, {"name": "Speer des Athleten", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Speer+des+Athleten"}]}}},
+  {"id": "sippenkrieger-der-al-beni-kodex", "name": "Sippenkrieger der Al’Beni (Kodex)", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sippenkrieger.html", "pack": "Al’Beni (Kodex)"},
+  {"id": "sippenkrieger-der-al-beni-wuestenreich", "name": "Sippenkrieger der Al’Beni (Wüstenreich)", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sippenkrieger.html", "pack": "Al’Beni (Wüstenreich)"},
+  {"id": "skaldin", "name": "Skaldin", "category": "profane", "page": "Pro_Weltlich/profane/bardin.html", "pack": "Skaldin"},
+  {"id": "sklavin", "name": "Sklavin", "category": "profane", "page": "Pro_Weltlich/profane/sklavin.html", "pack": "Grundpaket", "variants": [
+    {"id": "leibsklave-in", "name": "Leibsklave/in", "pack": "Leibsklave/-in"},
+    {"id": "liebessklave-in", "name": "Liebessklave/in", "pack": "Liebessklave/-in"},
+    {"id": "minensklave-in", "name": "Minensklave/in", "pack": "Minensklave/-in", "fixes": {"notes": {"wiki": ["Etikette 4 → 6 (für Fertigkeitsspezialisierung)"], "app": null}}},
+    {"id": "saenftentraeger-in", "name": "Sänftenträger/in", "pack": "Sänftenträger/-in"},
+    {"id": "vorkoster-in", "name": "Vorkoster/in", "pack": "Vorkoster/-in"}
+  ]},
+  {"id": "skuldrun-fjarningerschamanin", "name": "Skuldrun (Fjarningerschamanin)", "category": "geweihte", "page": "professionen/geweihte/skuldrun-fjarningerschamanin.html", "fixes": {"talents": {"wiki": {"Körperbeherrschung": 4, "Kraftakt": 6, "Selbstbeherrschung": 4, "Einschüchtern": 2, "Etikette": 4, "Menschenkenntnis": 4, "Willenskraft": 4, "Orientierung": 4, "Pflanzenkunde": 2, "Tierkunde": 4, "Wildnisleben": 4, "Geschichtswissen": 4, "Götter & Kulte": 5, "Rechnen": 2, "Rechtskunde": 5, "Sagen & Legenden": 6, "Heilkunde Krankheiten": 4, "Heilkunde Seele": 4, "Heilkunde Wunden": 3}, "app": {"Körperbeherrschung": 4, "Kraftakt": 6, "Selbstbeherrschung": 4, "Einschüchtern": 2, "Etikette": 4, "Menschenkenntnis": 4, "Willenskraft": 4, "Orientierung": 4, "Pflanzenkunde": 2, "Tierkunde": 4, "Wildnisleben": 4, "Geschichtswissen": 4, "Götter & Kulte": 5, "Rechnen": 2, "Rechtskunde": 5, "Sagen & Legenden": 6, "Heilkunde Krankheiten": 4, "Heilkunde Seele": 4, "Heilkunde Wunden": 3, "Sinnesschärfe": 4, "Bekehren & Überzeugen": 2}}, "notes": {"wiki": ["Sinnesschärfe 4 Gesellschaft: Bekehren & Überzeugen 2"], "app": null}}},
+  {"id": "soldatin", "name": "Soldatin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/soldatin.html", "pack": "Grundpaket", "variants": [
+    {"id": "armbrustschuetze-in", "name": "Armbrustschütze/in", "pack": "Armbrustschütze/-in"},
+    {"id": "bogenschuetze-in", "name": "Bogenschütze/in", "pack": "Bogenschütze/-in"},
+    {"id": "reiter-in", "name": "Reiter/in", "pack": "Reiter/-in"}
+  ]},
+  {"id": "sonnenlegionaerin", "name": "Sonnenlegionärin", "category": "geweihte", "page": "professionen/geweihte/sonnenlegionaerin.html"},
+  {"id": "speerkaempferin-der-darna", "name": "Speerkämpferin der Darna", "category": "zauberer", "page": "professionen/zauberer/speerkaempferin-der-darna.html", "pack": "Grundpaket", "variants": [
+    {"id": "mit-stammeskrieger-stil", "name": "Mit Stammeskrieger-Stil", "pack": "Mit Stammeskrieger-Stil"}
+  ]},
+  {"id": "spinnenhexe-schwesternschaft-schwarze-witwen", "name": "Spinnenhexe (Schwesternschaft: Schwarze Witwen)", "category": "zauberer", "page": "Pro_Hexen/spinnenhexe.html"},
+  {"id": "spitzelin", "name": "Spitzelin", "category": "profane", "page": "Pro_Weltlich/profane/spitzelin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "geheimagent-in", "name": "Geheimagent/in", "pack": "Geheimagent"},
+    {"id": "meuchelmoerder-in", "name": "Meuchelmörder/in", "pack": "Meuchelmörder"}
+  ]},
+  {"id": "stammeskriegerin", "name": "Stammeskriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/stammeskriegerin.html"},
+  {"id": "streuner", "name": "Streuner", "category": "profane", "page": "Pro_Weltlich/profane/streuner.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "bettler-in", "name": "Bettler/in", "pack": "Bettler"},
+    {"id": "dieb-in", "name": "Dieb/in", "pack": "Dieb"},
+    {"id": "einbrecher-in", "name": "Einbrecher/in", "pack": "Einbrecher"},
+    {"id": "hochstapler-in", "name": "Hochstapler/in", "pack": "Hochstapler"},
+    {"id": "spieler-in", "name": "Spieler/in", "pack": "Spieler"}
+  ]},
+  {"id": "stutzer", "name": "Stutzer", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/stutzer.html"},
+  {"id": "sumudiener", "name": "Sumudiener", "category": "zauberer", "page": "Pro_Zauberer/druiden/sumudiener.html", "pack": "Sumudiener", "variants": [
+    {"id": "andergaster-sumudiener", "name": "Andergaster Sumudiener", "pack": "Andergaster Sumudiener"}
+  ]},
+  {"id": "swafnirgeweihte", "name": "Swafnirgeweihte", "category": "geweihte", "page": "professionen/geweihte/swafnirgeweihte.html", "fixes": {"apCost": {"wiki": 286, "app": 300}}},
+  {"id": "saebeltaenzerin", "name": "Säbeltänzerin", "category": "geweihte", "page": "professionen/geweihte/saebeltaenzerin.html", "variants": [
+    {"id": "rahjageweihte-saebeltaenzerin", "name": "Rahjageweihte Säbeltänzerin", "fixes": {"apCost": {"wiki": null, "app": 388}, "talents": {"wiki": null, "app": {"Götter & Kulte": 6}}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}, "requiredTraits": {"wiki": null, "app": [{"id": "vorteil:geweihter", "level": 1}, {"id": "karmal:tradition-rahjakirche", "level": 1}]}, "spells": {"wiki": null, "app": {"Eidsegen": null, "Feuersegen": null, "Geburtssegen": null, "Glückssegen": null, "Grabsegen": null, "Harmoniesegen": null, "Kleiner Heilsegen": null, "Kleiner Schutzsegen": null, "Speisesegen": null, "Stärkungssegen": null, "Tranksegen": null, "Weisheitssegen": null, "Heiliges Liebesspiel": 6, "Obsession": 6, "Objektsegen": 5, "Erregung kontrollieren": 5, "Gespiegelte Gefühle": 6, "Hand der Lust": 5}}}}
+  ]},
+  {"id": "saebeltaenzerin-2", "name": "Säbeltänzerin", "category": "ordensleute", "page": "professionen/geweihte/saebeltaenzerin.html", "variants": [
+    {"id": "rahjageweihte-r-saebeltaenzer-in", "name": "Rahjageweihte/r Säbeltänzer/in", "fixes": {"apCost": {"wiki": null, "app": 384}, "addTraits": {"wiki": null, "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Götter & Kulte"}]}, "requiredTraits": {"wiki": null, "app": [{"id": "vorteil:geweihter", "level": 1}, {"id": "karmal:tradition-rahjakirche", "level": 1}]}, "spells": {"wiki": null, "app": {"Eidsegen": null, "Feuersegen": null, "Geburtssegen": null, "Glückssegen": null, "Grabsegen": null, "Harmoniesegen": null, "Kleiner Heilsegen": null, "Kleiner Schutzsegen": null, "Speisesegen": null, "Stärkungssegen": null, "Tranksegen": null, "Weisheitssegen": null, "Heiliges Liebesspiel": 6, "Obsession": 6, "Objektsegen": 5, "Erregung kontrollieren": 5, "Gespiegelte Gefühle": 6, "Hand der Lust": 5}}}}
+  ]},
+  {"id": "soeldner", "name": "Söldner", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/soeldner.html", "pack": "Söldner", "variants": [
+    {"id": "plaenkler-in", "name": "Plänkler/in", "pack": "Plänkler"},
+    {"id": "leichtgeruestete", "name": "Leichtgerüstete", "pack": "Leichtgerüstete"},
+    {"id": "schwergeruestete", "name": "Schwergerüstete", "pack": "Schwergerüstete"}
+  ]},
+  {"id": "tageloehner", "name": "Tagelöhner", "category": "profane", "page": "Pro_Weltlich/profane/tageloehner.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "bergmann-frau-oder-bauhelfer-in", "name": "Bergmann/-frau oder Bauhelfer/in", "pack": "Bergmann oder Bauhelfer"},
+    {"id": "fuhrmann-frau", "name": "Fuhrmann/-frau", "pack": "Fuhrmann"},
+    {"id": "lastentraeger-in", "name": "Lastenträger/in", "pack": "Lastenträger"},
+    {"id": "palmschneider-in", "name": "Palmschneider/in", "pack": "Palmschneider"}
+  ]},
+  {"id": "tahayaschamanin", "name": "Tahayaschamanin", "category": "geweihte", "page": "professionen/geweihte/tahayaschamanin.html", "fixes": {"cultureConstraint": {"wiki": ["waldmenschen", "utulus"], "app": ["waldmenschen", "utulus", "tocamuyac"]}}},
+  {"id": "tairachschamane", "name": "Tairachschamane", "category": "geweihte", "page": "professionen/geweihte/tairachschamane.html"},
+  {"id": "tannhaus-schwertgeselle", "name": "Tannhaus-Schwertgeselle", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/adersin-schwertgeselle.html", "pack": "Tannhaus-Schwertgeselle"},
+  {"id": "taschendieb", "name": "Taschendieb", "category": "profane", "page": "Pro_Weltlich/profane/taschendieb.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "therb-nit", "name": "Therbûnit", "category": "geweihte", "page": "professionen/geweihte/therbunit.html", "pack": "Ungeweihter Therbûnit", "variants": [
+    {"id": "perainegeweihter-therb-nit", "name": "Perainegeweihter Therbûnit", "pack": "Perainegeweihter Therbûnit"}
+  ]},
+  {"id": "thorwaler-krieger", "name": "Thorwaler Krieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/thorwaler-krieger.html", "fixes": {"packageTraits": {"wiki": [{"id": "kampf:beidhaendiger-kampf", "level": 1}, {"id": "kampf:belastungsgewoehnung", "level": 1}, {"id": "kampf:vorstoss", "level": 1}, {"id": "kampf:wuchtschlag", "level": 1}, {"id": "kampf:thorwal-stil", "level": 1}], "app": [{"id": "kampf:beidhaendiger-kampf", "level": 1}, {"id": "kampf:belastungsgewoehnung", "level": 1}, {"id": "kampf:thorwal-stil", "level": 1}, {"id": "kampf:vorstoss", "level": 1, "spec": "und Wuchtschlag"}, {"id": "kampf:wuchtschlag", "level": 1}]}}},
+  {"id": "thorwalsche-godi", "name": "Thorwalsche Godi", "category": "profane", "page": "Pro_Weltlich/profane/godi.html"},
+  {"id": "traviageweihter", "name": "Traviageweihter", "category": "geweihte", "page": "professionen/geweihte/traviageweihter.html", "fixes": {"apCost": {"wiki": 224, "app": 246}}},
+  {"id": "trollzackerschamanin", "name": "Trollzackerschamanin", "category": "geweihte", "page": "professionen/geweihte/trollzackerschamanin.html", "fixes": {"apCost": {"wiki": 332, "app": 336}}},
+  {"id": "tsageweihte", "name": "Tsageweihte", "category": "geweihte", "page": "professionen/geweihte/tsageweihte.html", "fixes": {"apCost": {"wiki": 292, "app": 315}}},
+  {"id": "tulamidischer-balayan", "name": "Tulamidischer Balayan", "category": "kämpfer", "page": "Pro_Kämpfer/schwertgesellen/tulamidischer-balayan.html", "pack": "Tulamidischer Balayan", "variants": [
+    {"id": "khunchom", "name": "Khunchom", "pack": "Khunchom"},
+    {"id": "rashdul", "name": "Rashdul", "pack": "Rashdul"},
+    {"id": "thalusa", "name": "Thalusa", "pack": "Thalusa"}
+  ]},
+  {"id": "taetowiererin", "name": "Tätowiererin", "category": "profane", "page": "Pro_Weltlich/profane/taetowiererin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "ucuriatin", "name": "Ucuriatin", "category": "geweihte", "page": "professionen/geweihte/ucuriatin.html"},
+  {"id": "viehtreiber", "name": "Viehtreiber", "category": "profane", "page": "Pro_Weltlich/profane/viehtreiber.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "vinsalter-krieger", "name": "Vinsalter Krieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/vinsalter-krieger.html"},
+  {"id": "waffenschmied-der-tapo-tikaute", "name": "Waffenschmied der Tapo-Tikaute", "category": "profane", "page": "Pro_Weltlich/profane/waffenschmied-der-tapo-tikaute.html"},
+  {"id": "viehtreiber-2", "name": "Walfänger", "category": "profane", "page": "Pro_Weltlich/profane/seefahrerin.html", "pack": "Grundpaket", "fixes": {"apCost": {"wiki": 173, "app": 199}, "prerequisites": {"wiki": "", "app": "keine"}, "packageTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Boote & Schiffe"}], "app": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "Boote & Schiffe"}, {"id": "allgemein:fischer", "level": 1}]}, "combatTechniques": {"wiki": {"Dolche": 8, "Raufen": 8, "Schwerter": 8}, "app": {"Dolche": 8, "Raufen": 8, "Schwerter": 8, "Wurfwaffen": 10}}, "talents": {"wiki": {"Körperbeherrschung": 5, "Klettern": 5, "Schwimmen": 7, "Zechen": 4, "Menschenkenntnis": 2, "Überreden": 2, "Fesseln": 7, "Fischen & Angeln": 4, "Orientierung": 5, "Tierkunde": 2, "Wildnisleben": 3, "Geographie": 4, "Götter & Kulte": 4, "Sagen & Legenden": 5, "Boote & Schiffe": 7, "Holzbearbeitung": 4, "Stoffbearbeitung": 3}, "app": {"Körperbeherrschung": 5, "Klettern": 5, "Schwimmen": 7, "Zechen": 4, "Menschenkenntnis": 2, "Überreden": 2, "Fesseln": 7, "Fischen & Angeln": 4, "Orientierung": 5, "Tierkunde": 7, "Wildnisleben": 3, "Geographie": 4, "Götter & Kulte": 4, "Sagen & Legenden": 5, "Boote & Schiffe": 7, "Holzbearbeitung": 4, "Stoffbearbeitung": 3}}}},
+  {"id": "wandergesellin", "name": "Wandergesellin", "category": "profane", "page": "Pro_Weltlich/profane/wandergesellin.html", "pack": "Grundpaket", "fixes": {"requiredTraits": {"wiki": [{"id": "allgemein:fertigkeitsspezialisierung-talente", "level": 1, "spec": "ein Handwerkstalent nach Wahl; FW mindestens 6", "option": "Fliegen"}], "app": null}, "talentBudget": {"wiki": {"ap": 16}, "app": {"ap": 16, "group": "Handwerkstalente"}}, "notes": {"wiki": null, "app": ["Fertigkeitsspezialisierung für ein Handwerkstalent: nicht im Preis, selbst wählen"]}}, "variants": [
+    {"id": "schmiedin-oder-spenglerin", "name": "Schmiedin oder Spenglerin", "pack": "Schmiedin oder Spenglerin"},
+    {"id": "baeckerin-oder-koechin", "name": "Bäckerin oder Köchin", "pack": "Bäckerin oder Köchin"},
+    {"id": "kuerschnerin-oder-schusterin", "name": "Kürschnerin oder Schusterin", "pack": "Kürschnerin oder Schusterin"},
+    {"id": "maurerin-oder-steinmetzin", "name": "Maurerin oder Steinmetzin", "pack": "Maurerin oder Steinmetzin"},
+    {"id": "schneiderin", "name": "Schneiderin", "pack": "Schneiderin"},
+    {"id": "tischlerin-oder-zimmerfrau", "name": "Tischlerin oder Zimmerfrau", "pack": "Tischlerin oder Zimmerfrau"}
+  ]},
+  {"id": "wanderin", "name": "Wanderin", "category": "zauberer", "page": "Pro_Zauberer/elfen/wanderin.html", "pack": "Wanderin", "variants": [
+    {"id": "beni-geraut-schie-wanderin", "name": "Beni-Geraut-Schie-Wanderin", "pack": "Beni-Geraut-Schie-Wanderin"}
+  ]},
+  {"id": "weissmagier-bannakademie-zu-ysilia", "name": "Weißmagier (Bannakademie zu Ysilia)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-bannakademie-zu-ysilia.html"},
+  {"id": "weissmagier-schwert-stab-zu-beilunk", "name": "Weißmagier (Schwert & Stab zu Beilunk)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-schwert-stab-zu-beilunk.html"},
+  {"id": "weissmagier-schwert-stab-akademie-zu-gareth", "name": "Weißmagier (Schwert & Stab-Akademie zu Gareth)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-schwert-stab-akademie-zu-gareth.html", "pack": "Grundpaket", "variants": [
+    {"id": "schwert-zweig", "name": "Schwert-Zweig", "pack": "Schwert-Zweig"},
+    {"id": "stab-zweig", "name": "Stab-Zweig", "pack": "Stab-Zweig"},
+    {"id": "regelwerk", "name": "Regelwerk", "pack": "Regelwerk"}
+  ]},
+  {"id": "weissmagier-schueler-des-hesindius-lichtblick", "name": "Weißmagier (Schüler des Hesindius Lichtblick)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-schueler-des-hesindius-lichtblick.html", "pack": "Grundpaket", "variants": [
+    {"id": "weg-der-bekaempfung-des-boesen", "name": "Weg der Bekämpfung des Bösen", "pack": "Weg der Bekämpfung des Bösen"},
+    {"id": "weg-der-unterstuetzung-des-guten", "name": "Weg der Unterstützung des Guten", "pack": "Weg der Unterstützung des Guten"}
+  ]},
+  {"id": "weissmagier-der-halle-des-lebens-zu-norburg", "name": "Weißmagier der Halle des Lebens zu Norburg", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-halle-des-lebens-zu-norburg.html", "pack": "Grundpaket", "fixes": {"talentBudget": {"wiki": {"ap": 6}, "app": {"ap": 6, "group": "Handwerkstalente", "others": true}}}, "variants": [
+    {"id": "pfad-der-alchimie", "name": "Pfad der Alchimie", "pack": "Pfad der Alchimie"},
+    {"id": "pfad-der-kraeuterkunde", "name": "Pfad der Kräuterkunde", "pack": "Pfad der Kräuterkunde"}
+  ]},
+  {"id": "weissmagier-der-schule-des-magischen-wissens-zu-methumis", "name": "Weißmagier der Schule des magischen Wissens zu Methumis", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-schule-des-magischen-wissens-zu-methumis.html", "pack": "Grundpaket", "variants": [
+    {"id": "feldforscher-zweig", "name": "Feldforscher-Zweig", "pack": "Feldforscher-Zweig"},
+    {"id": "theoretiker-zweig", "name": "Theoretiker-Zweig", "pack": "Theoretiker-Zweig"}
+  ]},
+  {"id": "weissmagier-des-informations-instituts-zu-rommilys", "name": "Weißmagier des Informations-Instituts zu Rommilys", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagier-des-informations-instituts-zu-rommilys.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-inspektors", "name": "Pfad des Inspektors", "pack": "Pfad des Inspektors"},
+    {"id": "pfad-des-kryptographen", "name": "Pfad des Kryptographen", "pack": "Pfad des Kryptographen"}
+  ]},
+  {"id": "weissmagierin-schule-der-austreibung", "name": "Weißmagierin (Schule der Austreibung)", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagierin-schule-der-austreibung-zu-perricum.html", "pack": "Grundpaket", "fixes": {"packageTraits": {"wiki": [{"id": "magisch:scholar-der-schule-der-austreibung-zu-perricum", "level": 1}, {"id": "magisch:bindung-des-stabes", "level": 1}, {"id": "magisch:bindung-des-bannschwerts", "level": 1, "spec": "klein, Dolche", "option": "Dolche"}], "app": [{"id": "magisch:bindung-des-bannschwerts", "level": 1, "spec": "klein", "option": "Dolche"}, {"id": "magisch:bindung-des-stabes", "level": 1}, {"id": "magisch:scholar-der-schule-der-austreibung-zu-perricum", "level": 1}]}}, "variants": [
+    {"id": "exorzisten-zweig", "name": "Exorzisten-Zweig", "pack": "Exorzisten-Zweig"},
+    {"id": "seelenheiler-zweig", "name": "Seelenheiler-Zweig", "pack": "Seelenheiler-Zweig"}
+  ]},
+  {"id": "weissmagierin-der-akademie-der-herrschaft-zu-elenvina", "name": "Weißmagierin der Akademie der Herrschaft zu Elenvina", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagierin-akademie-der-herrschaft-zu-elenvina.html", "fixes": {"apCost": {"wiki": 296, "app": 306}}},
+  {"id": "weissmagierin-der-akademie-der-magischen-ruestung-zu-gareth", "name": "Weißmagierin der Akademie der magischen Rüstung zu Gareth", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagierin-akademie-der-magischen-ruestung-zu-gareth.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-des-beraters", "name": "Pfad des Beraters", "pack": "Pfad des Beraters"},
+    {"id": "pfad-des-leibwaechters", "name": "Pfad des Leibwächters", "pack": "Pfad des Leibwächters"}
+  ]},
+  {"id": "weissmagierin-der-akademie-von-licht-und-dunkelheit-zu-nostria", "name": "Weißmagierin der Akademie von Licht und Dunkelheit zu Nostria", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagierin-akademie-von-licht-und-dunkelheit-zu-nostria.html", "pack": "Grundpaket", "fixes": {"talentBudget": {"wiki": {"ap": 6}, "app": {"ap": 6, "group": "Handwerkstalente", "others": true}}}, "variants": [
+    {"id": "pfad-der-dunkelheit", "name": "Pfad der Dunkelheit", "pack": "Pfad der Dunkelheit"},
+    {"id": "pfad-des-lichts", "name": "Pfad des Lichts", "pack": "Pfad des Lichts"}
+  ]},
+  {"id": "weissmagierin-der-anatomischen-akademie-zu-vinsalt", "name": "Weißmagierin der Anatomischen Akademie zu Vinsalt", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagierin-der-anatomischen-akademie-zu-vinsalt.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-kosmetik", "name": "Pfad der Kosmetik", "pack": "Pfad der Kosmetik"},
+    {"id": "pfad-der-venenik", "name": "Pfad der Venenik", "pack": "Pfad der Venenik"}
+  ]},
+  {"id": "weissmagierin-der-halle-der-metamorphosen-zu-kuslik", "name": "Weißmagierin der Halle der Metamorphosen zu Kuslik", "category": "zauberer", "page": "weisse-gilde-bund-des-weissen-pentagramms/weissmagierin-der-halle-der-metamorphosen-zu-kuslik.html", "pack": "Grundpaket", "variants": [
+    {"id": "pfad-der-gehaeuteten-schlange", "name": "Pfad der gehäuteten Schlange", "pack": "Pfad der gehäuteten Schlange"},
+    {"id": "pfad-der-giftigen-schlange", "name": "Pfad der giftigen Schlange", "pack": "Pfad der giftigen Schlange"}
+  ]},
+  {"id": "wildniskundiger", "name": "Wildniskundiger", "category": "profane", "page": "Pro_Weltlich/profane/wildniskundiger.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "questador-a", "name": "Questador/a", "pack": "Questador/-a", "fixes": {"notes": {"wiki": ["Wildnisleben 5 → 6 (für Fertigkeitsspezialisierung)"], "app": null}}},
+    {"id": "wildniskundige-fuer-andere-gelaendetypen", "name": "Wildniskundige für andere Geländetypen", "pack": "Andere Geländetypen", "fixes": {"notes": {"wiki": null, "app": ["statt Dschungelkundig entsprechend anderer Geländetyp als Sonderfertigkeit"]}}}
+  ]},
+  {"id": "wildnislaeuferin", "name": "Wildnisläuferin", "category": "zauberer", "page": "Pro_Zauberer/elfen/wildnislaeuferin.html", "fixes": {"notes": {"wiki": ["Spezies Elf (einschließlich Zauberer und Zweistimmiger Gesang )"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["elf"]}}},
+  {"id": "windhager-sippenkrieger", "name": "Windhager Sippenkrieger", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/sippenkrieger.html", "pack": "Windhager Sippenkrieger", "fixes": {"notes": {"wiki": ["Kriegskunst FW 6 (für Fertigkeitsspezialisierung (Kriegskunst))"], "app": null}}},
+  {"id": "winhaller-kriegerin", "name": "Winhaller Kriegerin", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/winhaller-kriegerin.html"},
+  {"id": "wirtin", "name": "Wirtin", "category": "profane", "page": "Pro_Weltlich/profane/wirtin.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "koch-koechin", "name": "Koch/Köchin", "pack": "Koch/Köchin"},
+    {"id": "schankbursche-schankmagd", "name": "Schankbursche/Schankmagd", "fixes": {"apCost": {"wiki": null, "app": 187}, "talents": {"wiki": null, "app": {"Betören": 3, "Handel": 2}}}},
+    {"id": "rausschmeisser-in", "name": "Rausschmeißer/in", "pack": "Rausschmeißer/-in"}
+  ]},
+  {"id": "xorloscher-drachenkaempfer", "name": "Xorloscher Drachenkämpfer", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/xorloscher-drachenkaempfer.html"},
+  {"id": "yppolitanerin", "name": "Yppolitanerin", "category": "geweihte", "page": "professionen/geweihte/yppolitanerin.html", "fixes": {"notes": {"wiki": ["Götter & Kulte 4 auf 6 für Fertigkeitsspezialisierung"], "app": null}}},
+  {"id": "zauberalchimistin", "name": "Zauberalchimistin", "category": "zauberer", "page": "za/zauberalchimistin.html"},
+  {"id": "zauberschmiedin", "name": "Zauberschmiedin", "category": "zauberer", "page": "PRO_MAGIEDILETTANTEN/zauberschmiedin.html"},
+  {"id": "zauberweber", "name": "Zauberweber", "category": "zauberer", "page": "Pro_Zauberer/elfen/zauberweber.html", "fixes": {"notes": {"wiki": ["Spezies Elf (einschließlich Zauberer und Zweistimmiger Gesang )"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["elf"]}}},
+  {"id": "zauberweber-der-shakagra", "name": "Zauberweber der Shakagra", "category": "zauberer", "page": "Pro_Zauberer/nachtalben/zauberweber-der-shakagra.html", "pack": "Grundpaket", "fixes": {"notes": {"wiki": ["Kultur Nachtalb"], "app": null}, "speciesConstraint": {"wiki": null, "app": ["nachtalb"]}}, "variants": [
+    {"id": "elementarist", "name": "Elementarist", "pack": "Elementarist", "fixes": {"apCost": {"wiki": 228, "app": 223}, "notes": {"wiki": ["Kultur Nachtalb"], "app": null}}},
+    {"id": "rufer-der-diener", "name": "Rufer der Diener", "pack": "Rufer der Diener", "fixes": {"notes": {"wiki": ["Kultur Nachtalb"], "app": null}}}
+  ]},
+  {"id": "zibilja", "name": "Zibilja", "category": "zauberer", "page": "professionen/zauberer/zibilja.html", "pack": "Kodex der Helden", "variants": [
+    {"id": "helden-der-winterwacht", "name": "Helden der Winterwacht", "pack": "Helden der Winterwacht"}
+  ]},
+  {"id": "zimmermann", "name": "Zimmermann", "category": "profane", "page": "Pro_Weltlich/profane/zimmermann.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "schiffszimmermann-frau", "name": "Schiffszimmermann/-frau", "pack": "Schiffszimmermann/-frau"}
+  ]},
+  {"id": "zofe", "name": "Zofe", "category": "profane", "page": "Pro_Weltlich/profane/zofe.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}},
+  {"id": "zsahh-priesterin", "name": "Zsahh-Priesterin", "category": "geweihte", "page": "professionen/geweihte/zsahh-priesterin.html", "fixes": {"spells": {"wiki": [{"name": "Geburtssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Geburtssegen"}, {"name": "Harmoniesegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Harmoniesegen"}, {"name": "Kleiner Heilsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Heilsegen"}, {"name": "Kleiner Schutzsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Schutzsegen"}, {"name": "Speisesegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Speisesegen"}, {"name": "Tranksegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Tranksegen"}], "app": [{"name": "Geburtssegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Geburtssegen"}, {"name": "Harmoniesegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Harmoniesegen"}, {"name": "Kleiner Heilsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Heilsegen"}, {"name": "Kleiner Schutzsegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Kleiner+Schutzsegen"}, {"name": "Speisesegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Speisesegen"}, {"name": "Tranksegen", "kind": "Segnung", "url": "https://dsa.ulisses-regelwiki.de/segen.html?segen=Tranksegen"}, {"name": "Eidechsengestalt", "value": 6, "kind": "Zeremonie", "url": "https://dsa.ulisses-regelwiki.de/zeremonie.html?zeremonie=Eidechsengestalt"}, {"name": "Eidechsenregeneration", "value": 6, "kind": "Zeremonie", "url": "https://dsa.ulisses-regelwiki.de/zeremonie.html?zeremonie=Eidechsenregeneration"}, {"name": "Friedvolle Aura", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Friedvolle+Aura"}, {"name": "Fruchtbarkeit", "value": 5, "kind": "Zeremonie", "url": "https://dsa.ulisses-regelwiki.de/zeremonie.html?zeremonie=Fruchtbarkeit"}, {"name": "Lebensschutz", "value": 5, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Lebensschutz"}, {"name": "Objektsegen", "value": 6, "kind": "Liturgie", "url": "https://dsa.ulisses-regelwiki.de/liturgie.html?liturgie=Objektsegen"}]}}},
+  {"id": "zuckerbaecker", "name": "Zuckerbäcker", "category": "profane", "page": "Pro_Weltlich/profane/zuckerbaecker.html", "pack": "Grundpaket", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}, "variants": [
+    {"id": "schaumkusshersteller-in", "name": "Schaumkusshersteller/in", "pack": "Schaumkusshersteller/-in"},
+    {"id": "schokoladenmacher-in", "name": "Schokoladenmacher/in", "pack": "Schokoladenmacher/-in"}
+  ]},
+  {"id": "zwergenkrieger-nach-hardas", "name": "Zwergenkrieger nach Hardas", "category": "kämpfer", "page": "Pro_Weltlich/kaempfer/zwergenkrieger-nach-hardas.html"},
+  {"id": "zyklopaeische-philosophin", "name": "Zyklopäische Philosophin", "category": "profane", "page": "Pro_Weltlich/profane/philosophin.html", "fixes": {"prerequisites": {"wiki": "", "app": "keine"}}}
+ ],
+ "skip": {
+  "Pro_Weltlich/kaempfer/sippenkrieger.html": ["Grundpaket", "Ottajasko-Rekkerin"],
+  "Pro_Weltlich/ordensleute/draconiterin.html": ["Sakraler Zweig – B-Talent", "Sakraler Zweig – C-Talent", "Profaner Zweig – A-Talent", "Profaner Zweig – B-Talent", "Profaner Zweig – C-Talent", "Eiserne Schlange – A-Talent", "Eiserne Schlange – B-Talent", "Eiserne Schlange – C-Talent"],
+  "Pro_Weltlich/profane/seefahrerin.html": ["Walfänger (Wolfsfrost)"],
+  "Pro_Magier/gildenlose-magier/gildenloser-magier-schueler-des-alrik-dagabor.html": ["Grundpaket"]
+ }
+}
